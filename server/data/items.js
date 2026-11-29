@@ -330,8 +330,8 @@ ITEMS.noel_box = { id: 'noel_box', type: 'use', name: 'Hộp Quà Giáng Sinh', 
 // Ngoại trang (đổi màu bộ áo của phái) – vật phẩm dùng để mở khoá vào tủ đồ
 const { OUTFITS } = require('./outfits');
 for (const o of Object.values(OUTFITS)) {
-  ITEMS['outfit_' + o.id] = { id: 'outfit_' + o.id, type: 'use', name: 'Ngoại trang: ' + o.name, desc: `Sử dụng để mở khoá ngoại trang ${o.name} – đổi màu bộ áo của phái, khi mặc: ${Object.entries(o.stats || {}).map(([k, v]) => `${{ atk: 'Công', def: 'Phòng thủ', maxHp: 'Sinh lực' }[k]} +${Math.round(v * 100)}%`).join(', ')}. Mặc / cởi ở bảng Nhân vật.`,
-    effect: { outfit: o.id }, price: 0, lv: 1, rarity: o.rarity, icon: 'armor_3', stack: true };
+  ITEMS['outfit_' + o.id] = { id: 'outfit_' + o.id, type: 'use', name: 'Ngoại trang: ' + o.name, desc: `Sử dụng để mở khoá ngoại trang ${o.name} – ${o.sheet ? `bộ đồ thiết kế riêng (${o.desc}), phái nào mặc cũng được` : 'đổi màu bộ áo của phái'}, khi mặc: ${Object.entries(o.stats || {}).map(([k, v]) => `${{ atk: 'Công', def: 'Phòng thủ', maxHp: 'Sinh lực' }[k]} +${Math.round(v * 100)}%`).join(', ')}. Mặc / cởi ở bảng Nhân vật.`,
+    effect: { outfit: o.id }, price: 0, lv: 1, rarity: o.rarity, icon: o.sheet ? 'of:' + o.id : 'armor_3', stack: true };
 }
 
 // Đá khảm 5 loại × 5 cấp (data/gems.js)
