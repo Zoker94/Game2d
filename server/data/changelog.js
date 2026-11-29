@@ -2,6 +2,12 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '29/11/2026',
+    items: [
+      '🪦 Cổ Mộ Bí Cảnh: luyện công / treo máy đủ 60 phút trong ngày (có hạ quái, kể cả khi dùng Vé Treo Máy) là chắc chắn gặp lối vào. Treo máy lúc tắt game vẫn được tính giờ – vào game ra bãi luyện là gặp ngay. Bảng hỏi chờ 3 phút (trước 60 giây).'
+    ]
+  },
+  {
     date: '27/11/2026',
     items: [
       '👘 Ngoại trang giảm giá: Bạch Y Thư Sinh 100 💎 · Hắc Long Bào, Hồng Liên Tiên Y 150 💎 · Băng Tâm Ngọc Y, Xích Hỏa Chiến Bào 200 💎 (vẫn cộng chỉ số khi mặc).',
