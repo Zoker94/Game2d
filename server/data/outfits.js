@@ -12,7 +12,14 @@ const OUTFITS = {
   bang_tam:  { name: 'Băng Tâm Ngọc Y',  rarity: 'legendary', stats: { def: 0.07, maxHp: 0.06 }, fx: '#9ef0ff',
                colors: { robe: '#a6e6ff', robe2: '#e8faff', trim: '#2a78b0', pants: '#cfeeff', belt: '#2a78b0', sleevecol: '#e8faff', cape: '#2a78b0' } },
   xich_hoa:  { name: 'Xích Hỏa Chiến Bào', rarity: 'legendary', stats: { atk: 0.07, maxHp: 0.05 }, fx: '#ff7a2a',
-               colors: { robe: '#cf2414', robe2: '#ff9422', trim: '#2c1a10', pants: '#3a1a12', belt: '#ffd040', sleevecol: '#ff9422', cape: '#2c1a10' } }
+               colors: { robe: '#cf2414', robe2: '#ff9422', trim: '#2c1a10', pants: '#3a1a12', belt: '#ffd040', sleevecol: '#ff9422', cape: '#2c1a10' } },
+  // ---- ngoại trang thiết kế riêng (sheet: true): bộ đồ vẽ sẵn cho mọi phái – thay cả áo, kiểu tóc / mũ, phụ kiện (tools/outfit_sheets.py) ----
+  am_da:        { name: 'Ám Dạ Sát Thủ',        rarity: 'epic',      sheet: true, stats: { atk: 0.06, maxHp: 0.03 }, fx: '#ff3040', desc: 'nón lá đen, khăn che mặt, khăn quàng đỏ, đai dao chéo ngực', colors: { robe: '#16141c', trim: '#c81e2e' } },
+  kim_giap:     { name: 'Kim Giáp Tướng Quân',  rarity: 'legendary', sheet: true, stats: { def: 0.07, maxHp: 0.06 }, fx: '#ffd040', desc: 'giáp vàng toàn thân, giáp vai lớn, băng trán vàng, áo bào đỏ', colors: { robe: '#e0a830', trim: '#8a1414' } },
+  ma_ton:       { name: 'Ma Tôn Huyết Ảnh',     rarity: 'legendary', sheet: true, stats: { atk: 0.07, maxHp: 0.05 }, fx: '#ff2a3a', desc: 'sừng ma, tóc bạc, áo đen huyết sắc, khăn choàng đỏ máu', colors: { robe: '#120a10', trim: '#ff2a3a' } },
+  trang_nguyen: { name: 'Trạng Nguyên Hồng Bào', rarity: 'epic',     sheet: true, stats: { maxHp: 0.06, def: 0.03 }, fx: '#ffd040', desc: 'mũ quan, áo đỏ tay vàng, đai vàng, hoa văn mây', colors: { robe: '#c41a26', trim: '#ffd040' } },
+  vu_co:        { name: 'Tây Vực Vũ Cơ',        rarity: 'epic',      sheet: true, stats: { atk: 0.04, def: 0.04 }, fx: '#18c0c0', desc: 'khăn quấn đầu, mạng che mặt, trang sức vàng, áo xanh ngọc', colors: { robe: '#18a0a0', trim: '#ffd040' } },
+  han_bang:     { name: 'Hàn Băng Tiên Tử',     rarity: 'legendary', sheet: true, stats: { def: 0.06, maxHp: 0.07 }, fx: '#9ef0ff', desc: 'tóc bạc búi đôi, áo trắng tay rộng, khăn choàng, dải lụa xanh băng', colors: { robe: '#e8faff', trim: '#2a78b0' } }
 };
 for (const id in OUTFITS) OUTFITS[id].id = id;
 module.exports = { OUTFITS };

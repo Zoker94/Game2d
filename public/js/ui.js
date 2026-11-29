@@ -46,7 +46,12 @@
     const it = Object.values(G.data.items).find(x => x.type === 'equip' && x.slot === slot && x.rarity === 'common');
     return (phCache[slot] = it ? iconUrl(it.id) : null);
   }
-  function iconUrl(itemId) { const id = resolveId(itemId); return iconUrlCache[id] || (iconUrlCache[id] = iconCanvas(id).toDataURL()); }
+  function iconUrl(itemId) {
+    const id = resolveId(itemId); if (iconUrlCache[id]) return iconUrlCache[id];
+    const it = G.data.items[id], url = iconCanvas(id).toDataURL();
+    if (it && typeof it.icon === 'string' && it.icon.startsWith('of:') && Sprites.ofReady && !Sprites.ofReady(it.icon.slice(3))) return url;   // icon ngoại trang đang tải: chưa lưu đệm
+    return (iconUrlCache[id] = url);
+  }
   UI.iconUrl = id => iconUrl(id); UI.esc = esc; UI.itemName = (id, plus) => itemName(id, plus);
   const bdLine = inst => inst && inst.bd ? '<div class="small" style="color:#ffb454">🔒 Đồ khoá – không thể giao dịch / bán ở chợ</div>' : '';
   UI.itemTip = (e, id, plus, inst) => tip(e, `<b>${itemName(id, plus)}</b>${bdLine(inst)}${statsHtml(G.data.items[resolveId(id)], plus, inst && inst.br)}${elemFxHtml(G.data.items[resolveId(id)], inst)}${dvSetHtml(G.data.items[resolveId(id)])}`);
@@ -1282,7 +1287,7 @@
     return `<div class="card"><h4>👘 Ngoại trang</h4><div class="row" style="flex-wrap:wrap;gap:6px;justify-content:flex-start">
       <button class="btn small ${!me.outfit ? 'primary' : ''}" data-outfit="">${me.outfit ? '↩ Tháo ngoại trang' : '✓ Đang mặc áo phái'}</button>
       ${own.filter(id => OF[id]).map(id => { const o = OF[id]; return `<button class="btn small ${me.outfit === id ? 'primary' : ''}" data-outfit="${id}" title="${esc(o.name)}"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:linear-gradient(135deg,${o.colors.robe} 50%,${o.colors.trim} 50%);box-shadow:0 0 0 1px ${RC[o.rarity] || '#888'}"></i>${esc(o.name)}</button>`; }).join('')}
-      </div><div class="small muted" style="margin-top:4px">Ngoại trang đổi màu bộ áo theo kiểu áo của phái và cộng chỉ số khi đang mặc${me.outfit && OF[me.outfit] && OF[me.outfit].stats ? `: <b style="color:#4ade80">${Object.entries(OF[me.outfit].stats).map(([k, v]) => `${{ atk: 'Công', def: 'Phòng thủ', maxHp: 'Sinh lực' }[k]} +${Math.round(v * 100)}%`).join(', ')}</b>` : ''}.</div></div>`;
+      </div><div class="small muted" style="margin-top:4px">Ngoại trang cộng chỉ số khi đang mặc; bộ thiết kế riêng (Ám Dạ, Kim Giáp, Ma Tôn, Trạng Nguyên, Vũ Cơ, Hàn Băng) thay cả kiểu tóc, mũ, phụ kiện – phái nào cũng mặc được${me.outfit && OF[me.outfit] && OF[me.outfit].stats ? `: <b style="color:#4ade80">${Object.entries(OF[me.outfit].stats).map(([k, v]) => `${{ atk: 'Công', def: 'Phòng thủ', maxHp: 'Sinh lực' }[k]} +${Math.round(v * 100)}%`).join(', ')}</b>` : ''}.</div></div>`;
   }
   function titlePanel(me) {
     const T = G.data.titles; if (!T) return '';
