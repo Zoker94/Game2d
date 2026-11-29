@@ -1,4 +1,4 @@
-// Cổ Mộ Bí Cảnh (server/game/comu.js): bảng hỏi 60 giây khi phát hiện lối vào + khung đếm ngược 30 phút trong Cổ Mộ.
+// Cổ Mộ Bí Cảnh (server/game/comu.js): bảng hỏi 3 phút khi phát hiện lối vào + khung đếm ngược 30 phút trong Cổ Mộ.
 (function () {
   let st = null, skew = 0, offer = null;
   const emit = (e, d) => G.socket.emit(e, d);
@@ -13,7 +13,7 @@
     el.innerHTML = `<div class="cm-card"><div class="cm-ico">🪦</div><div class="cm-t">Phát hiện lối vào ${UI.esc(d.name)}!</div>
       <div class="cm-x">Giữa lúc luyện công, bạn thấy một khe đá tỏa âm khí dẫn xuống cổ mộ bị lãng quên. Bên trong quái <b>yếu hơn</b> nhưng cho <b>nhiều kinh nghiệm và ngân lượng</b>.<br>Cổ Mộ chỉ mở <b>${d.life} phút</b>, mỗi ngày gặp <b>1 lần</b>.</div>
       <div class="cm-bar"><i></i></div>
-      <div class="cm-row"><button class="btn primary" data-cm="enter">🪦 Vào Cổ Mộ <b class="cm-n">60</b></button><button class="btn" data-cm="skip">Bỏ qua</button></div></div>`;
+      <div class="cm-row"><button class="btn primary" data-cm="enter">🪦 Vào Cổ Mộ <b class="cm-n">${Math.ceil(Math.max(0, d.until - d.now) / 1000)}</b></button><button class="btn" data-cm="skip">Bỏ qua</button></div></div>`;
     document.body.appendChild(el);
     el.querySelectorAll('[data-cm]').forEach(b => b.onclick = e => { e.stopPropagation(); emit('comu', { op: b.dataset.cm }); el.remove(); offer = null; });
     const total = Math.max(1, end - performance.now());

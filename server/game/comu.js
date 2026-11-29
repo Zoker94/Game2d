@@ -1,13 +1,14 @@
 // Cổ Mộ Bí Cảnh: người đang luyện công ở bãi quái, mỗi ngày được "phát hiện lối vào Cổ Mộ" đúng 1 lần (sau một quãng luyện ngẫu nhiên).
-// Trước khi mở hiện bảng hỏi, bảng tồn tại 60 giây: Vào thì được đưa vào Cổ Mộ riêng, Bỏ qua / hết giờ là mất lượt hôm nay.
+// Trước khi mở hiện bảng hỏi, bảng tồn tại 3 phút: Vào thì được đưa vào Cổ Mộ riêng, Bỏ qua / hết giờ là mất lượt hôm nay.
 // Cổ Mộ tồn tại 30 phút: quái là bản yếu của quái bãi đang luyện (ít máu, đánh nhẹ) nhưng kinh nghiệm và ngân lượng nhiều hơn.
-// Hết giờ / rời map / thoát game: về lại đúng chỗ đang luyện. Người đang treo máy bằng Vé Treo Máy (VIP) hoặc máy chủ treo hộ không gặp Cổ Mộ.
+// Hết giờ / rời map / thoát game: về lại đúng chỗ đang luyện. Luyện / treo đủ 60 phút (có hạ quái, kể cả dùng Vé Treo Máy) là chắc chắn gặp;
+// máy chủ treo hộ lúc tắt game vẫn cộng phút, lối vào hiện khi người chơi vào game lại ở bãi luyện.
 const U = require('./util');
 const { MAPS, TILE, generateInstance, baseOf } = require('../data/maps');
 const { MONSTERS } = require('../data/monsters');
 
-const LIFE = 30 * 60000, OFFER_MS = 60000;
-const TRAIN_MIN = process.env.COMU_TEST ? [1, 1] : [12, 60];             // phút luyện công (có hạ quái) trong ngày trước khi gặp Cổ Mộ: ngẫu nhiên trong khoảng này
+const LIFE = 30 * 60000, OFFER_MS = 3 * 60000;   // bảng hỏi chờ 3 phút (người đang treo kịp thấy)
+const TRAIN_MIN = process.env.COMU_TEST ? [1, 1] : [60, 60];   // đúng 60 phút luyện / treo là chắc chắn gặp             // phút luyện công (có hạ quái) trong ngày trước khi gặp Cổ Mộ: ngẫu nhiên trong khoảng này
 const MOD = { hp: 0.35, atk: 0.4, def: 0.6, exp: 2.5, gold: 2.5 };   // ngân lượng: con nào cũng rơi, mỗi đống x2 (world.js) -> 5 lần lượng gốc mỗi con   // quái Cổ Mộ: yếu hơn, thưởng nhiều hơn
 const NAME = 'Cổ Mộ Bí Cảnh';
 const LOG_DAYS = 14;   // nhật ký vào Cổ Mộ (trang quản trị): giữ 14 ngày
@@ -41,11 +42,15 @@ class Comu {
       const c = p.c;
       if (!c || p.dead || c.level < 10 || p.comuOffer || this.isComu(p.mapId)) continue;
       if (!this.trainingMap(p.mapId)) continue;
+      if (p.offline || (p.user && p.user.bot)) {   // máy chủ treo hộ (đã tắt game): vẫn cộng phút, chưa mời (không ai bấm được)
+        if (p.offline && !(p.user && p.user.bot) && p.lastKillAt > now - 90000) { const s = this.st(c); if (!s.shown && s.m < s.need) s.m++; }
+        continue;
+      }
       if ((c.comuGift | 0) > 0) { this.offer(p, now, true); continue; }   // lượt quản trị viên tặng: đứng ở bãi luyện là gặp ngay (kể cả đang dùng Vé Treo Máy)
-      if (this.vipAfk(p)) continue;
-      if (!(p.lastKillAt > now - 90000)) continue;   // phải đang hạ quái
       const s = this.st(c);
       if (s.shown) continue;
+      if (s.m >= s.need) { this.offer(p, now); continue; }   // đủ giờ lúc treo offline: vào game ra bãi là gặp
+      if (!(p.lastKillAt > now - 90000)) continue;   // phải đang hạ quái
       s.m++;
       if (s.m >= s.need) this.offer(p, now);
     }
