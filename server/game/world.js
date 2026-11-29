@@ -2613,9 +2613,34 @@ class World {
       if (p.trade) return err('Đang giao dịch');
       if (MGEAR.owned(m, def.k)) return err(`${MOUNTS[a.id].name} đã có ${def.name}`);
       const iid = MGEAR.v1Item(def.k);
-      if (!U.removeItemById(c, iid, 1)) return err(`Cần ${ITEMS[iid].name} – rơi từ Boss`);
+      // chọn món: theo uid (Mã Cụ đã tháo giữ +cấp / V2), không chỉ định thì lấy món thường
+      const s = (a.uid && c.inv.find(x => x.uid === a.uid && x.id === iid)) || c.inv.find(x => x.id === iid && !x.plus && !x.mgv2) || c.inv.find(x => x.id === iid);
+      if (!s) return err(`Cần ${ITEMS[iid].name} – rơi từ Boss`);
+      const lv = s.plus | 0, v2 = !!s.mgv2;
+      U.removeByUid(c, s.uid, 1);
       (m.gown || (m.gown = {}))[def.k] = 1;
-      this.toast(p, `🔧 Đã lắp ${def.name} cho ${MOUNTS[a.id].name}! Giờ có thể nâng cấp ô này.`, 'reward');
+      (m.gear || (m.gear = {}))[def.k] = lv;
+      if (v2) (m.gv2 || (m.gv2 = {}))[def.k] = 1;
+      this.toast(p, `🔧 Đã lắp ${v2 ? def.v2 : def.name}${lv ? ' +' + lv : ''} cho ${MOUNTS[a.id].name}!`, 'reward');
+      p.socket.emit('mgearRes', { ok: true, id: a.id, slot: def.k });
+      p.dirtyMe = true;
+    } else if (a.op === 'gearOff') {   // tháo Mã Cụ: thành vật phẩm giữ nguyên +cấp (và V2), lắp sang thú khác cùng loại ô được
+      const m = c.mounts[a.id], def = m && MOUNTS[a.id] && MGEAR.slotsOf(a.id).find(d => d.k === a.slot);
+      if (!def) return;
+      if (p.trade) return err('Đang giao dịch');
+      if (!MGEAR.owned(m, def.k)) return err(`${MOUNTS[a.id].name} chưa lắp ${def.name}`);
+      if (c.inv.length >= U.invSize(c)) return err('Túi đồ đầy');
+      const lv = (m.gear && m.gear[def.k]) | 0, v2 = !!(m.gv2 && m.gv2[def.k]);
+      const it = { uid: U.newUid(), id: MGEAR.v1Item(def.k), qty: 1 };
+      if (lv) it.plus = lv;
+      if (v2) it.mgv2 = 1;
+      if (lv || v2) it.bd = 1;   // món giữ cấp / V2: đồ khoá, không giao dịch (chợ / giao dịch không chép cấp riêng)
+      c.inv.push(it);
+      if (m.gown) delete m.gown[def.k];
+      if (m.gear) delete m.gear[def.k];
+      if (m.gv2) delete m.gv2[def.k];
+      if (c.mount === a.id) this.recalc(p);
+      this.toast(p, `↩ Đã tháo ${v2 ? def.v2 : def.name}${lv ? ' +' + lv : ''} khỏi ${MOUNTS[a.id].name} – món đã về túi đồ (giữ nguyên cấp${v2 ? ', V2' : ''}${lv || v2 ? ', đồ khoá' : ''})`, 'reward');
       p.socket.emit('mgearRes', { ok: true, id: a.id, slot: def.k });
       p.dirtyMe = true;
     } else if (a.op === 'gearV2') {   // lắp Mã Cụ V2 (rơi từ Boss) vào ô: giữ nguyên cấp, chỉ số x1,6, mở tới +20
