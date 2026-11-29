@@ -320,10 +320,14 @@
     }
     const w0 = layerEmpty(cls, 'w0', part) ? null : need(cls + '_w0-' + part);
     const wpn = layerOf(cls, 'w' + L.w, part) || w0 || null;
-    const helm = L.h ? layerOf(cls, 'h' + L.h, part) : null;
-    const metal = L.a && L.ar ? layerOf(cls, 'am' + L.a, part) : null, hmetal = L.h && L.hr ? layerOf(cls, 'hm' + L.h, part) : null;
+    // ngoại trang thiết kế riêng (sheet): lớp thân riêng 'o_<mã>' thay áo + mũ của trang bị; dải chưa có (vd lái xe) thì dùng thân thường
+    const OD = L.o && window.G && G.data && G.data.outfits && G.data.outfits[L.o];
+    const osheet = !!(OD && OD.sheet && !layerEmpty(cls, 'o_' + L.o, part));
+    const oimg = osheet ? layerOf(cls, 'o_' + L.o, part) : null;
+    const helm = L.h && !osheet ? layerOf(cls, 'h' + L.h, part) : null;
+    const metal = L.a && L.ar && !osheet ? layerOf(cls, 'am' + L.a, part) : null, hmetal = L.h && L.hr && !osheet ? layerOf(cls, 'hm' + L.h, part) : null;
     const fxu = layerOf(cls, 'fxu', part), fxo = layerOf(cls, 'fxo', part);
-    const key = cls + ':' + dir + ':' + state + ':' + i + ':' + (body ? L.a + '.' + L.ar + (metal ? 'm' : '') : 'x') + ':' + (wpn ? L.w : 'x') + ':' + (helm ? L.h + '.' + L.hr + (hmetal ? 'm' : '') : 0) + (fxo ? 'f' : '') + (L.c >= 0 ? ':c' + L.c + '.' + L.cr : '') + (L.o ? ':o' + L.o : '');
+    const key = cls + ':' + dir + ':' + state + ':' + i + ':' + (body ? L.a + '.' + L.ar + (metal ? 'm' : '') : 'x') + ':' + (wpn ? L.w : 'x') + ':' + (helm ? L.h + '.' + L.hr + (hmetal ? 'm' : '') : 0) + (fxo ? 'f' : '') + (L.c >= 0 ? ':c' + L.c + '.' + L.cr : '') + (L.o ? ':o' + L.o + (osheet ? 's' : '') : '');
     { const hit = hitOf(key); if (hit) return hit; }
     if (overBudget() && (body || base) && !L.o) {   // bản nhanh, không lưu: thân + vũ khí (ngoại trang luôn vẽ đủ để không nháy màu gốc)
       qcx.setTransform(1, 0, 0, 1, 0, 0); qcx.clearRect(0, 0, SRC, SRC);
@@ -342,7 +346,8 @@
     put2(fxu);
     const cape = part => { if (!cb) return; x.save(); x.scale(K, K); drawCape(x, cview, cb, state, i, L, part); x.restore(); };   // vẽ theo toạ độ ô 144
     cape('back');   // phi phong sau lưng (nhìn trước / nghiêng)
-    { const dy = L.o ? dyed(body || base, sx, sy, cls, L.o) : null; if (dy) x.drawImage(dy, 0, 0); else put2(body || base); }   // ngoại trang: thân áo đã nhuộm
+    if (osheet) put2(oimg || base);   // ngoại trang thiết kế riêng (chưa tải xong: tạm thân gốc, không lưu đệm)
+    else { const dy = L.o ? dyed(body || base, sx, sy, cls, L.o) : null; if (dy) x.drawImage(dy, 0, 0); else put2(body || base); }   // ngoại trang đổi màu: thân áo đã nhuộm
     if (metal) x.drawImage(tinted(metal, sx, sy, METAL[L.ar]), 0, 0);
     cape('front');  // quay lưng: phi phong phủ lên thân; nhìn trước: quai cài vai
     put2(wpn);
@@ -350,7 +355,7 @@
     put2(fxo);
     // ảnh chưa tải xong thì không lưu bộ nhớ đệm để lần sau vẽ đúng
     const miss = n => !layerEmpty(cls, n, part) && !imgs[cls + '_' + n + '-' + part];   // lớp có hình ở dải này mà chưa tải xong
-    if (!body || (L.w && miss('w' + L.w)) || (!L.w && miss('w0')) || (L.h && miss('h' + L.h)) || (L.a && L.ar && miss('am' + L.a)) || (L.h && L.hr && miss('hm' + L.h)) || miss('fxo') || miss('fxu')) return c;
+    if (!body || (osheet && !oimg) || (L.w && miss('w' + L.w)) || (!L.w && miss('w0')) || (L.h && miss('h' + L.h)) || (L.a && L.ar && miss('am' + L.a)) || (L.h && L.hr && miss('hm' + L.h)) || miss('fxo') || miss('fxu')) return c;
     return put(key, c);
   }
   // ----- người cưỡi: sheet có sẵn động tác ngồi yên (cưỡi, đánh, ra chiêu, trúng đòn khi cưỡi); hông ở y = 66 (ô 96) -----
@@ -468,7 +473,18 @@
 
   const procIcon = Sprites.itemIcon;
   const GEAR_ICON = new Set(['weapon', 'w_sword', 'w_saber', 'w_staff', 'w_mace', 'w_dart', 'w_dual', 'w_glove', 'w_talisman', 'helmet', 'armor', 'boots', 'ring', 'amulet', 'gloves', 'pants', 'cloak']);
+  // icon ngoại trang thiết kế riêng: ảnh chân dung assets/outfits/<mã>.png (tools/outfit_icons.py)
+  const ofImgs = {}, ofLoading = {};
+  Sprites.ofReady = id => !!ofImgs[id];
   Sprites.itemIcon = function (icon, rarity, rcolor, tier) {
+    if (typeof icon === 'string' && icon.startsWith('of:')) {
+      const id = icon.slice(3), im = ofImgs[id];
+      if (!im) { if (!ofLoading[id]) ofLoading[id] = load('outfits/' + id + '.png').then(r => { if (r) { ofImgs[id] = r; if (window.UI && UI.refreshPanel) try { UI.refreshPanel(true); } catch (e) { } } }); return procIcon.call(this, 'armor', rarity, rcolor, 5); }
+      const ck = 'ic:' + icon; { const hit = hitOf(ck); if (hit) return hit; }
+      const n = (ICONS && ICONS.j.size) || 96, [c, x] = mk(n, n);
+      x.drawImage(im, 0, 0, n, n);
+      return put(ck, c);
+    }
     if (!ICONS) return procIcon.apply(this, arguments);
     let key = icon;
     if (GEAR_ICON.has(icon)) key = icon + ':' + (tier >= 4 ? 2 : tier >= 2 ? 1 : 0) + ':' + (typeof rarity === 'string' ? rarity : 'common');
