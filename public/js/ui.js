@@ -1280,7 +1280,7 @@
     if (!own.length) return '';
     const RC = { rare: '#4fa3ff', epic: '#c060ff', legendary: '#ff9b2f' };
     return `<div class="card"><h4>👘 Ngoại trang</h4><div class="row" style="flex-wrap:wrap;gap:6px;justify-content:flex-start">
-      <button class="btn small ${!me.outfit ? 'primary' : ''}" data-outfit="">Áo gốc của phái</button>
+      <button class="btn small ${!me.outfit ? 'primary' : ''}" data-outfit="">${me.outfit ? '↩ Tháo ngoại trang' : '✓ Đang mặc áo phái'}</button>
       ${own.filter(id => OF[id]).map(id => { const o = OF[id]; return `<button class="btn small ${me.outfit === id ? 'primary' : ''}" data-outfit="${id}" title="${esc(o.name)}"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:linear-gradient(135deg,${o.colors.robe} 50%,${o.colors.trim} 50%);box-shadow:0 0 0 1px ${RC[o.rarity] || '#888'}"></i>${esc(o.name)}</button>`; }).join('')}
       </div><div class="small muted" style="margin-top:4px">Ngoại trang đổi màu bộ áo theo kiểu áo của phái và cộng chỉ số khi đang mặc${me.outfit && OF[me.outfit] && OF[me.outfit].stats ? `: <b style="color:#4ade80">${Object.entries(OF[me.outfit].stats).map(([k, v]) => `${{ atk: 'Công', def: 'Phòng thủ', maxHp: 'Sinh lực' }[k]} +${Math.round(v * 100)}%`).join(', ')}</b>` : ''}.</div></div>`;
   }
@@ -1857,7 +1857,11 @@
       b.classList.add('busy'); setTimeout(() => b.classList.remove('busy'), 400);
       emit('mount', { op: 'gear', id: sel, slot: b.dataset.mgear, insure: !!panelState.mgIns });
     });
-    body.querySelectorAll('[data-mgv1]').forEach(b => b.onclick = () => emit('mount', { op: 'gearV1', id: sel, slot: b.dataset.mgv1 }));
+    body.querySelectorAll('[data-mgv1]').forEach(b => b.onclick = () => emit('mount', { op: 'gearV1', id: sel, slot: b.dataset.mgv1, uid: b.dataset.mguid || null }));
+    body.querySelectorAll('[data-mgoff]').forEach(b => b.onclick = () => {
+      const d = G.data.mountGear.kinds[sel === 'xe_may' ? 'moto' : 'beast'].find(x => x.k === b.dataset.mgoff);
+      G.modal(`Tháo ${d.name} khỏi ${G.data.mounts[sel].name}?\nMón tháo ra về túi đồ, GIỮ NGUYÊN cấp đã nâng (và V2 nếu có) – lắp lại vào thú cưỡi nào cùng loại ô cũng được.`, [{ t: '↩ Tháo', cls: 'primary', fn: () => emit('mount', { op: 'gearOff', id: sel, slot: d.k }) }, { t: 'Hủy' }]);
+    });
     body.querySelectorAll('[data-mgv2]').forEach(b => b.onclick = () => {
       const d = G.data.mountGear.kinds[sel === 'xe_may' ? 'moto' : 'beast'].find(x => x.k === b.dataset.mgv2);
       G.modal(`Lắp ${d.v2} (Mã Cụ V2) vào ${d.name} của ${G.data.mounts[sel].name}?\nGiữ nguyên cấp đã nâng; Mã Cụ V2 gắn luôn với thú cưỡi này.`, [{ t: '🔥 Lắp', cls: 'primary', fn: () => emit('mount', { op: 'gearV2', id: sel, slot: d.k }) }, { t: 'Hủy' }]);
@@ -1894,17 +1898,19 @@
       const c = max ? null : MG.cost[lv], rawRate = max ? 0 : MG.rate[lv] * 100, rate = rawRate >= 10 ? Math.round(rawRate) : +rawRate.toFixed(1), nx = max ? null : st(d, lv + 1, v2);
       const own = (o.gown && o.gown[d.k]) || lv > 0 || v2;
       if (!own) {   // ô chưa lắp Mã Cụ: phải nhặt từ Boss
-        const have = cnt('mg1_' + d.k), v2h = cnt('mg2_' + d.k);
+        const items = me.inv.filter(x => x.id === 'mg1_' + d.k), plain = items.filter(x => !x.plus && !x.mgv2).reduce((a, x) => a + x.qty, 0), lvd = items.filter(x => x.plus || x.mgv2), v2h = cnt('mg2_' + d.k);
         html += `<div class="mg-slot locked"><div class="mg-ic">${d.icon}<b>🔒</b></div><div class="mg-body"><b>${esc(d.name)}</b> <span class="small muted">chưa lắp</span>
           <div class="small muted">Mã Cụ rơi từ Boss (20% mỗi Boss). Lắp vào để mở ô và nâng cấp.</div>
-          ${have ? `<button class="btn small primary" data-mgv1="${d.k}">🔧 Lắp ${esc(d.name)} (có ${have})</button>` : `<div class="small">Có: 0 ${esc(d.name)} (Mã Cụ)</div>`}
+          ${plain ? `<button class="btn small primary" data-mgv1="${d.k}">🔧 Lắp ${esc(d.name)} (có ${plain})</button>` : ''}
+          ${lvd.map(x => `<button class="btn small primary" data-mgv1="${d.k}" data-mguid="${x.uid}">🔧 Lắp ${esc(x.mgv2 ? d.v2 : d.name)} +${x.plus | 0}${x.mgv2 ? ' (V2)' : ''}</button>`).join('')}
+          ${!plain && !lvd.length ? `<div class="small">Có: 0 ${esc(d.name)} (Mã Cụ)</div>` : ''}
           ${v2h ? `<button class="btn small mg-v2btn" data-mgv2="${d.k}">🔥 Lắp ${esc(d.v2)} (V2)</button>` : ''}</div></div>`;
         continue;
       }
       const v2Have = !v2 && cnt('mg2_' + d.k), v2Now = v2 ? null : st(d, lv, true);
       const okMat = c && ess >= c.ess && st2 >= c.st2 && me.gold >= c.gold;
       const fx = panelState.mgFx && panelState.mgFx.slot === d.k && Date.now() - panelState.mgFx.t < 1500 ? (panelState.mgFx.ok ? ' fx-ok' : ' fx-fail') : '';
-      html += `<div class="mg-slot ${lv ? 'on' : ''}${v2 ? ' v2' : ''}${fx}"><div class="mg-ic">${d.icon}<b>+${lv}</b>${v2 ? '<i>V2</i>' : ''}</div><div class="mg-body"><b>${esc(v2 ? d.v2 : d.name)}</b> <span class="small">+${lv}/${mx}</span>
+      html += `<div class="mg-slot ${lv ? 'on' : ''}${v2 ? ' v2' : ''}${fx}"><div class="mg-ic">${d.icon}<b>+${lv}</b>${v2 ? '<i>V2</i>' : ''}</div><div class="mg-body"><b>${esc(v2 ? d.v2 : d.name)}</b> <span class="small">+${lv}/${mx}</span> <button class="btn small" data-mgoff="${d.k}" title="Tháo ra túi đồ, giữ nguyên cấp" style="padding:0 6px">↩ Tháo</button>
         <div class="small">${stTxt(now)}</div>
         ${v2Have ? `<button class="btn small mg-v2btn" data-mgv2="${d.k}" title="Giữ nguyên +${lv}, chỉ số thành: ${stTxt(v2Now)}">🔥 Lắp ${esc(d.v2)} (V2)</button>` : ''}
         ${max ? `<div class="small" style="color:#ffd76a">Đã tối đa${v2 ? '' : ` – cần <b style="color:#ff5a3a">${esc(d.v2)} (V2)</b> rơi từ Boss để nâng tiếp tới +${MG.max2}`}</div>` : `<div class="small muted">→ +${lv + 1}: ${stTxt(nx)}</div>

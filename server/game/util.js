@@ -120,7 +120,7 @@ function addItem(c, id, qty = 1, plus = 0, extra = null, bind = false) {
   const it = ITEMS[id];
   if (!it || qty <= 0) return false;
   if (isStack(id)) {
-    const s = c.inv.find(x => x.id === id && !x.bd === !bind);
+    const s = c.inv.find(x => x.id === id && !x.bd === !bind && !x.plus && !x.mgv2);   // Mã Cụ đã tháo (+cấp / V2) là món riêng, không gộp
     if (s) { s.qty += qty; return true; }
     if (c.inv.length >= invSize(c)) return false;
     c.inv.push(bind ? { uid: newUid(), id, qty, bd: 1 } : { uid: newUid(), id, qty });

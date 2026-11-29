@@ -4,7 +4,9 @@ const CHANGELOG = [
   {
     date: '29/11/2026',
     items: [
-      '🪦 Cổ Mộ Bí Cảnh: luyện công / treo máy đủ 60 phút trong ngày (có hạ quái, kể cả khi dùng Vé Treo Máy) là chắc chắn gặp lối vào. Treo máy lúc tắt game vẫn được tính giờ – vào game ra bãi luyện là gặp ngay. Bảng hỏi chờ 3 phút (trước 60 giây).'
+      '🪦 Cổ Mộ Bí Cảnh: luyện công / treo máy đủ 60 phút trong ngày (có hạ quái, kể cả khi dùng Vé Treo Máy) là chắc chắn gặp lối vào. Treo máy lúc tắt game vẫn được tính giờ – vào game ra bãi luyện là gặp ngay. Bảng hỏi chờ 3 phút (trước 60 giây).',
+      '↩ Tháo Mã Cụ: bảng Thú Cưỡi có nút Tháo ở từng ô Mã Cụ – món tháo ra về túi đồ GIỮ NGUYÊN cấp đã nâng (và V2 nếu có), lắp lại sang thú cưỡi khác cùng loại ô được. Món đã nâng / V2 sau khi tháo là đồ khoá.',
+      '👘 Bảng nhân vật: nút "Tháo ngoại trang" để mặc lại áo môn phái.'
     ]
   },
   {
