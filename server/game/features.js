@@ -119,7 +119,18 @@ class Features {
   pinView() { return this.pins.map(x => ({ id: x.id, text: x.text, by: x.by, at: x.at })); }
   sendPins(p) { p.socket.emit('pinList', this.pinView()); }
   showPin(x, to) { (to || this.io).emit('pin', { id: x.id, text: x.text }); }
+  // thông báo hẹn giờ (theo mã nguồn, chạy ở mọi server): ghim chạy chữ + nhắc kênh hệ thống mỗi 30 phút, hết hạn tự gỡ
+  sysNotices(now) {
+    const L = [{ id: 'up_outfit_3011', until: Date.UTC(2026, 10, 30, 5, 0), text: '📢 12:00 TRƯA MAI (Thứ Hai 30/11) máy chủ cập nhật HÌNH ẢNH NGOẠI TRANG MỚI – 6 bộ thiết kế riêng mặc được cho mọi phái. Máy chủ bảo trì ngắn vài phút, các đại hiệp chú ý!' }];
+    for (const n of L) {
+      const has = this.pins.find(x => x.id === n.id);
+      if (now < n.until && !has) { this.pins.push({ id: n.id, text: n.text, by: 'Hệ Thống', at: now }); this.db.markDirty(); this.showPin(n); }
+      if (now >= n.until && has) { this.cfg.pins = this.pins.filter(x => x.id !== n.id); this.db.markDirty(); }
+      if (now < n.until && Math.floor(now / 60000) % 30 === 7 && this._sysAt !== Math.floor(now / 60000)) { this._sysAt = Math.floor(now / 60000); this.announce(n.text); }
+    }
+  }
   tickPins(now) {
+    this.sysNotices(now);
     if (!this._pinNext) this._pinNext = {};
     for (const x of this.pins) {
       if (!this._pinNext[x.id]) this._pinNext[x.id] = now + PIN_EVERY;   // sau khởi động lại: chạy lần đầu sau 5 phút
