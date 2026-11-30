@@ -33,6 +33,7 @@ class Gems {
     const c = p.c, t = this.findEquip(c, uid), g = G.parseGem(gem);
     if (!t || !g) return;
     const it = ITEMS[t.id], n = G.SOCKETS[it.rarity] || 1;
+    if (t.rentGems) return this.w.toast(p, '⏳ Món đồ có thời hạn đã khảm sẵn đá, không khảm thêm được', 'error');
     const gems = (t.gems || []).slice(0, n);
     while (gems.length < n) gems.push(null);
     const idx = gems.indexOf(null);
@@ -61,6 +62,7 @@ class Gems {
     if (!this.smith(p, npc)) return;
     const c = p.c, t = this.findEquip(c, uid);
     if (!t || !t.gems || !t.gems[idx | 0]) return;
+    if (t.rentGems) return this.w.toast(p, '⏳ Đá khảm đi kèm món đồ có thời hạn, không tháo ra được', 'error');
     const gem = t.gems[idx | 0], g = G.parseGem(gem);
     const cost = G.unsocketCost(g.lv);
     if (c.gold < cost) return this.w.toast(p, `Tháo đá cần ${cost.toLocaleString('vi-VN')} lượng`, 'error');

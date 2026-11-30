@@ -36,6 +36,7 @@ const IS_MAIN = require('../realm').IS_MAIN;
 // Top 1 Nạp Tuần: thêm bộ Thần Binh (5 món, đồ khoá) dùng 7 ngày – hết hạn tự biến mất (world.sweepRent), ngọc đang khảm trả lại túi
 const RENT_SET = 'xv', RENT_DAYS = 7;
 const DV_PARTS = ['helmet', 'armor', 'pants', 'boots', 'gloves'];
+const RENT_WPN_PLUS = 15, RENT_WPN_GEMS = ['gem_ruby_5', 'gem_amethyst_5', 'gem_ruby_5'];   // vũ khí Thần Binh của phái: +15, khảm đủ 3 đá cấp 5 (đá đi kèm, không tháo / không trả lại)
 const ANNOUNCE_MIN = 30;   // phút: nhắc toàn máy chủ về Đua Top Nạp
 const rewardsOf = w => (IS_MAIN && w === OLD_WEEK ? [...OLD_REWARD, OLD_TOP10] : [...REWARD, REWARD_TOP10]);
 const DAY = 86400000, VN = 7 * 3600000;
@@ -126,9 +127,19 @@ class WeekRace {
       const s = tmp.inv[0]; s.rent = until; s.bd = 1;
       c.inv.push(s);
     }
+    // vũ khí Thần Binh (Thần Khí) của phái: +15, khảm đủ đá cấp 5
+    const { ITEMS } = require('../data/items'), wid = `dv_wp_${c.cls}`;
+    let wname = '';
+    if (ITEMS[wid]) {
+      const tmp = { inv: [], cls: c.cls, branch: c.branch, fxv: c.fxv, invExtra: 99 };
+      if (U.addItem(tmp, wid, 1, RENT_WPN_PLUS, null, true)) {
+        const s = tmp.inv[0]; s.rent = until; s.bd = 1; s.plus = RENT_WPN_PLUS; s.gems = RENT_WPN_GEMS.slice(); s.rentGems = 1;
+        c.inv.push(s); wname = ITEMS[wid].name;
+      }
+    }
     const nm = DIVINE_SETS[RENT_SET].name;
-    if (p) { p.dirtyMe = true; this.w.toast(p, `🔴 Top 1 Nạp Tuần: nhận bộ Thần Binh ${nm} (5 món) dùng ${RENT_DAYS} ngày – mở túi đồ để mặc!`, 'reward'); }
-    this.f.announce(`🔴 ${c.name} – Top 1 Nạp Tuần – nhận bộ Thần Binh ${nm} dùng ${RENT_DAYS} ngày!`);
+    if (p) { p.dirtyMe = true; this.w.toast(p, `🔴 Top 1 Nạp Tuần: nhận bộ Thần Binh ${nm} (5 món)${wname ? ` + ${wname} +${RENT_WPN_PLUS} khảm đủ đá cấp 5` : ''} dùng ${RENT_DAYS} ngày – mở túi đồ để mặc!`, 'reward'); }
+    this.f.announce(`🔴 ${c.name} – Top 1 Nạp Tuần – nhận bộ Thần Binh ${nm}${wname ? ` + vũ khí ${wname} +${RENT_WPN_PLUS}` : ''} dùng ${RENT_DAYS} ngày!`);
     this.db.log('event', `${c.name} nhận bộ Thần Binh ${nm} ${RENT_DAYS} ngày (Top 1 Nạp Tuần)`);
     this.db.markDirty();
   }
@@ -138,7 +149,7 @@ class WeekRace {
     const d = Math.floor(left / DAY), h = Math.floor(left % DAY / 3600000), m = Math.floor(left % 3600000 / 60000);
     const t = d ? `${d} ngày ${h} giờ` : h ? `${h} giờ ${m} phút` : `${m} phút`;
     const { DIVINE_SETS } = require('../data/items');
-    this.f.announce(`💎 ĐUA TOP NẠP TUẦN còn ${t}! Hạng 1 nhận bộ Thần Binh ${DIVINE_SETS[RENT_SET].name} 7 ngày + danh hiệu 【${TITLES.wk_topup.name}】 7 ngày + ${rewardsOf(w)[0].knb} 💎. ${r ? `Đang dẫn đầu: ${r.u.character.name}` : 'Chưa ai lọt bảng – cơ hội cho bạn!'} (bấm 🏆 để xem)`);
+    this.f.announce(`💎 ĐUA TOP NẠP TUẦN còn ${t}! Hạng 1 nhận bộ Thần Binh ${DIVINE_SETS[RENT_SET].name} + vũ khí Thần Binh +15 khảm đủ đá (7 ngày) + danh hiệu 【${TITLES.wk_topup.name}】 7 ngày + ${rewardsOf(w)[0].knb} 💎. ${r ? `Đang dẫn đầu: ${r.u.character.name}` : 'Chưa ai lọt bảng – cơ hội cho bạn!'} (bấm 🏆 để xem)`);
   }
   // trao danh hiệu đua top: tự đeo luôn, nhớ danh hiệu cũ để trả lại khi hết hạn
   giveTitle(c, p, id, until) {
