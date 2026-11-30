@@ -121,7 +121,7 @@ class Features {
   showPin(x, to) { (to || this.io).emit('pin', { id: x.id, text: x.text }); }
   // thông báo hẹn giờ (theo mã nguồn, chạy ở mọi server): ghim chạy chữ + nhắc kênh hệ thống mỗi 30 phút, hết hạn tự gỡ
   sysNotices(now) {
-    const L = [{ id: 'up_outfit_3011', until: Date.UTC(2026, 10, 30, 5, 0), text: '📢 12:00 TRƯA MAI (Thứ Hai 30/11) máy chủ cập nhật HÌNH ẢNH NGOẠI TRANG MỚI – 6 bộ thiết kế riêng mặc được cho mọi phái. Máy chủ bảo trì ngắn vài phút, các đại hiệp chú ý!' }];
+    const L = [{ id: 'up_vipxp_3011', until: Date.UTC(2026, 10, 30, 8, 0), text: '📢 15:00 HÔM NAY (30/11) máy chủ cập nhật: 👑 KHU VIP được +20% KINH NGHIỆM so với khu thường (khu thường thôi cộng thêm). Máy chủ khởi động lại vài phút, các đại hiệp chú ý!' }];
     for (const n of L) {
       const has = this.pins.find(x => x.id === n.id);
       if (now < n.until && !has) { this.pins.push({ id: n.id, text: n.text, by: 'Hệ Thống', at: now }); this.db.markDirty(); this.showPin(n); }
