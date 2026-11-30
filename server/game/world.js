@@ -710,7 +710,7 @@ class World {
   // đồ thuê có hạn (s.rent = lúc hết hạn, vd bộ Thần Binh Top 1 Nạp Tuần): hết hạn thì xoá khỏi túi / đang mặc / kho, ngọc khảm trả lại túi
   sweepRent(c, p) {
     const now = Date.now(), gone = [];
-    const back = s => { for (const g of s.gems || []) if (g && ITEMS[g] && !U.addItem(c, g, 1, 0, null, !!s.bd)) this.stash(c, g, 1, 0, !!s.bd); };
+    const back = s => { if (s.rentGems) return; for (const g of s.gems || []) if (g && ITEMS[g] && !U.addItem(c, g, 1, 0, null, !!s.bd)) this.stash(c, g, 1, 0, !!s.bd); };
     const keep = s => { if (s && s.rent && s.rent <= now) { gone.push(s); return false; } return true; };
     if (c.inv.some(s => s.rent)) c.inv = c.inv.filter(keep);
     for (const [slot, s] of Object.entries(c.equip || {})) if (s && s.rent && s.rent <= now) { gone.push(s); delete c.equip[slot]; }
