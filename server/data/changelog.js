@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '30/11/2026',
     items: [
+      '👑 Khu VIP (cần Vé Treo Máy, cấm đồ sát) được +20% kinh nghiệm so với khu thường; khu thường thôi cộng thêm 20% như trước.',
       '👘 NGOẠI TRANG MỚI – 6 bộ thiết kế riêng, phái nào mặc cũng được, thay cả kiểu tóc, mũ, phụ kiện: 🥷 Ám Dạ Sát Thủ, 🎓 Trạng Nguyên Hồng Bào, 💃 Tây Vực Vũ Cơ (150 💎) · 🛡️ Kim Giáp Tướng Quân, 😈 Ma Tôn Huyết Ảnh, ❄️ Hàn Băng Tiên Tử (200 💎) – bán ở Kỳ Trân Các, cộng chỉ số khi mặc.',
       '🖼 Vật phẩm ngoại trang mới có icon chân dung riêng.'
     ]

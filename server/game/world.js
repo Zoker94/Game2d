@@ -439,7 +439,7 @@ class World {
     const list = [];
     for (let i = 1; i <= def.chs; i++) if (!this.chClosed(i)) list.push({ ch: i, n: this.maps[chId(base, i)].players.size, cap: CH_CAP, cur: chOf(p.mapId) === i });
     if (def.vipCh && !this.chClosed(VIP_CH)) list.push({ ch: VIP_CH, vip: true, n: this.maps[chId(base, VIP_CH)].players.size, cap: VIP_CAP, cur: chOf(p.mapId) === VIP_CH, ok: vipOk(p.c) });
-    return { base, name: def.name, list, xpb: this.pkZoneBonus(base) };
+    return { base, name: def.name, list, xpb: def.vipCh ? this.vipExpBonus() : 0 };
   }
   switchChannel(p, ch) {
     ch = ch | 0;
@@ -753,11 +753,12 @@ class World {
     if (this.fishing) m *= this.fishing.expMul(p.c);   // món ăn   // đồ đệ luyện công cùng bản đồ với sư phụ: +20% (+30% chung tổ đội)
     return m;
   }
-  // khu thường của bãi luyện (cho phép PK) được cộng thêm % kinh nghiệm so với khu VIP an toàn (cấu hình pkExpBonus, mặc định 20)
+  // Khu VIP của bãi luyện (cần Vé Treo Máy, cấm đồ sát) được cộng thêm % kinh nghiệm so với khu thường (cấu hình vipExpBonus, mặc định 20)
+  vipExpBonus() { const v = this.db.data.config.vipExpBonus; return v == null ? 20 : Math.max(0, v | 0); }
   pkZoneBonus(mapId) {
     const m = this.maps[mapId], d = m && m.def;
-    if (!d || !d.chs || d.vip || d.noPk || d.safe) return 0;
-    const v = this.db.data.config.pkExpBonus; return v == null ? 20 : Math.max(0, v | 0);
+    if (!d || !d.vip || d.safe) return 0;
+    return this.vipExpBonus();
   }
 
   gainExp(p, amount, raw = false) {
