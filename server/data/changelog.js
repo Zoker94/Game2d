@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '30/11/2026',
     items: [
+      '🪦 Sửa lỗi Cổ Mộ: treo máy ở Khu VIP nay cũng được tính giờ (trước đó không bao giờ gặp lối vào). Bảng mời hết giờ mà chưa bấm (đang treo, không ngồi máy) không còn mất lượt – luyện thêm 10 phút sẽ gặp lại; chỉ bấm "Bỏ qua" mới mất lượt hôm đó.',
       '👑 Khu VIP (cần Vé Treo Máy, cấm đồ sát) được +20% kinh nghiệm so với khu thường; khu thường thôi cộng thêm 20% như trước.',
       '🔴 Quà Hạng 1 Top Nạp Tuần thêm THẦN KHÍ (vũ khí) của phái mình +15, khảm đủ 3 viên đá cấp 5 (Hồng Ngọc, Tử Tinh) – dùng 7 ngày, đồ khoá không giao dịch; đá đi kèm không tháo ra được.',
       '👘 NGOẠI TRANG MỚI – 6 bộ thiết kế riêng, phái nào mặc cũng được, thay cả kiểu tóc, mũ, phụ kiện: 🥷 Ám Dạ Sát Thủ, 🎓 Trạng Nguyên Hồng Bào, 💃 Tây Vực Vũ Cơ (150 💎) · 🛡️ Kim Giáp Tướng Quân, 😈 Ma Tôn Huyết Ảnh, ❄️ Hàn Băng Tiên Tử (200 💎) – bán ở Kỳ Trân Các, cộng chỉ số khi mặc.',
