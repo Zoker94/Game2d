@@ -483,8 +483,8 @@
       // khu VIP (cấm đồ sát, cần Vé Treo Máy) xếp đầu, nổi bật
       const list = d.list.filter(c => c.vip).concat(d.list.filter(c => !c.vip));
       G.modal(`${d.name} – chọn khu (mỗi khu tối đa ${d.list[0].cap} người)${d.xpb ? `\n👑 Khu VIP: +${d.xpb}% kinh nghiệm so với khu thường · khu thường cho phép PK, boss có thể xuất hiện ở bất kỳ khu nào` : ''}`, list.map(c => c.vip
-        ? { t: `${c.cur ? '📍 ' : ''}👑 Khu VIP · ${c.n}/${c.cap}${d.xpb ? ` · +${d.xpb}% KN` : ''} · cấm đồ sát · không có boss${c.ok ? '' : ' 🔒'}`, cls: 'ch ch-vip' + (c.cur ? ' cur' : c.n >= c.cap ? ' full' : '') + (c.ok ? '' : ' locked'),
-            fn: () => { if (c.cur) return; if (!c.ok) return G.modal('👑 Khu VIP chỉ dành cho người đang dùng Vé Treo Máy.\nKhu VIP cấm đồ sát, treo máy an toàn' + (d.xpb ? ', +' + d.xpb + '% kinh nghiệm' : '') + ', tối đa ' + c.cap + ' người.\nMua Vé Treo Máy ở Kỳ Trân Các.', [{ t: 'Đã hiểu', cls: 'primary' }]); G.socket.emit('channel', { ch: c.ch }); } }
+        ? { t: `${c.cur ? '📍 ' : ''}👑 Khu VIP · ${c.n}/${c.cap}${d.xpb ? ` · +${d.xpb}% KN` : ''} · cấm đồ sát · không có boss, Cổ Mộ${c.ok ? '' : ' 🔒'}`, cls: 'ch ch-vip' + (c.cur ? ' cur' : c.n >= c.cap ? ' full' : '') + (c.ok ? '' : ' locked'),
+            fn: () => { if (c.cur) return; if (!c.ok) return G.modal('👑 Khu VIP chỉ dành cho người đang dùng Vé Treo Máy.\nKhu VIP cấm đồ sát, treo máy an toàn' + (d.xpb ? ', +' + d.xpb + '% kinh nghiệm' : '') + ', tối đa ' + c.cap + ' người. Khu VIP không có boss, không gặp Cổ Mộ.\nMua Vé Treo Máy ở Kỳ Trân Các.', [{ t: 'Đã hiểu', cls: 'primary' }]); G.socket.emit('channel', { ch: c.ch }); } }
         : { t: `${c.cur ? '📍 ' : ''}Khu ${c.ch} · ${c.n}/${c.cap}`, cls: 'ch' + (c.cur ? ' cur' : c.n >= c.cap ? ' full' : c.n ? ' busy' : ''), fn: () => { if (!c.cur) G.socket.emit('channel', { ch: c.ch }); } }).concat([{ t: 'Đóng', cls: 'ch-close' }]));
       $('modal-btns').classList.add('ch-grid');   // 20 khu: xếp lưới
     }

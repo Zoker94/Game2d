@@ -1,7 +1,7 @@
 // Cổ Mộ Bí Cảnh: người đang luyện công ở bãi quái, mỗi ngày được "phát hiện lối vào Cổ Mộ" đúng 1 lần (sau một quãng luyện ngẫu nhiên).
 // Trước khi mở hiện bảng hỏi, bảng tồn tại 3 phút: Vào thì được đưa vào Cổ Mộ riêng, Bỏ qua / hết giờ là mất lượt hôm nay.
 // Cổ Mộ tồn tại 30 phút: quái là bản yếu của quái bãi đang luyện (ít máu, đánh nhẹ) nhưng kinh nghiệm và ngân lượng nhiều hơn.
-// Hết giờ / rời map / thoát game: về lại đúng chỗ đang luyện. Luyện / treo đủ 60 phút (có hạ quái, kể cả dùng Vé Treo Máy) là chắc chắn gặp;
+// Hết giờ / rời map / thoát game: về lại đúng chỗ đang luyện. Luyện / treo đủ 60 phút ở khu thường (có hạ quái, kể cả dùng Vé Treo Máy; Khu VIP không tính) là chắc chắn gặp;
 // máy chủ treo hộ lúc tắt game vẫn cộng phút, lối vào hiện khi người chơi vào game lại ở bãi luyện.
 const U = require('./util');
 const { MAPS, TILE, generateInstance, baseOf } = require('../data/maps');
@@ -32,7 +32,7 @@ class Comu {
   vipAfk(p) { return !!(p.offline || ((p.c.autoTicket || 0) > Date.now() && !((p.c.tkPause | 0) > 0))); }
   trainingMap(mapId) {
     const d = MAPS[mapId];
-    return !!(d && !d.town && !d.safe && !d.instance && !d.pvp && !d.gemMine && (d.spawns || []).length);   // tính cả Khu VIP (người treo bằng Vé Treo Máy)
+    return !!(d && !d.town && !d.safe && !d.instance && !d.pvp && !d.vip && !d.gemMine && (d.spawns || []).length);   // Khu VIP (khu treo máy) không gặp Cổ Mộ
   }
   st(c) { const d = this.today(); if (!c.comu || c.comu.d !== d) c.comu = { d, m: 0, need: U.randInt(TRAIN_MIN[0], TRAIN_MIN[1]) }; return c.comu; }
 
