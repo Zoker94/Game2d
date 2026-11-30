@@ -127,7 +127,7 @@ class WeekRace {
       const s = tmp.inv[0]; s.rent = until; s.bd = 1;
       c.inv.push(s);
     }
-    // vũ khí Thần Binh (Thần Khí) của phái: +15, khảm đủ đá cấp 5
+    // Thần Khí (vũ khí Thần Binh) của phái: +15, khảm đủ đá cấp 5
     const { ITEMS } = require('../data/items'), wid = `dv_wp_${c.cls}`;
     let wname = '';
     if (ITEMS[wid]) {
@@ -139,7 +139,7 @@ class WeekRace {
     }
     const nm = DIVINE_SETS[RENT_SET].name;
     if (p) { p.dirtyMe = true; this.w.toast(p, `🔴 Top 1 Nạp Tuần: nhận bộ Thần Binh ${nm} (5 món)${wname ? ` + ${wname} +${RENT_WPN_PLUS} khảm đủ đá cấp 5` : ''} dùng ${RENT_DAYS} ngày – mở túi đồ để mặc!`, 'reward'); }
-    this.f.announce(`🔴 ${c.name} – Top 1 Nạp Tuần – nhận bộ Thần Binh ${nm}${wname ? ` + vũ khí ${wname} +${RENT_WPN_PLUS}` : ''} dùng ${RENT_DAYS} ngày!`);
+    this.f.announce(`🔴 ${c.name} – Top 1 Nạp Tuần – nhận bộ Thần Binh ${nm}${wname ? ` + Thần Khí ${wname.replace(/^Thần Khí · /, '')} +${RENT_WPN_PLUS}` : ''} dùng ${RENT_DAYS} ngày!`);
     this.db.log('event', `${c.name} nhận bộ Thần Binh ${nm} ${RENT_DAYS} ngày (Top 1 Nạp Tuần)`);
     this.db.markDirty();
   }
@@ -149,7 +149,7 @@ class WeekRace {
     const d = Math.floor(left / DAY), h = Math.floor(left % DAY / 3600000), m = Math.floor(left % 3600000 / 60000);
     const t = d ? `${d} ngày ${h} giờ` : h ? `${h} giờ ${m} phút` : `${m} phút`;
     const { DIVINE_SETS } = require('../data/items');
-    this.f.announce(`💎 ĐUA TOP NẠP TUẦN còn ${t}! Hạng 1 nhận bộ Thần Binh ${DIVINE_SETS[RENT_SET].name} + vũ khí Thần Binh +15 khảm đủ đá (7 ngày) + danh hiệu 【${TITLES.wk_topup.name}】 7 ngày + ${rewardsOf(w)[0].knb} 💎. ${r ? `Đang dẫn đầu: ${r.u.character.name}` : 'Chưa ai lọt bảng – cơ hội cho bạn!'} (bấm 🏆 để xem)`);
+    this.f.announce(`💎 ĐUA TOP NẠP TUẦN còn ${t}! Hạng 1 nhận bộ Thần Binh ${DIVINE_SETS[RENT_SET].name} + Thần Khí +15 khảm đủ đá (7 ngày) + danh hiệu 【${TITLES.wk_topup.name}】 7 ngày + ${rewardsOf(w)[0].knb} 💎. ${r ? `Đang dẫn đầu: ${r.u.character.name}` : 'Chưa ai lọt bảng – cơ hội cho bạn!'} (bấm 🏆 để xem)`);
   }
   // trao danh hiệu đua top: tự đeo luôn, nhớ danh hiệu cũ để trả lại khi hết hạn
   giveTitle(c, p, id, until) {
