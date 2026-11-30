@@ -32,7 +32,7 @@ class Comu {
   vipAfk(p) { return !!(p.offline || ((p.c.autoTicket || 0) > Date.now() && !((p.c.tkPause | 0) > 0))); }
   trainingMap(mapId) {
     const d = MAPS[mapId];
-    return !!(d && !d.town && !d.safe && !d.instance && !d.pvp && !d.vip && !d.gemMine && (d.spawns || []).length);
+    return !!(d && !d.town && !d.safe && !d.instance && !d.pvp && !d.gemMine && (d.spawns || []).length);   // tính cả Khu VIP (người treo bằng Vé Treo Máy)
   }
   st(c) { const d = this.today(); if (!c.comu || c.comu.d !== d) c.comu = { d, m: 0, need: U.randInt(TRAIN_MIN[0], TRAIN_MIN[1]) }; return c.comu; }
 
@@ -69,7 +69,7 @@ class Comu {
     const ok = d.op === 'enter' && Date.now() <= p.comuOffer;
     p.comuOffer = 0;
     p.socket.emit('comuOffer', null);
-    if (d.op !== 'enter') this.addLog(p, { skip: 1 });
+    if (d.op !== 'enter') { this.addLog(p, { skip: 1 }); p.comuGiftOffer = 0; }
     if (d.op !== 'enter') return this.w.toast(p, 'Bạn đã bỏ qua lối vào Cổ Mộ. Ngày mai có thể gặp lại.', 'info');
     if (!ok) return this.w.toast(p, 'Lối vào Cổ Mộ đã khép lại…', 'error');
     this.open(p);
@@ -142,7 +142,14 @@ class Comu {
   tick(now) {
     const min = Math.floor(now / 60000);
     if (this.lastMin !== min) { this.lastMin = min; try { this.onMinute(now); } catch (e) { console.error('[comu]', e); } }
-    for (const p of this.w.players.values()) if (p.comuOffer && now > p.comuOffer + 2000) { p.comuOffer = 0; p.socket.emit('comuOffer', null); }
+    for (const p of this.w.players.values()) if (p.comuOffer && now > p.comuOffer + 2000) {
+      // hết giờ mà không bấm (đang treo máy, không ngồi trước màn hình): KHÔNG mất lượt – luyện thêm 10 phút sẽ gặp lại
+      p.comuOffer = 0; p.socket.emit('comuOffer', null);
+      if (p.comuGiftOffer) p.c.comuGift = (p.c.comuGift | 0) + 1;
+      else { const s = this.st(p.c); s.shown = 0; s.m = Math.max(0, s.need - 10); }
+      p.comuGiftOffer = 0;
+      this.w.db.markDirty();
+    }
     for (const I of this.inst.values()) {
       const m = this.w.maps[I.id];
       if (!m) { this.inst.delete(I.id); continue; }
