@@ -3,7 +3,7 @@
 // Cổ Mộ tồn tại 30 phút: quái là bản yếu của quái bãi đang luyện (ít máu, đánh nhẹ) nhưng kinh nghiệm và ngân lượng nhiều hơn.
 // LUẬT GẶP: chỉ khi đang tự luyện công (hạ quái) ở bản đồ luyện công khu thường – KHÔNG tính Khu VIP, trong thành, lúc đang dùng Vé Treo Máy
 // hay máy chủ treo hộ (những lúc đó phút luyện đứng yên, không mất lượt). Đủ 60 phút trong ngày là chắc chắn gặp.
-// Bảng mời hết giờ mà chưa bấm: không mất lượt (luyện thêm 10 phút gặp lại). Mất kết nối trong Cổ Mộ: vào lại game được đưa thẳng về Cổ Mộ (còn giờ).
+// Bảng mời (3 phút) hết giờ mà chưa bấm Vào: mất lượt hôm đó, như bấm Bỏ qua. Mất kết nối trong Cổ Mộ: vào lại game được đưa thẳng về Cổ Mộ (còn giờ).
 // Hết giờ Cổ Mộ / tự rời / dịch chuyển: về lại đúng chỗ đang luyện.
 const U = require('./util');
 const { MAPS, TILE, generateInstance, baseOf } = require('../data/maps');
@@ -176,11 +176,10 @@ class Comu {
     const min = Math.floor(now / 60000);
     if (this.lastMin !== min) { this.lastMin = min; try { this.onMinute(now); } catch (e) { console.error('[comu]', e); } }
     for (const p of this.w.players.values()) if (p.comuOffer && now > p.comuOffer + 2000) {
-      // hết giờ mà không bấm (đang treo máy, không ngồi trước màn hình): KHÔNG mất lượt – luyện thêm 10 phút sẽ gặp lại
+      // hết giờ mà chưa bấm Vào: MẤT LƯỢT hôm đó (như bấm Bỏ qua; lượt quản trị viên tặng cũng mất)
       p.comuOffer = 0; p.socket.emit('comuOffer', null);
-      if (p.comuGiftOffer) p.c.comuGift = (p.c.comuGift | 0) + 1;
-      else { const s = this.st(p.c); s.shown = 0; s.m = Math.max(0, s.need - 10); }
-      {   // ghi lại cho quản trị viên (không mất lượt): gộp 1 dòng / người / ngày, đếm số lần
+      this.w.toast(p, '🪦 Lối vào Cổ Mộ đã khép lại – bạn đã bỏ lỡ lượt hôm nay.', 'error');
+      {   // ghi lại cho quản trị viên: gộp 1 dòng / người / ngày
         const L = this.w.db.data.comuLog || [], e = L.find(x => x.miss && x.uid === p.userId && x.day === this.today());
         if (e) { e.n = (e.n | 0) + 1; e.out = now; this.w.db.markDirty(); } else this.addLog(p, { miss: 1, n: 1, out: now });
       }

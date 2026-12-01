@@ -537,7 +537,7 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
     const lost = [], now = Date.now(), ALL = db.data.comuLog || [];
     for (const u of Object.values(db.data.users)) {
       const c = u.character; if (!c || u.bot || !c.comu || c.comu.d !== day || !c.comu.shown) continue;
-      if (ALL.some(x => x.uid === u.id && x.day === day && !x.miss)) continue;   // có vào / bấm Bỏ qua -> không phải mất lượt
+      if (ALL.some(x => x.uid === u.id && x.day === day)) continue;   // có vào / bấm Bỏ qua / để bảng mời hết giờ (đã ghi) -> không phải lỗi
       lost.push({ uid: u.id, name: c.name, lv: c.level, why: 'Bảng mời hết giờ, chưa kịp bấm (đang treo / không ngồi máy) – bị tính là đã gặp', at: 0 });
     }
     for (const x of ALL) {
