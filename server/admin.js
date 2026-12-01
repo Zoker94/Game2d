@@ -533,7 +533,20 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
     const inside = [...(world.comu ? world.comu.inst.values() : [])].map(I => { const p = world.players.get(I.uid); return { name: p ? p.c.name : '?', at: I.at, endAt: I.endAt }; });
     const gifts = Object.values(db.data.users).filter(u => u.character && (u.character.comuGift | 0) > 0).map(u => ({ name: u.character.name, n: u.character.comuGift | 0 }));
     const days = [...new Set((db.data.comuLog || []).map(x => x.day))].sort().reverse();
-    res.json({ day, today: U.vnDay(), days, list: L, inside, gifts, now: Date.now() });
+    // người có thể đã mất lượt hôm đó (luật cũ): (1) bảng mời hết giờ chưa kịp bấm -> bị tính là đã gặp; (2) vào Cổ Mộ rồi mất kết nối trước khi hết 30 phút
+    const lost = [], now = Date.now(), ALL = db.data.comuLog || [];
+    for (const u of Object.values(db.data.users)) {
+      const c = u.character; if (!c || u.bot || !c.comu || c.comu.d !== day || !c.comu.shown) continue;
+      if (ALL.some(x => x.uid === u.id && x.day === day && !x.miss)) continue;   // có vào / bấm Bỏ qua -> không phải mất lượt
+      lost.push({ uid: u.id, name: c.name, lv: c.level, why: 'Bảng mời hết giờ, chưa kịp bấm (đang treo / không ngồi máy) – bị tính là đã gặp', at: 0 });
+    }
+    for (const x of ALL) {
+      if (x.day !== day || x.skip || x.miss) continue;
+      const cut = !x.out && now - x.t > 31 * 60000 && !(world.comu && [...world.comu.inst.values()].some(I => I.log === x));
+      const early = x.out && x.dc && x.out - x.t < 25 * 60000;
+      if (cut || early) lost.push({ uid: x.uid, name: x.name, lv: x.lv, why: `Mất kết nối trong Cổ Mộ – mới ở ${Math.max(1, Math.round(((x.out || x.t) - x.t) / 60000)) || '?'} phút / 30`, at: x.t });
+    }
+    res.json({ day, today: U.vnDay(), days, list: L, inside, gifts, lost, now });
   });
   app.post('/api/admin/comu/gift', auth, (req, res) => {
     const name = String((req.body || {}).name || '').trim().toLowerCase(), n = U.clamp((req.body || {}).n | 0, 1, 10);

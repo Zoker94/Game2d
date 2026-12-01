@@ -1,8 +1,10 @@
 // Cổ Mộ Bí Cảnh: người đang luyện công ở bãi quái, mỗi ngày được "phát hiện lối vào Cổ Mộ" đúng 1 lần (sau một quãng luyện ngẫu nhiên).
 // Trước khi mở hiện bảng hỏi, bảng tồn tại 3 phút: Vào thì được đưa vào Cổ Mộ riêng, Bỏ qua / hết giờ là mất lượt hôm nay.
 // Cổ Mộ tồn tại 30 phút: quái là bản yếu của quái bãi đang luyện (ít máu, đánh nhẹ) nhưng kinh nghiệm và ngân lượng nhiều hơn.
-// Hết giờ / rời map / thoát game: về lại đúng chỗ đang luyện. Luyện / treo đủ 60 phút ở khu thường (có hạ quái, kể cả dùng Vé Treo Máy; Khu VIP không tính) là chắc chắn gặp;
-// máy chủ treo hộ lúc tắt game vẫn cộng phút, lối vào hiện khi người chơi vào game lại ở bãi luyện.
+// LUẬT GẶP: chỉ khi đang tự luyện công (hạ quái) ở bản đồ luyện công khu thường – KHÔNG tính Khu VIP, trong thành, lúc đang dùng Vé Treo Máy
+// hay máy chủ treo hộ (những lúc đó phút luyện đứng yên, không mất lượt). Đủ 60 phút trong ngày là chắc chắn gặp.
+// Bảng mời hết giờ mà chưa bấm: không mất lượt (luyện thêm 10 phút gặp lại). Mất kết nối trong Cổ Mộ: vào lại game được đưa thẳng về Cổ Mộ (còn giờ).
+// Hết giờ Cổ Mộ / tự rời / dịch chuyển: về lại đúng chỗ đang luyện.
 const U = require('./util');
 const { MAPS, TILE, generateInstance, baseOf } = require('../data/maps');
 const { MONSTERS } = require('../data/monsters');
@@ -41,12 +43,10 @@ class Comu {
     for (const p of this.w.players.values()) {
       const c = p.c;
       if (!c || p.dead || c.level < 10 || p.comuOffer || this.isComu(p.mapId)) continue;
-      if (!this.trainingMap(p.mapId)) continue;
-      if (p.offline || (p.user && p.user.bot)) {   // máy chủ treo hộ (đã tắt game): vẫn cộng phút, chưa mời (không ai bấm được)
-        if (p.offline && !(p.user && p.user.bot) && p.lastKillAt > now - 90000) { const s = this.st(c); if (!s.shown && s.m < s.need) s.m++; }
-        continue;
-      }
-      if ((c.comuGift | 0) > 0) { this.offer(p, now, true); continue; }   // lượt quản trị viên tặng: đứng ở bãi luyện là gặp ngay (kể cả đang dùng Vé Treo Máy)
+      if (!this.trainingMap(p.mapId)) continue;   // thành, Khu VIP, phó bản…: không tính, không mất lượt
+      if (p.user && p.user.bot) continue;
+      if (this.vipAfk(p)) continue;               // đang dùng Vé Treo Máy / máy chủ treo hộ: không tính, không mất lượt
+      if ((c.comuGift | 0) > 0) { this.offer(p, now, true); continue; }   // lượt quản trị viên tặng: đứng ở bãi luyện khu thường là gặp ngay
       const s = this.st(c);
       if (s.shown) continue;
       if (s.m >= s.need) { this.offer(p, now); continue; }   // đủ giờ lúc treo offline: vào game ra bãi là gặp
@@ -79,23 +79,56 @@ class Comu {
     if (p.dead || p.duel || p.trade || !this.trainingMap(p.mapId) || w.escort.carts.has(p.userId)) return w.toast(p, 'Lối vào Cổ Mộ đã khép lại (bạn đã rời bãi luyện công)', 'error');
     const uniq = this.pickMons(c.level);   // quái theo đúng cấp nhân vật (không theo bãi đang đứng)
     if (!uniq.length) return w.toast(p, 'Lối vào Cổ Mộ đã khép lại…', 'error');
-    const mapId = `comu_${seq++}`;
     const ret = { map: p.mapId, x: p.x, y: p.y };
+    this.create(p, ret, Date.now() + LIFE, this.addLog(p, { map: MAPS[ret.map] ? MAPS[ret.map].name : ret.map }), uniq);
+    w.toast(p, `🪦 Bước vào ${NAME}! Quái ở đây yếu hơn nhưng cho nhiều kinh nghiệm và ngân lượng. Lối ra sẽ khép sau 30 phút.`, 'reward');
+  }
+  // dựng phòng Cổ Mộ riêng (mới vào, hoặc dựng lại khi người chơi vào lại game mà máy chủ đã khởi động lại)
+  create(p, ret, endAt, log, uniq) {
+    const w = this.w, c = p.c;
+    uniq = uniq || this.pickMons(c.level);
+    const mapId = `comu_${seq++}`;
     const map = generateInstance(mapId, { name: NAME, theme: 'tomb', w: 44, h: 34, seed: 900 + (seq % 50), lv: (L => `${Math.min(...L)}-${Math.max(...L)}`)(uniq.map(id => MONSTERS[id].lv)), tier: Math.min(9, Math.floor(c.level / 10)), home: p.mapId,
       spawns: uniq.flatMap(id => [[id, 9], [id, 8]]).slice(0, 6) });
     map.comu = true; map.noPk = true;
     MAPS[mapId] = map;
     w.maps[mapId] = { def: map, players: new Set(), monsters: new Map(), drops: new Map() };
     for (const sp of map.spawns) for (let i = 0; i < sp.count; i++) w.spawnMonster(mapId, weak(MONSTERS[sp.mon]), sp, { noElite: true });
-    const I = { id: mapId, uid: p.userId, endAt: Date.now() + LIFE, ret, at: Date.now(), log: this.addLog(p, { map: MAPS[ret.map] ? MAPS[ret.map].name : ret.map }) };
+    const I = { id: mapId, uid: p.userId, endAt, ret, at: Date.now(), log };
     this.inst.set(mapId, I);
-    c.comuRun = { map: mapId, endAt: I.endAt, ret };
-    c.pbReturn = ret.map;   // thoát game giữa chừng: đăng nhập lại ở bãi luyện cũ
+    c.comuRun = { map: mapId, endAt, ret, logT: log ? log.t : 0 };
+    c.pbReturn = ret.map;   // Cổ Mộ đã đóng hẳn: đăng nhập lại ở bãi luyện cũ
     if (p.recall) w.cancelRecall(p);
     w.enterMap(p, mapId, (map.center.x + 0.5) * TILE, (map.center.y + 0.5) * TILE);
-    w.toast(p, `🪦 Bước vào ${NAME}! Quái ở đây yếu hơn nhưng cho nhiều kinh nghiệm và ngân lượng. Lối ra sẽ khép sau 30 phút.`, 'reward');
     this.sync(p);
     p.dirtyMe = true; w.db.markDirty();
+    return I;
+  }
+  // mất kết nối / thoát game giữa chừng: giữ phòng và lượt tới hết giờ (máy chủ.removePlayer gọi)
+  onDisconnect(p) {
+    const I = this.inst.get(p.mapId), run = p.c.comuRun;
+    if (!I || !run) return;
+    I.away = 1;
+    if (I.log) { I.log.dc = (I.log.dc | 0) + 1; this.w.db.markDirty(); }
+  }
+  // vào lại game: còn giờ Cổ Mộ thì đưa thẳng vào lại (máy chủ vừa khởi động lại: dựng phòng mới với thời gian còn lại)
+  onLogin(p) {
+    const c = p.c, run = c.comuRun;
+    if (!run) return false;
+    if (!run.endAt || Date.now() >= run.endAt - 15000) { c.comuRun = null; c.pbReturn = null; return false; }
+    let I = this.inst.get(run.map);
+    if (!I || I.uid !== p.userId || !this.w.maps[I.id]) {
+      const log = (this.w.db.data.comuLog || []).find(e => e.uid === p.userId && e.t === run.logT) || null;
+      I = this.create(p, run.ret, run.endAt, log);
+    } else {
+      const m = MAPS[I.id];
+      this.w.enterMap(p, I.id, (m.center.x + 0.5) * TILE, (m.center.y + 0.5) * TILE);
+      this.sync(p);
+    }
+    I.away = 0;
+    const left = Math.ceil((run.endAt - Date.now()) / 60000);
+    setTimeout(() => this.w.toast(p, `🪦 Tiếp tục ${NAME} – còn ${left} phút.`, 'reward'), 1500);
+    return true;
   }
   // 3 loại quái bãi luyện công có cấp gần cấp nhân vật nhất (ưu tiên không cao hơn quá 2 cấp)
   pickMons(lv) {
@@ -147,6 +180,7 @@ class Comu {
       p.comuOffer = 0; p.socket.emit('comuOffer', null);
       if (p.comuGiftOffer) p.c.comuGift = (p.c.comuGift | 0) + 1;
       else { const s = this.st(p.c); s.shown = 0; s.m = Math.max(0, s.need - 10); }
+      this.addLog(p, { miss: 1, out: now });   // ghi lại để quản trị viên theo dõi (không mất lượt)
       p.comuGiftOffer = 0;
       this.w.db.markDirty();
     }
@@ -154,7 +188,7 @@ class Comu {
       const m = this.w.maps[I.id];
       if (!m) { this.inst.delete(I.id); continue; }
       if (now >= I.endAt) for (const q of [...m.players]) this.leave(q, 'time');
-      if (m.players.size === 0 && now - I.at > 5000) this.destroy(I);
+      if (m.players.size === 0 && now - I.at > 5000 && !(I.away && now < I.endAt)) this.destroy(I);   // chủ phòng mất kết nối: giữ phòng tới hết giờ
     }
   }
   // nhật ký Cổ Mộ cho trang quản trị: db.data.comuLog = [{ t (giờ vào), out (giờ ra), day, uid, name, lv, gift, skip, map }]

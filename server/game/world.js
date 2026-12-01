@@ -282,6 +282,7 @@ class World {
     if (!x || !y || isSolidAt(map, x, y)) { x = (map.center.x + 0.5) * TILE; y = (map.center.y + 1.5) * TILE; }
     if (c.hp <= 0) { c.hp = Math.round(p.stats.maxHp * 0.3); c.map = 'tuong_duong'; const t = MAPS.tuong_duong; x = (t.center.x + 0.5) * TILE; y = (t.center.y + 2.5) * TILE; }
     this.enterMap(p, c.map, x, y);
+    if (this.comu) try { this.comu.onLogin(p); } catch (e) { console.error('[comu login]', e); }   // đang dở Cổ Mộ (mất kết nối): vào lại
     if (user.streamer && !c.streamerGift) setTimeout(() => { if (this.players.get(user.id) === p) this.grantStreamer(p); }, 1500);   // gói Streamer lần đầu
     if (c.level >= 120 && this.rebirth) setTimeout(() => { if (this.players.get(user.id) === p) this.rebirth.onLevel(p); }, 6000);   // đã cấp 120 từ trước: hỏi trùng sinh 1 lần
     this.mergeKnb(c);   // bỏ Nguyên Bảo Khoá: gộp vào Nguyên Bảo
@@ -307,7 +308,10 @@ class World {
     c.x = p.x; c.y = p.y; c.map = p.mapId;
     if (p.duelHome) { c.map = p.duelHome.map; c.x = p.duelHome.x; c.y = p.duelHome.y; }   // thoát game lúc đang ở lôi đài tỷ võ
     if (MAPS[p.mapId] && MAPS[p.mapId].instance) { c.map = c.pbReturn || 'tuong_duong'; c.x = c.y = 0; if (this.dungeon) this.dungeon.onQuit(p); }   // thoát game trong phó bản
-    if (MAPS[p.mapId] && MAPS[p.mapId].comu && c.comuRun && c.comuRun.ret) { const r = c.comuRun.ret; c.map = r.map; c.x = r.x; c.y = r.y; c.comuRun = null; }   // thoát game trong Cổ Mộ: về đúng chỗ đang luyện
+    if (MAPS[p.mapId] && MAPS[p.mapId].comu && c.comuRun && c.comuRun.ret) {   // thoát game / mất kết nối trong Cổ Mộ: GIỮ lượt, vào lại game được đưa thẳng về Cổ Mộ (còn giờ)
+      const r = c.comuRun.ret; c.map = r.map; c.x = r.x; c.y = r.y;
+      if (this.comu) this.comu.onDisconnect(p);
+    }
     c.playTime = (c.playTime || 0) + Math.round((Date.now() - p.joinAt) / 1000);
     p.user.lastSeen = Date.now();
     const m = this.maps[p.mapId];
