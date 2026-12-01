@@ -180,7 +180,10 @@ class Comu {
       p.comuOffer = 0; p.socket.emit('comuOffer', null);
       if (p.comuGiftOffer) p.c.comuGift = (p.c.comuGift | 0) + 1;
       else { const s = this.st(p.c); s.shown = 0; s.m = Math.max(0, s.need - 10); }
-      this.addLog(p, { miss: 1, out: now });   // ghi lại để quản trị viên theo dõi (không mất lượt)
+      {   // ghi lại cho quản trị viên (không mất lượt): gộp 1 dòng / người / ngày, đếm số lần
+        const L = this.w.db.data.comuLog || [], e = L.find(x => x.miss && x.uid === p.userId && x.day === this.today());
+        if (e) { e.n = (e.n | 0) + 1; e.out = now; this.w.db.markDirty(); } else this.addLog(p, { miss: 1, n: 1, out: now });
+      }
       p.comuGiftOffer = 0;
       this.w.db.markDirty();
     }
