@@ -2,6 +2,13 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '01/12/2026',
+    items: [
+      '🪦 Luật gặp Cổ Mộ: chỉ tính khi đang tự luyện công (hạ quái) ở bãi luyện khu thường – đủ 60 phút trong ngày là chắc chắn gặp. Ở Khu VIP, trong thành hay lúc đang dùng Vé Treo Máy thì không tính giờ nhưng cũng không mất lượt.',
+      '🔌 Đang ở trong Cổ Mộ mà mất kết nối / thoát game: vào lại game được đưa thẳng về Cổ Mộ, giữ nguyên thời gian còn lại.'
+    ]
+  },
+  {
     date: '30/11/2026',
     items: [
       '🪦 Cổ Mộ: bảng mời hết giờ mà chưa bấm (đang treo, không ngồi máy) không còn mất lượt – luyện thêm 10 phút sẽ gặp lại; chỉ bấm "Bỏ qua" mới mất lượt hôm đó. Lưu ý: Khu VIP là khu treo máy, không tính giờ gặp Cổ Mộ – muốn gặp Cổ Mộ hãy luyện / treo ở khu thường đủ 60 phút.',
