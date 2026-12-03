@@ -57,7 +57,7 @@
   function openModal(title, html) { $('m-title').textContent = title; $('m-body').innerHTML = html; $('modal').classList.remove('hidden'); }
   function closeModal() { $('modal').classList.add('hidden'); }
 
-  const TITLES = { dashboard: 'Tổng quan', users: 'Quản lý người chơi', events: 'Sự kiện & Boss', broadcast: 'Gửi thông báo', guilds: 'Bang hội', giftcodes: 'Gift code', topups: 'Nạp tiền (duyệt đơn)', shops: 'Cửa hàng NPC', enhance: 'Tỉ lệ cường hoá', bosscfg: 'Boss & đồ rơi', config: 'Cấu hình server', chat: 'Nhật ký chat', comu: 'Cổ Mộ Bí Cảnh', logs: 'Nhật ký hệ thống', cleanup: 'Dọn dẹp dữ liệu', launch: 'Reset dữ liệu trước khi mở máy chủ', account: 'Tài khoản quản trị' };
+  const TITLES = { dashboard: 'Tổng quan', users: 'Quản lý người chơi', events: 'Sự kiện & Boss', broadcast: 'Gửi thông báo', guilds: 'Bang hội', giftcodes: 'Gift code', topups: 'Nạp tiền (duyệt đơn)', topstats: 'Thống kê nạp', shops: 'Cửa hàng NPC', enhance: 'Tỉ lệ cường hoá', bosscfg: 'Boss & đồ rơi', config: 'Cấu hình server', chat: 'Nhật ký chat', comu: 'Cổ Mộ Bí Cảnh', logs: 'Nhật ký hệ thống', cleanup: 'Dọn dẹp dữ liệu', launch: 'Reset dữ liệu trước khi mở máy chủ', account: 'Tài khoản quản trị' };
   async function show(v) {
     view = v;
     document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
@@ -245,6 +245,42 @@
           <h4>Người đã nhận quà</h4><table class="tp-orders"><tr><th>Nhân vật</th><th>Nhận lúc</th><th>Rương (khoá / không khoá)</th><th>Ngọc cấp 5 (khoá / không khoá)</th></tr>${r.recipients.map(x => `<tr><td data-l="Nhân vật"><b>${esc(x.name)}</b></td><td data-l="Nhận lúc">${dt(x.at)}</td><td data-l="Rương">🔒 ${x.chestBd} / <span style="color:${x.chestFree ? '#ffd76a' : 'inherit'}">${x.chestFree}</span></td><td data-l="Ngọc cấp 5">🔒 ${x.gemBd} / <span style="color:${x.gemFree ? '#ffd76a' : 'inherit'}">${x.gemFree}</span></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Chưa ai nhận</td></tr>'}</table>`;
       };
       const sv = $('bk-save'); if (sv) sv.onclick = async () => { await run(() => api('/bank', { bin: $('bk-bin').value, bankName: $('bk-name').value, acc: $('bk-acc').value, holder: $('bk-holder').value, rate: $('bk-rate').value, min: $('bk-min').value, max: $('bk-max').value }), 'Đã lưu'); VIEWS.topups(el); };
+    },
+    async topstats(el) {
+      const S = el._ts || (el._ts = { from: '', to: '', q: '', who: '' });
+      const vn = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
+      const shift = n => vn(Date.now() - n * 86400000);
+      const R = { 'Hôm nay': [shift(0), shift(0)], 'Hôm qua': [shift(1), shift(1)], '7 ngày': [shift(6), shift(0)], '30 ngày': [shift(29), shift(0)], 'Tháng này': [shift(0).slice(0, 8) + '01', shift(0)], 'Tất cả': ['', ''] };
+      const d = await api('/topup-stats?from=' + S.from + '&to=' + S.to), s = d.sum;
+      const box = (t, v, sub) => `<div class="card" style="flex:1;min-width:140px;margin:0"><div class="small muted">${t}</div><div style="font-size:22px;font-weight:800;color:#ffd76a">${v}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}</div>`;
+      const mx = Math.max(1, ...d.days.map(x => x.amount));
+      const who = S.who, q = S.q.trim().toLowerCase();
+      const orders = d.orders.filter(o => (!who || o.uid === who) && (!q || (o.name + ' ' + o.account + ' ' + o.code).toLowerCase().includes(q)));
+      el.innerHTML = `<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px;align-items:end">
+          ${Object.keys(R).map(k => `<button class="btn small ${R[k][0] === S.from && R[k][1] === (S.to || '') ? 'primary' : ''}" data-rg="${k}">${k}</button>`).join('')}
+          <label>Từ ngày<input type="date" id="ts-from" value="${S.from}"></label><label>Đến ngày<input type="date" id="ts-to" value="${S.to || d.to}"></label><button class="btn primary" id="ts-go">Xem</button></div>
+          <p class="small muted">Tính các đơn <b>đã cộng Nguyên Bảo</b>, theo ngày cộng (giờ Việt Nam)${d.from ? ` · từ <b>${d.from}</b>` : ' · từ lúc mở máy chủ'} đến <b>${d.to}</b>. Đang chờ duyệt: <b>${s.pending}</b> đơn.</p></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+          ${box('💰 Tổng tiền nạp', fmt(s.amount) + 'đ', `${fmt(s.knb)} Nguyên Bảo${s.bonus ? ` · thưởng x2: +${fmt(s.bonus)}` : ''}`)}
+          ${box('🧾 Số đơn', fmt(s.n), `${s.auto} tự động · ${s.n - s.auto} duyệt tay`)}
+          ${box('👤 Người nạp', fmt(s.users), `${s.newUsers} người nạp lần đầu`)}
+          ${box('📊 Trung bình / đơn', s.n ? fmt(Math.round(s.amount / s.n)) + 'đ' : '–', s.users ? `${fmt(Math.round(s.amount / s.users))}đ / người` : '')}
+        </div>
+        <div class="card"><h3>📅 Theo ngày</h3><table class="tp-orders"><tr><th>Ngày</th><th>Tiền nạp</th><th></th><th>Đơn</th><th>Người</th><th>Người mới</th><th>Nguyên Bảo</th></tr>
+          ${d.days.map(x => `<tr><td data-l="Ngày"><b>${x.day.split('-').reverse().join('/')}</b></td><td data-l="Tiền nạp"><b style="color:#4ade80">${fmt(x.amount)}đ</b></td><td style="width:30%"><i style="display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#c8902a,#ffd76a);width:${x.amount / mx * 100}%"></i></td><td data-l="Đơn">${x.n}</td><td data-l="Người">${x.users}</td><td data-l="Người mới">${x.newUsers || ''}</td><td data-l="Nguyên Bảo">${fmt(x.knb)}${x.bonus ? ` <span class="small muted">(+${fmt(x.bonus)} x2)</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">Không có đơn nạp nào</td></tr>'}</table></div>
+        <div class="card"><h3>👤 Theo người nạp</h3><p class="small muted">Bấm tên để lọc chi tiết đơn của người đó.</p><table class="tp-orders"><tr><th>#</th><th>Nhân vật</th><th>Tài khoản</th><th>Tiền nạp (khoảng này)</th><th>Số lần</th><th>Lần đầu</th><th>Lần cuối</th><th>VIP</th><th>Tổng nạp từ trước tới nay</th></tr>
+          ${d.people.map((x, i) => `<tr><td>${i + 1}</td><td data-l="Nhân vật"><a href="#" data-who="${esc(x.uid)}" style="color:${x.uid === who ? '#ffd76a' : '#fff'}"><b>${esc(x.name)}</b></a> <span class="small muted">cấp ${x.lv}</span></td><td data-l="Tài khoản" class="small">${esc(x.account)}</td><td data-l="Tiền nạp"><b style="color:#4ade80">${fmt(x.amount)}đ</b><div class="small muted">${fmt(x.knb)} NB</div></td><td data-l="Số lần">${x.n}</td><td data-l="Lần đầu" class="small">${dt(x.first)}</td><td data-l="Lần cuối" class="small">${dt(x.last)}</td><td data-l="VIP">${x.vip ? '👑 ' + x.vip : ''}</td><td data-l="Tổng nạp">${fmt(x.total)}đ</td></tr>`).join('') || '<tr><td colspan="9" class="muted">Chưa có ai</td></tr>'}</table></div>
+        <div class="card"><h3>🧾 Chi tiết từng đơn${who ? ` – ${esc((d.people.find(x => x.uid === who) || {}).name || '')} <button class="btn small" id="ts-clr">✕ Bỏ lọc</button>` : ''}</h3>
+          <div class="row"><label style="flex:1">Tìm tên / tài khoản / mã đơn<input id="ts-q" value="${esc(S.q)}"></label></div>
+          <table class="tp-orders"><tr><th>Cộng lúc</th><th>Nhân vật</th><th>Số tiền</th><th>Nguyên Bảo</th><th>Mã đơn</th><th>Duyệt bởi</th><th>Ghi chú</th></tr>
+          ${orders.map(o => `<tr><td data-l="Cộng lúc" class="small">${dt(o.doneAt || o.at)}<div class="muted">tạo ${dt(o.at)}</div></td><td data-l="Nhân vật"><b>${esc(o.name)}</b>${o.first ? ' <span class="tag on">Nạp đầu</span>' : ''}<div class="small muted">${esc(o.account)}</div></td><td data-l="Số tiền"><b style="color:#4ade80">${fmt(o.amount)}đ</b></td><td data-l="Nguyên Bảo">${fmt(o.knb)}${o.bonus ? `<div class="small" style="color:#ffd76a">+${fmt(o.bonus)} x2</div>` : ''}</td><td data-l="Mã đơn" class="small">${esc(o.code)}</td><td data-l="Duyệt bởi" class="small">${esc(o.by)}</td><td data-l="Ghi chú" class="small">${esc(o.note)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">Không có đơn</td></tr>'}</table>
+          ${d.orders.length >= 1000 ? '<p class="small muted">Chỉ hiện 1.000 đơn mới nhất – thu hẹp khoảng ngày để xem đủ.</p>' : ''}</div>`;
+      const go = () => VIEWS.topstats(el);
+      el.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => { [S.from, S.to] = R[b.dataset.rg]; S.who = ''; go(); });
+      $('ts-go').onclick = () => { S.from = $('ts-from').value; S.to = $('ts-to').value; go(); };
+      el.querySelectorAll('[data-who]').forEach(a => a.onclick = e => { e.preventDefault(); S.who = S.who === a.dataset.who ? '' : a.dataset.who; go(); });
+      { const c = $('ts-clr'); if (c) c.onclick = () => { S.who = ''; go(); }; }
+      const qi = $('ts-q'); qi.oninput = () => { S.q = qi.value; clearTimeout(S.tm); S.tm = setTimeout(() => { const p = qi.selectionStart; go().then(() => { const n = $('ts-q'); if (n) { n.focus(); n.setSelectionRange(p, p); } }); }, 350); };
     },
     async giftcodes(el) {
       const [codes, items] = await Promise.all([api('/giftcodes'), getItems()]);
