@@ -576,10 +576,10 @@ class Features {
   // ---------------- Trò chuyện ----------------
   // ---------------- Quản trị trong game (chỉ chủ server) ----------------
   openAdminPanel(user, socket) {
-    if (!isOwner(user)) return socket.emit('toast', { text: 'Bạn không có quyền quản trị', type: 'error' });
+    if (!isOwner(user) && !user.panel) return socket.emit('toast', { text: 'Bạn không có quyền quản trị', type: 'error' });
     const token = this.db.newToken();
     this.db.data.adminSessions[token] = { username: 'google:' + user.email, userId: user.id, exp: Date.now() + 12 * 3600e3 };
-    this.db.log('admin', `${user.email} mở trang quản trị từ trong game`);
+    this.db.log('admin', `${isOwner(user) ? user.email : `[Quản trị trang] ${(user.character && user.character.name) || user.email}`} mở trang quản trị từ trong game`);
     this.db.markDirty();
     socket.emit('adminToken', { token });
   }
