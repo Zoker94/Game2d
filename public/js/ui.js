@@ -303,7 +303,7 @@
   UI.initHud = function () {
     document.querySelectorAll('#menu-buttons button[data-panel]').forEach(b => b.onclick = () => UI.togglePanel(b.dataset.panel));
     // nút quản trị riêng cho chủ server: mở tab trước (tránh bị chặn popup) rồi gắn phiên quản trị
-    if (G.user && G.user.owner) {
+    if (G.user && (G.user.owner || G.user.panel)) {
       $('btn-admin').classList.remove('hidden');
       $('btn-admin').onclick = () => { G._adminWin = window.open((window.REALM ? REALM.base : '') + '/admin/?wait=1', '_blank'); emit('adminPanel'); };
     }

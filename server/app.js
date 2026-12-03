@@ -136,7 +136,7 @@ function rateLimited(ip, max = 20) {
   return rec.n > max;
 }
 function publicUser(u) {
-  return { id: u.id, name: u.name, username: u.username || null, owner: isOwner(u), email: u.email, avatar: u.avatar, hasChar: !!u.character, character: u.character ? { name: u.character.name, cls: u.character.cls, level: u.character.level, branch: u.character.branch || null } : null };
+  return { id: u.id, name: u.name, username: u.username || null, owner: isOwner(u), panel: !!u.panel, email: u.email, avatar: u.avatar, hasChar: !!u.character, character: u.character ? { name: u.character.name, cls: u.character.cls, level: u.character.level, branch: u.character.branch || null } : null };
 }
 
 const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;

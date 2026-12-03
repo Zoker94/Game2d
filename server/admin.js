@@ -17,8 +17,9 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
     if (!s || s.exp < Date.now()) return res.status(401).json({ error: 'Chưa đăng nhập quản trị' });
     if (s.userId) { // phiên mở từ trong game bằng tài khoản Google chủ server
       const u = db.data.users[s.userId];
-      if (!isOwner(u)) return res.status(401).json({ error: 'Không có quyền quản trị' });
-      req.admin = u.email; req.isOwner = true;
+      if (isOwner(u)) { req.admin = u.email; req.isOwner = true; }
+      else if (u && u.panel && !u.banned) { req.admin = (u.character ? u.character.name : u.email) + ' (quản trị trang)'; req.isOwner = false; }   // người được chủ server cấp quyền Quản trị trang: ngang admin mật khẩu
+      else return res.status(401).json({ error: 'Không có quyền quản trị' });
     } else {
       if (!db.data.admins[s.username] || db.data.config.disablePasswordAdmin) return res.status(401).json({ error: 'Chưa đăng nhập quản trị' });
       req.admin = s.username; req.isOwner = false;
@@ -89,7 +90,7 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
   // ----- Người chơi -----
   const userRow = u => ({
     id: u.id, email: u.email || (u.username ? '(tài khoản) ' + u.username : ''), username: u.username || '', gname: u.name, createdAt: u.createdAt, lastLogin: u.lastLogin, banned: !!u.banned, banReason: u.banReason || '',
-    muted: u.muted === true || (u.muted && u.muted > Date.now()) ? u.muted : false, isGM: !!u.isAdmin, tester: !!u.tester, streamer: !!u.streamer, tradeLock: !!u.tradeLock, online: world.players.has(u.id), cloneWarn: u.cloneWarn ? u.cloneWarn.n : 0,
+    muted: u.muted === true || (u.muted && u.muted > Date.now()) ? u.muted : false, isGM: !!u.isAdmin, panel: !!u.panel, tester: !!u.tester, streamer: !!u.streamer, tradeLock: !!u.tradeLock, online: world.players.has(u.id), cloneWarn: u.cloneWarn ? u.cloneWarn.n : 0,
     character: u.character ? { name: u.character.name, cls: u.character.cls, clsName: CLASSES[u.character.cls].name, level: u.character.level, gold: u.character.gold, knb: u.character.knb, map: u.character.map, power: u.character.power, kills: u.character.kills } : null
   });
   app.get('/api/admin/users', auth, (req, res) => {
@@ -143,6 +144,13 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
       if (b.heal && p) { c.hp = p.stats.maxHp; c.mp = p.stats.maxMp; p.dead = false; }
     }
     if (b.isGM != null) u.isAdmin = !!b.isGM;
+    if (b.panel != null) {   // quyền vào trang quản trị (ngang admin mật khẩu) – chỉ chủ server cấp / gỡ
+      if (!req.isOwner) return { error: 'Chỉ chủ server được cấp quyền quản trị trang' };
+      u.panel = !!b.panel;
+      if (!u.panel) for (const [t, s] of Object.entries(db.data.adminSessions)) if (s.userId === u.id) delete db.data.adminSessions[t];   // gỡ quyền: đăng xuất ngay
+      act(req, `${u.panel ? 'Cấp' : 'Gỡ'} quyền quản trị trang cho ${u.character ? u.character.name : u.email}`);
+      if (p) world.toast(p, u.panel ? '🛡️ Bạn được cấp quyền vào trang quản trị – gõ /admin hoặc bấm nút 🛡️ Quản trị (tải lại trang nếu chưa thấy nút).' : 'Quyền quản trị trang của bạn đã được gỡ.', 'info');
+    }
     if (b.tradeLock != null) { u.tradeLock = !!b.tradeLock; if (p) world.toast(p, u.tradeLock ? '🔒 Tài khoản của bạn bị tạm khoá giao dịch' : '🔓 Tài khoản của bạn đã được mở khoá giao dịch', 'info'); }
     if (b.streamer != null) {   // Streamer: danh hiệu 【Streamer】, chữ quảng bá trên màn hình, không vào bảng xếp hạng, gói khởi đầu lần đầu
       u.streamer = !!b.streamer;
