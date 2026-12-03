@@ -414,6 +414,31 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
   // ----- Gift code -----
   // ----- Nạp tiền (chỉ chủ server được duyệt / sửa tài khoản nhận tiền) -----
   app.get('/api/admin/topups', auth, (req, res) => res.json({ list: world.topup.adminList(String(req.query.status || 'pending')), bank: world.topup.bank, owner: req.isOwner }));
+  // ----- Thống kê nạp: đơn ĐÃ CỘNG theo ngày cộng (giờ Việt Nam), lọc khoảng ngày; tổng hợp theo ngày, theo người, chi tiết từng đơn -----
+  app.get('/api/admin/topup-stats', auth, (req, res) => {
+    const dayOf = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10), ok = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+    const to = ok(req.query.to) ? req.query.to : U.vnDay(), from = ok(req.query.from) ? req.query.from : '2000-01-01';
+    const users = db.data.users, all = Object.values(world.topup.orders).filter(o => o.status === 'done');
+    const firstAt = {};   // lần nạp đầu tiên của mỗi tài khoản (để đếm người nạp mới trong khoảng)
+    for (const o of all) { const t = o.doneAt || o.at; if (!firstAt[o.uid] || t < firstAt[o.uid]) firstAt[o.uid] = t; }
+    const list = all.map(o => Object.assign({}, o, { day: dayOf(o.doneAt || o.at) })).filter(o => o.day >= from && o.day <= to).sort((a, b) => (b.doneAt || b.at) - (a.doneAt || a.at));
+    const days = {}, people = {};
+    for (const o of list) {
+      const d = days[o.day] || (days[o.day] = { day: o.day, n: 0, users: new Set(), amount: 0, knb: 0, bonus: 0, newUsers: 0 });
+      d.n++; d.users.add(o.uid); d.amount += o.amount; d.knb += o.knb; d.bonus += o.bonus | 0;
+      if (firstAt[o.uid] === (o.doneAt || o.at)) d.newUsers++;
+      const u = users[o.uid] || {}, c = u.character || {};
+      const q = people[o.uid] || (people[o.uid] = { uid: o.uid, name: c.name || o.name, account: u.email || u.username || '', lv: c.level | 0, vip: world.vip ? world.vip.lv(c) : 0, total: c.topupTotal | 0, n: 0, amount: 0, knb: 0, first: Infinity, last: 0 });
+      q.n++; q.amount += o.amount; q.knb += o.knb; q.first = Math.min(q.first, o.doneAt || o.at); q.last = Math.max(q.last, o.doneAt || o.at);
+    }
+    const sum = { n: list.length, users: Object.keys(people).length, amount: list.reduce((a, o) => a + o.amount, 0), knb: list.reduce((a, o) => a + o.knb, 0), bonus: list.reduce((a, o) => a + (o.bonus | 0), 0),
+      newUsers: Object.keys(people).filter(uid => { const d = dayOf(firstAt[uid]); return d >= from && d <= to; }).length,
+      auto: list.filter(o => /^tự động/.test(o.by || '')).length, pending: Object.values(world.topup.orders).filter(o => o.status === 'pending').length };
+    res.json({ from: from === '2000-01-01' ? '' : from, to, today: U.vnDay(), sum,
+      days: Object.values(days).sort((a, b) => b.day < a.day ? -1 : 1).map(d => Object.assign(d, { users: d.users.size })),
+      people: Object.values(people).sort((a, b) => b.amount - a.amount),
+      orders: list.slice(0, 1000).map(o => ({ code: o.code, name: o.name, uid: o.uid, account: (users[o.uid] || {}).email || '', amount: o.amount, knb: o.knb, bonus: o.bonus | 0, at: o.at, doneAt: o.doneAt, by: o.by || '', note: o.note || '', first: firstAt[o.uid] === (o.doneAt || o.at) ? 1 : 0 })) });
+  });
   app.post('/api/admin/topups/:code/approve', auth, (req, res) => {
     if (!req.isOwner) return res.status(403).json({ error: 'Chỉ chủ server được duyệt nạp tiền' });
     const r = world.topup.approve(String(req.params.code), req.admin); res.status(r.error ? 400 : 200).json(r);
