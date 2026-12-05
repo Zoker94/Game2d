@@ -1473,6 +1473,17 @@
     let html = tabs([['events', '🎉 Sự kiện'], ['boss', '👑 Boss'], ['wheel', '🎡 Vòng quay'], ['checkin', '📆 Điểm danh'], ['lantern', '🏮 Đổi Hoa Đăng'], ['code', '🎁 Gift code']], tab);
     const ev = G.events;
     if (tab === 'events') {
+      const cm = evPanel && evPanel.comu;
+      if (cm) {
+        const pct = cm.need ? Math.round(cm.m / cm.need * 100) : 0;
+        const ST = { in: [`🟢 Đang ở trong Cổ Mộ – còn <b>${cm.left}</b> phút`, '#4ade80'], ready: ['✨ Đủ giờ – ra bãi luyện khu thường là gặp lối vào', '#ffd76a'], count: [`⏳ Còn lượt hôm nay · đã luyện <b>${cm.m}/${cm.need}</b> phút (cần thêm ${Math.max(0, cm.need - cm.m)} phút)`, '#9ecbff'],
+          offer: ['🪦 Lối vào đang mở – bấm Vào Cổ Mộ ngay!', '#ffd76a'], done: ['✅ Hôm nay đã vào Cổ Mộ', '#4ade80'], skip: ['❌ Hôm nay đã bấm Bỏ qua – mất lượt', '#ff8a8a'], miss: ['❌ Bảng mời hết 3 phút chưa bấm Vào – mất lượt hôm nay', '#ff8a8a'], used: ['Hôm nay đã gặp lối vào', '#c8c8d8'] }[cm.state] || ['', '#ccc'];
+        html += `<div class="card" style="border-color:#7a5aa8"><h4>🪦 Cổ Mộ Bí Cảnh hôm nay</h4><div style="color:${ST[1]}">${ST[0]}</div>
+          ${cm.state === 'count' ? `<div style="height:8px;border-radius:4px;background:#2a2238;margin:6px 0"><i style="display:block;height:100%;width:${pct}%;border-radius:4px;background:linear-gradient(90deg,#7a5aa8,#c8a0ff)"></i></div>` : ''}
+          ${cm.state === 'count' || cm.state === 'ready' ? `<div class="small" style="color:${cm.counting ? '#4ade80' : '#ffb454'}">${cm.counting ? '● Đang tính giờ ở bản đồ này (khi đang hạ quái)' : '⚠ ' + esc(cm.why)}</div>` : ''}
+          <div class="small muted" style="margin-top:4px">Lượt được tặng còn: <b>${cm.gift}</b> · Lượt mua thêm hôm nay: <b>${cm.extra}/${cm.extraMax}</b> (Kỳ Trân Các)</div>
+          <div class="small muted">Tự luyện công (hạ quái) ở bãi luyện <b>khu thường</b> đủ ${cm.need || 60} phút/ngày là gặp lối vào. Khu VIP, trong thành, lúc dùng Vé Treo Máy không tính giờ. Bảng mời chờ 3 phút – không bấm Vào là mất lượt hôm đó.</div></div>`;
+      }
       html += '<div class="list">' + (ev ? ev.list.map(e => `<div class="li ${e.active ? 'done' : ''}"><div style="font-size:21px">${e.icon}</div><div class="grow"><b>${esc(e.name)}</b> ${e.active ? `<span style="color:#4ade80">● Đang diễn ra · còn <span data-until="${e.until}"></span></span>` : '<span class="muted">Chưa diễn ra</span>'}
         <div class="sub">${esc(e.desc)}</div>
         ${e.q ? `<div style="color:#ffd76a">❓ ${esc(e.q)}</div>` : ''}${e.chests != null ? `<div class="small">Còn ${e.chests} Bảo Rương</div>` : ''}

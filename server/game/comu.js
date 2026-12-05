@@ -193,6 +193,30 @@ class Comu {
       if (m.players.size === 0 && now - I.at > 5000 && !(I.away && now < I.endAt)) this.destroy(I);   // chủ phòng mất kết nối: giữ phòng tới hết giờ
     }
   }
+  // tình trạng Cổ Mộ hôm nay cho người chơi tự xem (bảng 🎉 Sự kiện)
+  status(p) {
+    const c = p.c, s = this.st(c), today = this.today(), now = Date.now();
+    const L = (this.w.db.data.comuLog || []).filter(x => x.uid === p.userId && x.day === today);
+    const entered = L.filter(x => !x.skip && !x.miss), last = L[L.length - 1];
+    const extra = this.w.extra ? (this.w.extra.st(c).comu | 0) : 0;
+    let state, why = '';
+    const run = c.comuRun && c.comuRun.endAt > now ? c.comuRun : null;
+    if (run && this.isComu(p.mapId)) state = 'in';
+    else if (!s.shown) state = s.m >= s.need ? 'ready' : 'count';
+    else if (p.comuOffer) state = 'offer';
+    else if (last && last.miss && !entered.some(x => x.t > last.t)) state = 'miss';
+    else if (last && last.skip) state = 'skip';
+    else state = entered.length ? 'done' : 'used';
+    // chỗ đang đứng có được tính giờ không
+    if (c.level < 10) why = 'Cần đạt cấp 10';
+    else if (this.isComu(p.mapId)) why = '';
+    else if (!MAPS[p.mapId] || MAPS[p.mapId].town || MAPS[p.mapId].safe) why = 'Đang ở trong thành – không tính giờ';
+    else if (MAPS[p.mapId].vip) why = 'Đang ở Khu VIP – không tính giờ';
+    else if (!this.trainingMap(p.mapId)) why = 'Bản đồ này không tính giờ (phó bản, đấu trường…)';
+    else if (this.vipAfk(p)) why = 'Đang dùng Vé Treo Máy – không tính giờ (tắt Tự động để vé tạm dừng)';
+    return { state, m: Math.min(s.m | 0, s.need | 0), need: s.need | 0, why, counting: !why && !this.isComu(p.mapId), left: run ? Math.ceil((run.endAt - now) / 60000) : 0,
+      gift: c.comuGift | 0, extra, extraMax: this.w.extra ? (require('./extra').EXTRA.comu.max) : 0, entered: entered.length, life: LIFE / 60000 };
+  }
   // nhật ký Cổ Mộ cho trang quản trị: db.data.comuLog = [{ t (giờ vào), out (giờ ra), day, uid, name, lv, gift, skip, map }]
   addLog(p, extra) {
     const db = this.w.db, L = db.data.comuLog || (db.data.comuLog = []), now = Date.now();
