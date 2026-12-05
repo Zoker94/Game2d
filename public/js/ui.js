@@ -50,6 +50,7 @@
     const id = resolveId(itemId); if (iconUrlCache[id]) return iconUrlCache[id];
     const it = G.data.items[id], url = iconCanvas(id).toDataURL();
     if (it && typeof it.icon === 'string' && it.icon.startsWith('of:') && Sprites.ofReady && !Sprites.ofReady(it.icon.slice(3))) return url;   // icon ngoại trang đang tải: chưa lưu đệm
+    if (it && typeof it.icon === 'string' && it.icon.startsWith('nx:') && !(window.Xmas && Xmas.ready())) return url;   // icon Giáng Sinh đang tải: chưa lưu đệm
     return (iconUrlCache[id] = url);
   }
   UI.iconUrl = id => iconUrl(id); UI.esc = esc; UI.itemName = (id, plus) => itemName(id, plus);
@@ -1505,10 +1506,14 @@
           <div class="card"><h4>🏅 Mốc tổng số ngày điểm danh: <span style="color:#ffd76a">${c.total}</span></h4><div class="list">${c.miles.map(m => `<div class="li ${m.got ? 'done' : ''}"><div class="grow"><b>${m.n} ngày</b><div class="sub">${rewardText(m.r)}</div></div>${m.got ? '<span class="ok-t">✔ Đã nhận</span>' : `<span class="small muted">còn ${m.n - c.total} ngày</span>`}</div>`).join('')}</div></div>`;
       }
     } else if (tab === 'noel' && noelOn) {
-      const n = evPanel.noel;
-      html += `<div class="card noel-hero"><div class="noel-t">🎄 LỄ HỘI GIÁNG SINH 🎅</div><div class="small">Quái mọi bãi rơi <b>🍬 Kẹo Giáng Sinh</b> · <b>🎁 Hộp Quà</b> xuất hiện mỗi 30 phút ở các bãi luyện (khu 1) · tuyết rơi khắp giang hồ</div></div>
-        <div class="card"><h4>🎁 Quà Noel hôm nay</h4><div class="small">${rewardText(n.gift)}</div><button class="btn ${n.giftGot ? '' : 'primary'}" data-noel="gift" ${n.giftGot ? 'disabled' : ''}>${n.giftGot ? '✅ Hôm nay đã nhận' : 'Nhận Quà Noel'}</button></div>
-        <p>Bạn có <b>${fmt(n.candy)}</b> 🍬 Kẹo Giáng Sinh.</p><div class="list">${n.list.map(x => `<div class="li"><div class="grow"><b>${esc(x.name)}</b><div class="sub">Cần ${fmt(x.cost)} Kẹo · đã đổi ${x.used}/${x.max} (${x.per})</div></div><button class="btn small ${x.used >= x.max || n.candy < x.cost ? '' : 'primary'}" data-noelex="${x.id}" ${x.used >= x.max || n.candy < x.cost ? 'disabled' : ''}>Đổi</button></div>`).join('')}</div>`;
+      const n = evPanel.noel, X = n2 => (window.Xmas && Xmas.iconUrl(n2)) || '', im = (n2, h) => { const u = X(n2); return u ? `<img src="${u}" height="${h}" alt="">` : ''; };
+      html += `<div class="xm-hero"><div class="xm-art">${im('snowman', 52)}${im('tree', 74)}${im('santa', 66)}${im('reindeer', 52)}</div>
+          <div class="xm-t">LỄ HỘI GIÁNG SINH</div>
+          <div class="xm-sub">Quái mọi bãi rơi <b>Kẹo Giáng Sinh</b> · mỗi 30 phút <b>Hộp Quà</b> và <b>Người Tuyết Tinh Nghịch</b> xuất hiện ở các bãi luyện (khu 1) · tuyết phủ khắp giang hồ</div></div>
+        <div class="card"><div class="xm-gift">${im('stocking', 52)}<div class="grow"><h4 style="margin:0 0 4px">🎁 Quà Noel hôm nay</h4><div class="small">${rewardText(n.gift)}</div></div>
+          <button class="btn ${n.giftGot ? '' : 'primary'}" data-noel="gift" ${n.giftGot ? 'disabled' : ''}>${n.giftGot ? '✅ Đã nhận' : 'Nhận quà'}</button></div></div>
+        <p>Bạn có <span class="xm-candy">${im('candy', 22)} ${fmt(n.candy)}</span> Kẹo Giáng Sinh – đổi quà bên dưới:</p>
+        <div class="list xm-list">${n.list.map(x => `<div class="li">${im(x.ic || 'gift_red', 36)}<div class="grow"><b>${esc(x.name)}</b><div class="sub">Cần ${fmt(x.cost)} Kẹo · đã đổi ${x.used}/${x.max} (${x.per})</div></div><button class="btn small ${x.used >= x.max || n.candy < x.cost ? '' : 'primary'}" data-noelex="${x.id}" ${x.used >= x.max || n.candy < x.cost ? 'disabled' : ''}>Đổi</button></div>`).join('')}</div>`;
     } else if (tab === 'lantern') {
       const l = evPanel;
       html += `<p>Bạn có <b>${l ? l.tokens : 0}</b> 🏮 Hoa Đăng. Hoa Đăng rơi từ quái khi diễn ra Lễ Hội Hoa Đăng.</p><div class="list">${l ? l.lantern.map((x, i) => `<div class="li"><div class="grow"><b>${esc(x.name)}</b><div class="sub">Cần ${fmt(x.cost)} Hoa Đăng · đã đổi ${x.used | 0}/${x.max || 1} lần ${x.per || 'hôm nay'}</div></div>${x.done ? `<span class="small muted">✔ Đủ lượt ${x.per || 'hôm nay'}</span>` : `<button class="btn small green" data-lantern="${i}" ${l.tokens >= x.cost ? '' : 'disabled'}>Đổi</button>`}</div>`).join('') : ''}</div>`;

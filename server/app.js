@@ -302,6 +302,7 @@ app.get('/api/gamedata', (req, res) => {
     mons.chest = { name: 'Bảo Rương', lv: 1, sprite: 'chest', color: '#ffd700' };
     mons.dem_ruong = { name: 'Dạ Minh Rương', lv: 1, sprite: 'chest', color: '#a080ff', hidden: 1 };
     for (const [id, m] of Object.entries(require('./game/daihoi').DH_MONS)) mons[id] = { name: m.name, lv: m.lv, sprite: m.sprite, color: m.color, boss: !!m.boss, el: 'kim', art: m.art };
+    for (const [id, m] of Object.entries(require('./game/noel').NOEL_MONS)) mons[id] = { name: m.name, lv: 1, sprite: m.sprite, color: m.color, boss: false, xmas: m.xmas };   // quái sự kiện Giáng Sinh (vẽ ở xmas.js)
     for (const [id, m] of Object.entries(require('./game/siege').SIEGE_MONS)) mons[id] = { name: m.name, lv: m.lv, sprite: m.sprite, color: m.color, boss: false, el: 'kim', seal: 1 };
     for (const [id, m] of Object.entries(require('./game/tongkim').TK_MONS)) mons[id] = { name: m.name, lv: m.lv, sprite: m.sprite, color: m.color, boss: !!m.boss, el: 'kim', art: m.art, tk: m.side };
     const maps = {};

@@ -324,14 +324,15 @@ for (const m of Object.values(MOUNTS)) {
 }
 ITEMS.event_token.type = 'material';
 // ---------- Lễ Hội Giáng Sinh (server/game/noel.js) ----------
-ITEMS.noel_candy = { id: 'noel_candy', type: 'material', name: 'Kẹo Giáng Sinh', desc: 'Vật phẩm sự kiện Lễ Hội Giáng Sinh: quái rơi khi sự kiện diễn ra. Đổi quà ở bảng Sự kiện → 🎄 Giáng Sinh. Nhặt về là đồ khoá.', price: 0, icon: 'lantern', rarity: 'rare', stack: true, material: true, noSell: true };
-ITEMS.noel_box = { id: 'noel_box', type: 'use', name: 'Hộp Quà Giáng Sinh', desc: 'Mở ra nhận quà ngẫu nhiên: Kẹo Giáng Sinh, ngân lượng, Thiên Tinh Thạch, Rương Bí Ẩn, Đá May Mắn, Rương Thủ Lĩnh, hiếm có Trứng Linh Thú.', effect: { noelBox: 1 }, price: 0, icon: 'chest_gold', rarity: 'epic', stack: true, noSell: true };
+ITEMS.noel_candy = { id: 'noel_candy', type: 'material', name: 'Kẹo Giáng Sinh', desc: 'Vật phẩm sự kiện Lễ Hội Giáng Sinh: quái rơi khi sự kiện diễn ra. Đổi quà ở bảng Sự kiện → 🎄 Giáng Sinh. Nhặt về là đồ khoá.', price: 0, icon: 'nx:candy', rarity: 'rare', stack: true, material: true, noSell: true };
+ITEMS.noel_sock = { id: 'noel_sock', type: 'use', name: 'Tất Giáng Sinh', desc: 'Ông Già Noel nhét quà vào tất: mở ra nhận nhiều Kẹo Giáng Sinh, có thể kèm Rương Bí Ẩn, Thiên Tinh Thạch hoặc Hộp Quà Giáng Sinh. Nhận từ Người Tuyết Tinh Nghịch và Quà Noel mỗi ngày.', effect: { noelSock: 1 }, price: 0, icon: 'nx:stocking', rarity: 'rare', stack: true, noSell: true };
+ITEMS.noel_box = { id: 'noel_box', type: 'use', name: 'Hộp Quà Giáng Sinh', desc: 'Mở ra nhận quà ngẫu nhiên: Kẹo Giáng Sinh, ngân lượng, Thiên Tinh Thạch, Rương Bí Ẩn, Đá May Mắn, Rương Thủ Lĩnh, hiếm có Trứng Linh Thú.', effect: { noelBox: 1 }, price: 0, icon: 'nx:gift_red', rarity: 'epic', stack: true, noSell: true };
 
 // Ngoại trang (đổi màu bộ áo của phái) – vật phẩm dùng để mở khoá vào tủ đồ
 const { OUTFITS } = require('./outfits');
 for (const o of Object.values(OUTFITS)) {
   ITEMS['outfit_' + o.id] = { id: 'outfit_' + o.id, type: 'use', name: 'Ngoại trang: ' + o.name, desc: `Sử dụng để mở khoá ngoại trang ${o.name} – ${o.sheet ? `bộ đồ thiết kế riêng (${o.desc}), phái nào mặc cũng được` : 'đổi màu bộ áo của phái'}, khi mặc: ${Object.entries(o.stats || {}).map(([k, v]) => `${{ atk: 'Công', def: 'Phòng thủ', maxHp: 'Sinh lực' }[k]} +${Math.round(v * 100)}%`).join(', ')}. Mặc / cởi ở bảng Nhân vật.`,
-    effect: { outfit: o.id }, price: 0, lv: 1, rarity: o.rarity, icon: o.sheet ? 'of:' + o.id : 'armor_3', stack: true };
+    effect: { outfit: o.id }, price: 0, lv: 1, rarity: o.rarity, icon: o.sheet ? 'of:' + o.id : o.id === 'noel' ? 'nx:santa_hat' : 'armor_3', stack: true };
 }
 
 // Đá khảm 5 loại × 5 cấp (data/gems.js)

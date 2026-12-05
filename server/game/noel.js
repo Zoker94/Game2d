@@ -10,19 +10,28 @@ const { MAPS, TILE, chId } = require('../data/maps');
 const { ITEMS, tierOfLv } = require('../data/items');
 
 const NOEL_DROP = 0.25;
+// quái sự kiện (đứng yên, hình vẽ riêng ở máy khách public/js/xmas.js theo khoá xmas)
+const NOEL_MONS = {
+  noel_gift_r: { id: 'noel_gift_r', name: 'Hộp Quà Giáng Sinh', xmas: 'gift_red',   color: '#e8202a' },
+  noel_gift_g: { id: 'noel_gift_g', name: 'Hộp Quà Giáng Sinh', xmas: 'gift_green', color: '#20a040' },
+  noel_gift_w: { id: 'noel_gift_w', name: 'Hộp Quà Giáng Sinh', xmas: 'gift_white', color: '#ffffff' },
+  noel_snowman: { id: 'noel_snowman', name: 'Người Tuyết Tinh Nghịch', xmas: 'snowman', color: '#e8f4ff' }
+};
+for (const m of Object.values(NOEL_MONS)) Object.assign(m, { sprite: 'chest', lv: 1, hp: 1, atk: 0, def: 0, exp: 0, gold: 0, speed: 0, static: true });
+const SNOW_PER_MAP = 2;
 const BOX_EVERY = 30 * 60000, BOX_MAPS = ['ngoai_o', 'truc_lam', 'hoa_son', 'sa_mac', 'bang_cung', 'ma_giao', 'con_lon', 'thien_tri'], BOX_PER_MAP = 4;
-const DAILY_GIFT = { gold: 20000, items: [['noel_box', 1], ['noel_candy', 20]] };
+const DAILY_GIFT = { gold: 20000, items: [['noel_box', 1], ['noel_sock', 1], ['noel_candy', 20]] };
 // đổi quà: cost = số Kẹo; day = giới hạn / ngày; total = giới hạn cả sự kiện
 const NOEL_EXCHANGE = [
-  { id: 'gift',    cost: 15,   name: 'Hộp Quà Giáng Sinh',        r: { items: [['noel_box', 1]] }, day: 20 },
-  { id: 'lucky',   cost: 20,   name: 'Rương Bí Ẩn x2',             r: { items: [['lucky_chest', 2]] }, day: 10 },
-  { id: 'stone2',  cost: 60,   name: 'Thiên Tinh Thạch x2',        r: { items: [['stone2', 2]] }, day: 10 },
-  { id: 'luck',    cost: 80,   name: 'Đá May Mắn',                 r: { items: [['lucky_stone', 1]] }, day: 3 },
-  { id: 'boss',    cost: 100,  name: 'Rương Thủ Lĩnh',             r: { items: [['boss_chest', 1]] }, day: 5 },
-  { id: 'petfood', cost: 40,   name: 'Linh Thú Đan x10',           r: { items: [['pet_food', 10]] }, day: 5 },
-  { id: 'petst',   cost: 120,  name: 'Linh Thú Thạch x3',          r: { items: [['pet_stone', 3]] }, day: 3 },
-  { id: 'egg',     cost: 600,  name: 'Trứng Linh Thú',             r: { items: [['pet_egg', 1]] }, total: 3 },
-  { id: 'outfit',  cost: 1500, name: 'Ngoại trang: Áo Giáng Sinh', r: { items: [['outfit_noel', 1]] }, total: 1 }
+  { id: 'gift', ic: 'gift_red',    cost: 15,   name: 'Hộp Quà Giáng Sinh',        r: { items: [['noel_box', 1]] }, day: 20 },
+  { id: 'lucky', ic: 'gift_green',   cost: 20,   name: 'Rương Bí Ẩn x2',             r: { items: [['lucky_chest', 2]] }, day: 10 },
+  { id: 'stone2', ic: 'globe',  cost: 60,   name: 'Thiên Tinh Thạch x2',        r: { items: [['stone2', 2]] }, day: 10 },
+  { id: 'luck', ic: 'bell',    cost: 80,   name: 'Đá May Mắn',                 r: { items: [['lucky_stone', 1]] }, day: 3 },
+  { id: 'boss', ic: 'sleigh_gifts',    cost: 100,  name: 'Rương Thủ Lĩnh',             r: { items: [['boss_chest', 1]] }, day: 5 },
+  { id: 'petfood', ic: 'gingerbread', cost: 40,   name: 'Linh Thú Đan x10',           r: { items: [['pet_food', 10]] }, day: 5 },
+  { id: 'petst', ic: 'snowflake',   cost: 120,  name: 'Linh Thú Thạch x3',          r: { items: [['pet_stone', 3]] }, day: 3 },
+  { id: 'egg', ic: 'deer_gift',     cost: 600,  name: 'Trứng Linh Thú',             r: { items: [['pet_egg', 1]] }, total: 3 },
+  { id: 'outfit', ic: 'santa_hat',  cost: 1500, name: 'Ngoại trang: Áo Giáng Sinh', r: { items: [['outfit_noel', 1]] }, total: 1 }
 ];
 
 class Noel {
@@ -59,21 +68,23 @@ class Noel {
     }
     if (now - this.lastBox >= BOX_EVERY) { this.lastBox = now; this.spawnBoxes(); }
   }
-  clearBoxes() { for (const id in this.w.maps) for (const [mid, mon] of this.w.maps[id].monsters) if (mon.event === 'noelbox') this.w.maps[id].monsters.delete(mid); }
+  clearBoxes() { for (const id in this.w.maps) for (const [mid, mon] of this.w.maps[id].monsters) if (mon.event === 'noelbox' || mon.event === 'noelsnow') this.w.maps[id].monsters.delete(mid); }
   spawnBoxes() {
     this.clearBoxes();
-    const tpl = { id: 'noel_box_mon', name: 'Hộp Quà Giáng Sinh', sprite: 'chest', color: '#e8202a', lv: 1, hp: 1, atk: 0, def: 0, exp: 0, gold: 0, speed: 0, static: true };
-    let n = 0;
+    const GIFTS = [NOEL_MONS.noel_gift_r, NOEL_MONS.noel_gift_g, NOEL_MONS.noel_gift_w];
+    let n = 0, s = 0;
+    const put = (mid, tpl, ev) => {
+      const map = MAPS[mid]; if (!map || !map.walkable) return false;
+      const idx = map.walkable[U.randInt(0, map.walkable.length - 1)];
+      const pos = { x: (idx % map.w + 0.5) * TILE, y: (Math.floor(idx / map.w) + 0.5) * TILE };
+      this.w.spawnMonster(chId(mid, 1), tpl, { x: idx % map.w, y: Math.floor(idx / map.w), r: 0 }, { pos, event: ev });
+      return true;
+    };
     for (const mid of BOX_MAPS) {
-      const map = MAPS[mid]; if (!map || !map.walkable) continue;
-      for (let i = 0; i < BOX_PER_MAP; i++) {
-        const idx = map.walkable[U.randInt(0, map.walkable.length - 1)];
-        const pos = { x: (idx % map.w + 0.5) * TILE, y: (Math.floor(idx / map.w) + 0.5) * TILE };
-        this.w.spawnMonster(chId(mid, 1), tpl, { x: idx % map.w, y: Math.floor(idx / map.w), r: 0 }, { pos, event: 'noelbox' });
-        n++;
-      }
+      for (let i = 0; i < BOX_PER_MAP; i++) if (put(mid, GIFTS[U.randInt(0, 2)], 'noelbox')) n++;
+      for (let i = 0; i < SNOW_PER_MAP; i++) if (put(mid, NOEL_MONS.noel_snowman, 'noelsnow')) s++;
     }
-    if (n) this.f.announce(`🎁 ${n} Hộp Quà Giáng Sinh vừa xuất hiện khắp các bãi luyện (khu 1)! Đánh vỡ để nhận quà.`);
+    if (n) this.f.announce(`🎁 ${n} Hộp Quà Giáng Sinh và ⛄ ${s} Người Tuyết Tinh Nghịch vừa xuất hiện khắp các bãi luyện (khu 1)! Đánh vỡ Hộp Quà nhận quà, hạ Người Tuyết nhận Tất Giáng Sinh.`);
   }
   // phần quà mở Hộp Quà (đánh vỡ trên bản đồ hoặc dùng vật phẩm)
   boxReward(c) {
@@ -87,9 +98,20 @@ class Noel {
   }
   onBoxKilled(mon, killer) {
     if (!killer || !killer.c) return;
+    if (mon.event === 'noelsnow') {   // Người Tuyết: Tất Giáng Sinh + Kẹo
+      this.w.giveReward(killer, { items: [['noel_sock', 1], ['noel_candy', U.randInt(5, 12)]] }, '⛄ Người Tuyết Tinh Nghịch', { bind: true });
+      return;
+    }
     const rw = this.boxReward(killer.c);
     this.w.giveReward(killer, rw, '🎁 Hộp Quà Giáng Sinh', { bind: true });
     if (rw.items && rw.items[0][0] === 'pet_egg') this.f.brag(`🎄 ${killer.c.name} mở Hộp Quà Giáng Sinh nhận được [Trứng Linh Thú]!`);
+  }
+  // Tất Giáng Sinh: Kẹo nhiều + quà nhỏ
+  useSock(p, uid) {
+    U.removeByUid(p.c, uid, 1);
+    const r = Math.random();
+    const rw = r < 0.05 ? { items: [['noel_box', 2], ['noel_candy', 20]] } : r < 0.2 ? { items: [['stone2', 1], ['noel_candy', 15]] } : r < 0.45 ? { items: [['lucky_chest', 1], ['noel_candy', 12]] } : { items: [['noel_candy', U.randInt(10, 18)]] };
+    this.w.giveReward(p, rw, '🧦 Tất Giáng Sinh', { bind: true });
   }
   useBox(p, uid) {
     U.removeByUid(p.c, uid, 1);
@@ -106,7 +128,7 @@ class Noel {
     const s = this.st(p.c);
     return {
       candy: U.countItem(p.c, 'noel_candy'), giftGot: s.gift === U.vnDay(), gift: DAILY_GIFT,
-      list: NOEL_EXCHANGE.map(x => ({ id: x.id, name: x.name, cost: x.cost, r: x.r, used: x.day ? s.day[x.id] | 0 : s.total[x.id] | 0, max: x.day || x.total, per: x.day ? 'ngày' : 'sự kiện' }))
+      list: NOEL_EXCHANGE.map(x => ({ id: x.id, ic: x.ic, name: x.name, cost: x.cost, r: x.r, used: x.day ? s.day[x.id] | 0 : s.total[x.id] | 0, max: x.day || x.total, per: x.day ? 'ngày' : 'sự kiện' }))
     };
   }
   action(p, d) {
@@ -130,4 +152,4 @@ class Noel {
   }
 }
 
-module.exports = { Noel, NOEL_EXCHANGE };
+module.exports = { Noel, NOEL_EXCHANGE, NOEL_MONS };

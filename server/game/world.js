@@ -1911,6 +1911,7 @@ class World {
     }
     if (e.mcard) { U.removeByUid(c, uid, 1); if (this.vip) this.vip.useCard(p); return; }
     if (e.noelBox) return this.noel ? this.noel.useBox(p, uid) : undefined;   // Hộp Quà Giáng Sinh
+    if (e.noelSock) return this.noel ? this.noel.useSock(p, uid) : undefined;   // Tất Giáng Sinh
     if (e.loa) return this.toast(p, '📢 Gõ /loa nội dung vào ô chat để dùng Loa Thế Giới', 'info');
     if (e.outfit) {   // ngoại trang: mở khoá vào tủ đồ rồi mặc luôn
       const o = OUTFITS[e.outfit]; if (!o) return;

@@ -529,7 +529,7 @@
     Pet.bind(s);
     PetPanel.bind(s);
     BossFX.bind(s);
-    s.on('events', d => { G.events = d; UI.onEvents(d); });
+    s.on('events', d => { G.events = d; UI.onEvents(d); if (window.Xmas) Xmas.sync(); });
     s.on('daily', d => { G.daily = d; UI.updateDaily(); });
     s.on('dropAdd', d => { if (d.om) d.ownUntil = performance.now() + d.om; G.drops.set(d.id, d); if (d.item && G.data && !G.data.items[d.item]) G.refreshData(); });   // vật phẩm lạ (máy chủ vừa cập nhật): tải lại dữ liệu, không thì tự nhặt bỏ qua món đó
     s.on('potCd', d => { G.potCd[d.kind] = performance.now() + d.ms; G.potCdTot[d.kind] = d.ms; });
@@ -1617,6 +1617,7 @@
       case 'ore': ax = it.o.x; ay = it.o.y; d = ax + ay; break;
       case 'pet': ax = it.s.x; ay = it.s.y; d = ax + ay; break;
       case 'hen': ax = it.h.x; ay = it.h.y; d = ax + ay; break;
+      case 'xmas': ax = it.o.x; ay = it.o.y; d = ax + ay; break;
       default: ax = 0; ay = it.y; d = it.y;
     }
     it.ax = ax; it.ay = ay; it.d = d;
@@ -1713,6 +1714,7 @@
     list.push({ y: s.y, k: 'self' });
     const bubbles = [];
     WorldArt.visibleDecos(cam, vw, vh, list);
+    if (window.Xmas && Xmas.on) Xmas.collect(list, cam, vw, vh);   // trang trí Giáng Sinh (chỉ khi sự kiện bật)
     Market.collect(list);
     Mining.collect(list);
     Pet.collect(list, now);
@@ -1762,6 +1764,7 @@
       }
       if (it.k === 'pet') { Pet.draw(ctx, it, now); continue; }
       if (it.k === 'hen') { Cockfight.drawHen(ctx, it.h, now); continue; }
+      if (it.k === 'xmas') { Xmas.draw(ctx, it, now); continue; }
       const kn = it.k === 'pl' ? it.e : it.k === 'self' ? s : null, knOn = kn && kn._kLift != null;
       if (knOn) { const cy = kn.y - 26; ctx.save(); ctx.translate(kn.x, cy - kn._kLift); ctx.rotate(kn._kRot); ctx.translate(-kn.x, -cy); }   // đang văng: nhấc lên + xoay
       if (it.k === 'tall') {
@@ -2016,6 +2019,7 @@
   function drawMonster(e, now) {
     const info = G.data.monsters[e.type] || { sprite: 'wolf', color: '#888', name: '?' };
     if (info.seal) { Siege.drawSeal(ctx, e, now); return; }   // Long Ấn Công Thành: vẽ riêng
+    if (info.xmas && window.Xmas && Xmas.drawMon(ctx, e, info, now)) return;   // Hộp Quà / Người Tuyết Giáng Sinh
     if (info.hidden && G.self) {   // Dạ Minh Rương: hiện dần khi lại gần, ánh tím lập loè
       const d = Math.hypot(e.x - G.self.x, e.y - G.self.y), a = Math.max(0, Math.min(1, (HIDE_R - d) / 90));
       ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter';

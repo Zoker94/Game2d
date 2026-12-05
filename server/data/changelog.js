@@ -4,6 +4,9 @@ const CHANGELOG = [
   {
     date: '05/12/2026',
     items: [
+      '🎄 LỄ HỘI GIÁNG SINH (mở theo thông báo): giang hồ khoác áo Noel – thành trấn trang trí cây thông, nhà gỗ, chợ Noel, đèn lồng, người tuyết, tuần lộc, xe trượt tuyết; bãi luyện phủ thông tuyết; giao diện tông đỏ – xanh viền tuyết.',
+      '🎁 Mỗi 30 phút Hộp Quà Giáng Sinh (3 màu) và ⛄ Người Tuyết Tinh Nghịch xuất hiện ở các bãi luyện (khu 1): đánh vỡ Hộp Quà nhận quà (hiếm có Trứng Linh Thú), hạ Người Tuyết nhận 🧦 Tất Giáng Sinh + Kẹo.',
+      '🍬 Quái mọi bãi rơi Kẹo Giáng Sinh; Quà Noel mỗi ngày (thêm Tất Giáng Sinh); đổi Kẹo lấy Hộp Quà, Rương Thủ Lĩnh, Linh Thú Thạch, Trứng Linh Thú, Áo Giáng Sinh… ở nút 🎄 Giáng Sinh trên màn hình hoặc bảng Sự kiện → 🎄 Giáng Sinh.',
       '🪦 Bảng 🎉 Sự kiện có thẻ "Cổ Mộ hôm nay": xem còn lượt hay đã mất lượt, đã luyện bao nhiêu phút / 60, chỗ đang đứng có được tính giờ không, lượt được tặng và lượt mua thêm.'
     ]
   },
@@ -61,7 +64,6 @@ const CHANGELOG = [
       '⚔️ Boss triệu hồi (Thần Binh) giảm còn 200 triệu sinh lực (trước 500 triệu); tỉ lệ rơi 1 món Thần Binh tăng lên 5%.',
       '👑 Mốc VIP giảm mạnh: VIP 1 50.000đ · VIP 2 150.000đ · VIP 3 300.000đ · VIP 4 500.000đ · VIP 5 800.000đ · VIP 6 1,2 triệu · VIP 7 2 triệu · VIP 8 3,5 triệu · VIP 9 6 triệu · VIP 10 10 triệu (trước 100 triệu). Tính theo tổng đã nạp nên nhiều người lên VIP ngay.',
       '🍀 Tăng tỉ lệ rơi đồ hiếm: Mã Cụ V2 thú cưỡi x1,5 · Long Huyết Thạch x1,6 · bí kíp Tuyệt Kỹ Giang Hồ x1,5 · Truyền Kỳ ở quái thường và Đá Hồi Sinh (~1/12.500 con, trước 1/20.000) · Thiên Tinh Thạch +33% · Trứng Linh Thú từ boss dã ngoại 15%.',
-      '🎄 LỄ HỘI GIÁNG SINH (mở theo thông báo): quái mọi bãi rơi Kẹo Giáng Sinh; Hộp Quà Giáng Sinh xuất hiện mỗi 30 phút ở các bãi luyện – đánh vỡ nhận quà (hiếm có Trứng Linh Thú); Quà Noel mỗi ngày; đổi Kẹo lấy quà ở bảng Sự kiện → 🎄 Giáng Sinh (Rương Thủ Lĩnh, Thiên Tinh Thạch, Đá May Mắn, Linh Thú Đan / Thạch, Trứng Linh Thú, ngoại trang Áo Giáng Sinh – Sinh lực +6%, Công +4%); tuyết rơi khắp giang hồ.'
     ]
   },
   {

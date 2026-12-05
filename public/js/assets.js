@@ -477,6 +477,10 @@
   const ofImgs = {}, ofLoading = {};
   Sprites.ofReady = id => !!ofImgs[id];
   Sprites.itemIcon = function (icon, rarity, rcolor, tier) {
+    if (typeof icon === 'string' && icon.startsWith('nx:')) {   // vật phẩm Giáng Sinh (public/js/xmas.js)
+      const c = window.Xmas && Xmas.icon(icon.slice(3));
+      return c || procIcon.call(this, 'lantern', rarity, rcolor, tier);
+    }
     if (typeof icon === 'string' && icon.startsWith('of:')) {
       const id = icon.slice(3), im = ofImgs[id];
       if (!im) { if (!ofLoading[id]) ofLoading[id] = load('outfits/' + id + '.png').then(r => { if (r) { ofImgs[id] = r; if (window.UI && UI.refreshPanel) try { UI.refreshPanel(true); } catch (e) { } } }); return procIcon.call(this, 'armor', rarity, rcolor, 5); }

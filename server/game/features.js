@@ -391,7 +391,7 @@ class Features {
 
   onEventMonsterKilled(mon, killer) {
     if (mon.event === 'nightchest') return this.w.night && this.w.night.onChest(mon, killer);
-    if (mon.event === 'noelbox') return this.w.noel && this.w.noel.onBoxKilled(mon, killer);
+    if (mon.event === 'noelbox' || mon.event === 'noelsnow') return this.w.noel && this.w.noel.onBoxKilled(mon, killer);
     if (mon.event === 'treasure' && killer && killer.c) {
       const r = Math.random();
       const lv = killer.c.level;
