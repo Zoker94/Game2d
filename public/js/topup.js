@@ -32,8 +32,10 @@
         <div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-back="1">← Chọn số tiền khác</button><button class="btn red" data-cancel="${esc(o.code)}">Huỷ đơn này</button></div></div>`;
     } else {
       if (d.x2) h += `<div class="tp-x2"><b>🎉 X2 NẠP LẦN ĐẦU</b> – lần nạp đầu tiên nhận gấp đôi Nguyên Bảo!</div>`;
+      if (d.x2ev && !d.x2ev.no) h += `<div class="tp-x2" style="background:linear-gradient(90deg,#8a1010,#d8401a);border-color:#ffd76a"><b>🔥 SỰ KIỆN NẠP X2 – CHỈ ĐÊM NAY</b> – mọi lần nạp nhận <b>gấp đôi Nguyên Bảo</b>, kết thúc ${d.x2ev.label} (còn <b class="x2ev-left" data-until="${d.x2ev.until}"></b>)</div>`;
+      else if (d.x2ev && d.x2ev.no && !d.x2) h += `<div class="tp-x2" style="opacity:.85">🔥 Sự kiện nạp x2 đêm nay dành cho tài khoản đã từng nạp.</div>`;
       h += `<div class="card"><h4>Chọn số tiền nạp</h4><div class="small muted">Tỉ lệ: <b>1.000đ = ${d.rate} Nguyên Bảo</b> · chuyển khoản ${esc(b.bankName)} qua mã QR</div>
-        <div class="tp-grid">${d.presets.map(a => `<button class="tp-opt ${a === amt ? 'on' : ''}" data-a="${a}"><b>${fmt(a)}đ</b><span>💎 ${d.x2 ? `<s>${fmt(knb(a))}</s> ${fmt(knb(a) * 2)}` : fmt(knb(a))}</span></button>`).join('')}</div>
+        <div class="tp-grid">${d.presets.map(a => `<button class="tp-opt ${a === amt ? 'on' : ''}" data-a="${a}"><b>${fmt(a)}đ</b><span>💎 ${d.x2 || (d.x2ev && !d.x2ev.no) ? `<s>${fmt(knb(a))}</s> ${fmt(knb(a) * 2)}` : fmt(knb(a))}</span></button>`).join('')}</div>
         <div class="row" style="gap:6px;align-items:center"><label class="small">Số khác</label><input id="tp-amt" type="number" min="${d.min}" max="${d.max}" step="1000" value="${amt}" style="width:130px"> đ
           <span class="small" id="tp-knb">= 💎 ${fmt(knb(amt))}</span></div>
         <button class="btn primary big" id="tp-go" style="margin-top:8px">📱 Tạo mã QR nạp ${fmt(amt)}đ</button>
@@ -43,6 +45,7 @@
         <div class="sub">${new Date(x.at).toLocaleString('vi-VN')}${x.note ? ' · ' + esc(x.note) : ''}</div></div><span style="color:${(ST[x.status] || [])[1]}">${(ST[x.status] || [x.status])[0]}</span>
         ${x.status === 'pending' ? `<button class="btn small" data-show="${esc(x.code)}">Xem QR</button>` : ''}</div>`).join('') + '</div>' : '<p class="small muted">Chưa có đơn nạp nào.</p>'}</div>`;
     body.innerHTML = h;
+    { const el = body.querySelector('.x2ev-left'); if (el) { const tick = () => { if (!el.isConnected) return clearInterval(tm); const l = Math.max(0, +el.dataset.until - Date.now()); el.textContent = `${Math.floor(l / 3600000)} giờ ${Math.floor(l % 3600000 / 60000)} phút`; }; const tm = setInterval(tick, 20000); tick(); } }   // đếm ngược sự kiện nạp x2
     { const v = body.querySelector('#tp-vip'); if (v) v.onclick = () => window.Vip && Vip.open(); }
     body.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { amt = +x.dataset.a; UI.refreshPanel(); });
     const inp = body.querySelector('#tp-amt');

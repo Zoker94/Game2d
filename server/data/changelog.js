@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '05/12/2026',
     items: [
+      '🔥 SỰ KIỆN NẠP X2 – chỉ đêm 05/12 (tới 23:59): tài khoản đã từng nạp nhận gấp đôi Nguyên Bảo mọi lần nạp. Lần nạp đầu vẫn có x2 nạp đầu riêng.',
       '🎄 LỄ HỘI GIÁNG SINH (mở theo thông báo): giang hồ khoác áo Noel – thành trấn trang trí cây thông, nhà gỗ, chợ Noel, đèn lồng, người tuyết, tuần lộc, xe trượt tuyết; bãi luyện phủ thông tuyết; giao diện tông đỏ – xanh viền tuyết.',
       '🎁 Mỗi 30 phút Hộp Quà Giáng Sinh (3 màu) và ⛄ Người Tuyết Tinh Nghịch xuất hiện ở các bãi luyện (khu 1): đánh vỡ Hộp Quà nhận quà (hiếm có Trứng Linh Thú), hạ Người Tuyết nhận 🧦 Tất Giáng Sinh + Kẹo.',
       '🍬 Quái mọi bãi rơi Kẹo Giáng Sinh; Quà Noel mỗi ngày (thêm Tất Giáng Sinh); đổi Kẹo lấy Hộp Quà, Rương Thủ Lĩnh, Linh Thú Thạch, Trứng Linh Thú, Áo Giáng Sinh… ở nút 🎄 Giáng Sinh trên màn hình hoặc bảng Sự kiện → 🎄 Giáng Sinh.',

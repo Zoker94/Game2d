@@ -47,11 +47,12 @@ class Topup {
     const now = Date.now();
     for (const o of Object.values(this.orders)) if (o.status === 'pending' && now - o.at > EXPIRE_MS) { o.status = 'expired'; o.doneAt = now; }
   }
+  paidBefore(uid, except) { return Object.values(this.orders).some(o => o.uid === uid && o.status === 'done' && o.code !== except); }
   mine(uid) { return Object.values(this.orders).filter(o => o.uid === uid).sort((a, b) => b.at - a.at); }
   view(p) {
     this.expire();
     const b = this.bank;
-    return { bank: { bin: b.bin, bankName: b.bankName, acc: b.acc, holder: b.holder }, auto: !!(this.hook.on && this.hook.key), x2: !!(this.w.welcome && this.w.welcome.x2Ok(p.c)), rate: b.rate, min: b.min, max: b.max, presets: PRESETS,
+    return { bank: { bin: b.bin, bankName: b.bankName, acc: b.acc, holder: b.holder }, auto: !!(this.hook.on && this.hook.key), x2: !!(this.w.welcome && this.w.welcome.x2Ok(p.c)), x2ev: x2evOn() && this.paidBefore(p.userId) ? { until: X2EV.until, label: X2EV.label } : x2evOn() ? { until: X2EV.until, label: X2EV.label, no: 1 } : null, rate: b.rate, min: b.min, max: b.max, presets: PRESETS,
       orders: this.mine(p.userId).slice(0, 15).map(o => ({ code: o.code, amount: o.amount, knb: o.knb, at: o.at, status: o.status, doneAt: o.doneAt || 0, note: o.note || '' })) };
   }
   action(p, d) {
@@ -135,7 +136,10 @@ class Topup {
     const p = this.w.players.get(o.uid);
     // x2 lần nạp đầu (bật / tắt ở Cấu hình server › Popup chào mừng)
     const bonus = this.w.welcome ? this.w.welcome.bonus(p ? p.c : u.character, o.knb) : 0;
-    if (bonus) o.bonus = bonus;
+    let evBonus = 0;   // sự kiện nạp x2 1 đêm: chỉ tài khoản đã từng nạp (không cộng dồn với x2 nạp đầu)
+    if (!bonus && o.at < X2EV.until && Date.now() < X2EV.until + 30 * 60000 && this.paidBefore(o.uid, o.code)) evBonus = o.knb;   // đơn tạo trong giờ sự kiện, tiền về trễ ≤ 30 phút vẫn tính
+    if (bonus || evBonus) o.bonus = bonus + evBonus;
+    if (evBonus) o.evX2 = 1;
     if (this.w.weekRace) this.w.weekRace.add(p ? p.c : u.character, 'knb', o.knb);   // đua top nạp tuần
     if (this.w.vip) this.w.vip.onTopup(p ? p.c : u.character, o.knb);   // Tích Nạp tuần
     if (this.w.referral) try { this.w.referral.onTopup(u, o.knb); } catch (e) { console.error('referral topup', e); }   // người mời nhận 10% lần nạp đầu
@@ -149,12 +153,12 @@ class Topup {
       o.firstGift = 1;
     }
     if (p) {
-      p.c.knb = (p.c.knb || 0) + o.knb + bonus; p.c.topupTotal = (p.c.topupTotal || 0) + o.amount; p.dirtyMe = true;
-      this.w.toast(p, `💎 Nạp thành công đơn ${o.code}: +${o.knb} Nguyên Bảo${bonus ? ` + 🎉 ${bonus} thưởng x2 nạp lần đầu` : ''}. Cảm ơn bạn đã ủng hộ!`, 'reward');
+      p.c.knb = (p.c.knb || 0) + o.knb + bonus + evBonus; p.c.topupTotal = (p.c.topupTotal || 0) + o.amount; p.dirtyMe = true;
+      this.w.toast(p, `💎 Nạp thành công đơn ${o.code}: +${o.knb} Nguyên Bảo${bonus ? ` + 🎉 ${bonus} thưởng x2 nạp lần đầu` : ''}${evBonus ? ` + 🔥 ${evBonus} thưởng SỰ KIỆN NẠP X2` : ''}. Cảm ơn bạn đã ủng hộ!`, 'reward');
       p.socket.emit('topup', this.view(p));
-    } else { u.character.knb = (u.character.knb || 0) + o.knb + bonus; u.character.topupTotal = (u.character.topupTotal || 0) + o.amount; }
+    } else { u.character.knb = (u.character.knb || 0) + o.knb + bonus + evBonus; u.character.topupTotal = (u.character.topupTotal || 0) + o.amount; }
     this.db.markDirty();
-    this.db.log('topup', `Duyệt đơn ${o.code} của ${o.name}: ${o.amount.toLocaleString('vi-VN')}đ -> +${o.knb}${bonus ? ' (+' + bonus + ' x2 nạp đầu)' : ''} Nguyên Bảo (bởi ${by})`);
+    this.db.log('topup', `Duyệt đơn ${o.code} của ${o.name}: ${o.amount.toLocaleString('vi-VN')}đ -> +${o.knb}${bonus ? ' (+' + bonus + ' x2 nạp đầu)' : ''}${evBonus ? ' (+' + evBonus + ' sự kiện nạp x2)' : ''} Nguyên Bảo (bởi ${by})`);
     return { ok: true };
   }
   reject(code, by, note) {
@@ -170,4 +174,8 @@ class Topup {
   }
 }
 
-module.exports = { Topup, DEF_BANK };
+// Sự kiện NẠP X2 cho tài khoản ĐÃ TỪNG NẠP (người chưa nạp lần nào đã có x2 nạp đầu riêng): chỉ 1 đêm.
+const X2EV = { until: Date.UTC(2026, 11, 5, 16, 59, 59), label: '23:59 đêm nay (05/12)' };   // hết 23:59:59 05/12/2026 giờ Việt Nam
+const x2evOn = () => Date.now() < X2EV.until;
+
+module.exports = { Topup, DEF_BANK, X2EV, x2evOn };
