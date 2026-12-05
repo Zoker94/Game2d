@@ -35,7 +35,11 @@ const NOEL_EXCHANGE = [
 ];
 
 class Noel {
-  constructor(world, features, db) { this.w = world; this.f = features; this.db = db; world.noel = this; this.lastBox = 0; }
+  constructor(world, features, db) {
+    this.w = world; this.f = features; this.db = db; world.noel = this; this.lastBox = 0;
+    // mở sự kiện lần đầu (12/2026): tự bật 1 lần khi máy chủ khởi động với bản này; sau đó tắt / bật ở trang quản trị như thường
+    setTimeout(() => { try { const c = this.cfg; if (!c.autoV) { c.autoV = 1; this.db.markDirty(); if (!c.on) this.set(true, 'tự bật khi cập nhật'); } } catch (e) { console.error('noel auto', e); } }, 15000);
+  }
   get cfg() { const c = this.db.data.config; return (c.noel = Object.assign({ on: false, at: 0 }, c.noel || {})); }
   on() { return !!this.cfg.on; }
   set(on, by) {
