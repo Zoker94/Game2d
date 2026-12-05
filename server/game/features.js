@@ -122,6 +122,7 @@ class Features {
   // thông báo hẹn giờ (theo mã nguồn, chạy ở mọi server): ghim chạy chữ + nhắc kênh hệ thống mỗi 30 phút, hết hạn tự gỡ
   sysNotices(now) {
     const L = [{ id: 'up_vipxp_3011', until: Date.UTC(2026, 10, 30, 8, 0), text: '📢 15:00 CHIỀU NAY (30/11) máy chủ cập nhật: 👑 KHU VIP +20% KINH NGHIỆM so với khu thường · 🔴 Quà TOP 1 NẠP TUẦN thêm THẦN KHÍ của phái mình +15, khảm đủ đá cấp cao nhất (dùng 7 ngày). Máy chủ khởi động lại vài phút, các đại hiệp chú ý!' }];
+    if (this.pins.some(x => /^up_/.test(x.id) && !L.some(n => n.id === x.id))) { this.cfg.pins = this.pins.filter(x => !/^up_/.test(x.id) || L.some(n => n.id === x.id)); this.db.markDirty(); }   // ghim hẹn giờ cũ đã bỏ khỏi mã nguồn: gỡ
     for (const n of L) {
       const has = this.pins.find(x => x.id === n.id);
       if (has && has.text !== n.text) { has.text = n.text; this.db.markDirty(); }   // đổi nội dung thông báo: cập nhật ghim đã lưu
@@ -573,7 +574,7 @@ class Features {
     return c.lanternEx;
   }
   eventPanel(p) {
-    return { wheel: this.wheelState(p), checkin: this.checkinState(p), lantern: LANTERN_EXCHANGE.map(x => { const n = (x.week ? this.lanternWeek(p.c) : this.lanternDone(p.c)).done[x.id] | 0, mx = x.week || LANTERN_DAILY; return Object.assign({}, x, { used: n, max: mx, done: n >= mx, per: x.week ? 'tuần này' : 'hôm nay' }); }), tokens: U.countItem(p.c, 'event_token'), noel: this.w.noel ? this.w.noel.view(p) : null, ...this.eventsView() };
+    return { comu: this.w.comu ? this.w.comu.status(p) : null, wheel: this.wheelState(p), checkin: this.checkinState(p), lantern: LANTERN_EXCHANGE.map(x => { const n = (x.week ? this.lanternWeek(p.c) : this.lanternDone(p.c)).done[x.id] | 0, mx = x.week || LANTERN_DAILY; return Object.assign({}, x, { used: n, max: mx, done: n >= mx, per: x.week ? 'tuần này' : 'hôm nay' }); }), tokens: U.countItem(p.c, 'event_token'), noel: this.w.noel ? this.w.noel.view(p) : null, ...this.eventsView() };
   }
 
   // ---------------- Trò chuyện ----------------

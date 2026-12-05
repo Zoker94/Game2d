@@ -2,6 +2,12 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '05/12/2026',
+    items: [
+      '🪦 Bảng 🎉 Sự kiện có thẻ "Cổ Mộ hôm nay": xem còn lượt hay đã mất lượt, đã luyện bao nhiêu phút / 60, chỗ đang đứng có được tính giờ không, lượt được tặng và lượt mua thêm.'
+    ]
+  },
+  {
     date: '01/12/2026',
     items: [
       '🪦 Luật gặp Cổ Mộ: chỉ tính khi đang tự luyện công (hạ quái) ở bãi luyện khu thường – đủ 60 phút trong ngày là chắc chắn gặp. Ở Khu VIP, trong thành hay lúc đang dùng Vé Treo Máy thì không tính giờ nhưng cũng không mất lượt.',
