@@ -2398,6 +2398,7 @@ class World {
     if (!a || !b || a === b) return;
     const ia = ITEMS[a.id], ib = ITEMS[b.id];
     if (!ia || !ib || ia.type !== 'equip' || ib.type !== 'equip') return;
+    if (a.rent || b.rent) return this.toast(p, '⏳ Đồ có thời hạn (quà Top Nạp…) không kế thừa được', 'error');   // chặn chuyển +15 / đá cấp 5 của đồ thuê sang đồ vĩnh viễn
     if (ia.slot !== ib.slot) return this.toast(p, 'Chỉ kế thừa giữa hai trang bị cùng loại (vũ khí sang vũ khí, giáp sang giáp...)', 'error');
     if (ib.tier < ia.tier) return this.toast(p, 'Món nhận kế thừa phải cùng bậc hoặc bậc cao hơn món cũ', 'error');
     const pa = a.plus || 0, pb = b.plus || 0, plusMove = pa > pb;
