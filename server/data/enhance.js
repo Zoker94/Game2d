@@ -11,7 +11,9 @@ function applyRates(arr) {
     ENHANCE_RATE[i] = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : DEFAULT_RATE[i];
   }
 }
+const COST_TIER = 12;   // ngân lượng đập đồ như nhau ở mọi cấp đồ: tính theo bậc cao nhất (đồ cấp 120) – tránh đập đồ cấp thấp cho rẻ rồi kế thừa
 function enhanceCost(plus, tier) {
+  tier = COST_TIER;
   const next = plus + 1;
   return {
     stone: next <= 10 ? Math.ceil(next / 2) : 5 + (next - 10) * 2,   // từ +11: Thiên Tinh Thạch + nhiều Huyền Tinh Thạch (7, 9, 11, 13, 15)

@@ -2,6 +2,12 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '07/12/2026',
+    items: [
+      '🔨 Cường hoá: ngân lượng đập đồ (và phí kế thừa) giờ như nhau ở mọi cấp trang bị, tính theo mức đồ cấp 120. Đá cần dùng và tỉ lệ thành công giữ nguyên.'
+    ]
+  },
+  {
     date: '05/12/2026',
     items: [
       '🔥 SỰ KIỆN NẠP X2 – chỉ đêm 05/12 (tới 23:59): tài khoản đã từng nạp nhận gấp đôi Nguyên Bảo mọi lần nạp. Lần nạp đầu vẫn có x2 nạp đầu riêng.',
