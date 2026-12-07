@@ -690,7 +690,8 @@ if (!REALM.IS_MAIN && process.send) {
     if (m.shops && typeof m.shops === 'object') { db.data.config.shops = m.shops; require('./game/shops').apply(db); db.markDirty(); }   // cửa hàng NPC theo server chính   // tài khoản nhận nạp tiền theo server chính
     if (m.topup && world.topup) world.topup.autoMatch(m.topup);
   });
-  setInterval(() => { try { process.send({ online: world.players.size, maint: !!db.data.config.maintenance }); } catch (e) { } }, 10000);   // kèm trạng thái bảo trì cho trang chọn server
+  process.on('error', e => console.error('[ipc] mất liên lạc với server chính:', e && e.message));   // server chính vừa tắt / khởi động lại: không sập theo
+  setInterval(() => { try { if (process.connected) process.send({ online: world.players.size, maint: !!db.data.config.maintenance }, () => { }); } catch (e) { } }, 10000);   // kèm trạng thái bảo trì cho trang chọn server
 }
 
 server.listen(PORT, () => {

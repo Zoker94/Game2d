@@ -51,7 +51,9 @@ async function init(opts = {}) {
     else {
       const { Pool } = require('pg');
       const local = /localhost|127\.0\.0\.1/.test(DATABASE_URL);
-      pool = new Pool({ connectionString: DATABASE_URL, ssl: local ? false : { rejectUnauthorized: false }, max: 4 });
+      pool = new Pool({ connectionString: DATABASE_URL, ssl: local ? false : { rejectUnauthorized: false }, max: 4, keepAlive: true });
+      // kết nối rảnh bị máy chủ CSDL / mạng cắt (ECONNRESET…): chỉ ghi log, lần lưu sau tự mở kết nối mới – KHÔNG để sập cả game
+      pool.on('error', e => console.error('[db] mất kết nối Postgres (tự kết nối lại):', e && e.message));
     }
     await pool.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (k TEXT PRIMARY KEY, v JSONB NOT NULL, updated TIMESTAMPTZ DEFAULT now())`);
     const { rows } = await pool.query(`SELECT k, v FROM ${TABLE}`);

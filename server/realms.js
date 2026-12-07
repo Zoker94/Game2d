@@ -29,6 +29,7 @@ function start(db) {
       const env = Object.assign({}, process.env, { SERVER_ID: id, PORT: String(k.port), DATA_DIR: dataDir, DB_TABLE: 'vl_store_' + id, KEEP_AWAKE: '0' });
       delete env.KEEP_AWAKE_URL; delete env.RENDER_EXTERNAL_URL;
       const p = k.proc = fork(path.join(__dirname, 'index.js'), process.argv.slice(2), { env, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+      p.on('error', e => console.error(`[server ${R.REALMS[id].name}] lỗi liên lạc:`, e && e.message));   // server con vừa tắt giữa lúc gửi tin: không làm sập server chính
       k.startAt = Date.now();
       p.on('message', m => {
         if (!m || typeof m !== 'object') return;
@@ -56,10 +57,10 @@ let shutting = false;
 function stopAll() { shutting = true; for (const k of Object.values(kids)) if (k.proc) try { k.proc.kill('SIGTERM'); } catch (e) { } }
 
 const isOpen = (db, id) => !!((db.data.config.realmsOpen || {})[id]);
-function sendOpen(db, id) { const k = kids[id]; if (k && k.proc && k.proc.connected) k.proc.send({ open: isOpen(db, id), bank: db.data.config.bank || null, shops: db.data.config.shops || {} }); }   // kèm tài khoản nhận nạp tiền và cửa hàng NPC (dùng chung với server chính)
+function sendOpen(db, id) { const k = kids[id]; if (k && k.proc && k.proc.connected) k.proc.send({ open: isOpen(db, id), bank: db.data.config.bank || null, shops: db.data.config.shops || {} }, () => { }); }   // kèm tài khoản nhận nạp tiền và cửa hàng NPC (dùng chung với server chính)
 // cửa hàng NPC: server con (Tô Châu) luôn bán giống server chính – gửi lại mỗi khi quản trị viên lưu cửa hàng
 function syncShops(db) { for (const id of Object.keys(kids)) sendOpen(db, id); }
-function send(id, msg) { const k = kids[id]; if (k && k.proc && k.proc.connected) { k.proc.send(msg); return true; } return false; }
+function send(id, msg) { const k = kids[id]; if (k && k.proc && k.proc.connected) { k.proc.send(msg, () => { }); return true; } return false; }
 
 // danh sách server cho màn đăng nhập / trang quản trị
 function list(db, mainOnline, pub) {   // pub: danh sách cho người chơi (số online hiển thị)

@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '07/12/2026',
     items: [
+      '🛠 Máy chủ ổn định hơn: mạng tới cơ sở dữ liệu chập chờn không còn làm sập game.',
       '🔨 Cường hoá: ngân lượng đập đồ (và phí kế thừa) giờ như nhau ở mọi cấp trang bị, tính theo mức đồ cấp 120. Đá cần dùng và tỉ lệ thành công giữ nguyên.'
     ]
   },
