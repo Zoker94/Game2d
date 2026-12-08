@@ -1070,3 +1070,4 @@ body.xmas #hud-status { box-shadow: 0 0 0 2px rgba(210,50,50,.65), 0 0 12px rgba
 #hv-box .hv-r { display: flex; flex-direction: column; align-items: center; padding: 4px; border-radius: 8px; background: rgba(255,255,255,.06); font-size: 10px; text-align: center; }
 #hv-box .hv-r.big { background: radial-gradient(circle, rgba(255,60,60,.45), rgba(255,200,80,.15)); box-shadow: 0 0 12px rgba(255,80,60,.7); }
 @media (max-width: 560px) { #hv-box .hv-pieces { grid-template-columns: 1fr; } #hv-box .hv-res { grid-template-columns: repeat(4, 1fr); } }
+#buff-line .bl-noel { pointer-events: auto; cursor: pointer; color: #fff; background: linear-gradient(90deg, rgba(200,30,30,.75), rgba(40,140,60,.75)) !important; border: 1px solid rgba(255,255,255,.6); }

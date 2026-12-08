@@ -33,13 +33,19 @@ class Social {
     }
     if (!o) return this.toast(p, 'Người chơi không còn ở gần', 'error');
     const c = o.c, s = o.stats, g = c.guildId && this.db.data.guilds[c.guildId];
+    const self = o.userId === p.userId, hidden = !!c.hideGear && !self && !this.w.isGm(p);   // Cài đặt → Chung: ẩn trang bị với người khác
     const equip = {};
-    for (const [slot, it] of Object.entries(c.equip || {})) if (it) equip[slot] = { id: it.id, plus: it.plus || 0, el: it.el, fx: it.fx, gems: it.gems, br: it.br };
+    if (!hidden) for (const [slot, it] of Object.entries(c.equip || {})) if (it) equip[slot] = { id: it.id, plus: it.plus || 0, el: it.el, fx: it.fx, gems: it.gems, br: it.br };
+    // báo cho người bị xem (đang online): ai đang xem thông tin của mình – mỗi người xem tối đa 1 lần / 30 giây; GM đang tàng hình thì không báo
+    if (!self && !o.offline && o.socket && !(this.w.gmOn && this.w.gmOn(p, 'hide'))) {
+      const k = (o._viewers || (o._viewers = {})), now = Date.now();
+      if (!(k[p.userId] > now - 30000)) { k[p.userId] = now; o.socket.emit('toast', { text: `👀 ${p.c.name} đang xem thông tin của bạn${hidden ? ' (trang bị đang ẩn)' : ''}`, type: 'info' }); }
+    }
     const power = s.power || Math.round(s.atk * 3 + s.def * 2 + s.maxHp / 4 + s.crit * 12);
     p.socket.emit('inspect', {
       id: o.id, name: c.name, cls: c.cls, level: c.level, guild: g ? g.name : '', role: g ? g.members[o.userId] : '',
       power, stats: { maxHp: s.maxHp, maxMp: s.maxMp, atk: s.atk, def: s.def, crit: s.crit, spd: s.spd },
-      equip, mount: c.mount || null, kills: c.kills || 0, pvpKills: c.pvpKills || 0, duelWin: c.duelWin || 0, duelLose: c.duelLose || 0, map: o.mapId && MAPS[o.mapId] ? MAPS[o.mapId].name : 'Ngoại tuyến', online: !o.offline, branch: c.branch || null,
+      equip, hidden, mount: c.mount || null, kills: c.kills || 0, pvpKills: c.pvpKills || 0, duelWin: c.duelWin || 0, duelLose: c.duelLose || 0, map: o.mapId && MAPS[o.mapId] ? MAPS[o.mapId].name : 'Ngoại tuyến', online: !o.offline, branch: c.branch || null,
       title: this.w.titleOf(c, !!(o.user ? o.user.isAdmin : (this.db.data.users[o.userId] || {}).isAdmin)), friend: !!(p.c.friends && p.c.friends[o.userId]), pk: c.pk || 0, rank: (this.f.powerRank && this.f.powerRank.get(o.userId)) || 0
     });
   }

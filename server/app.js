@@ -615,6 +615,7 @@ io.on('connection', socket => {
   on('trade', inGame(d => d && social.trade(player, d)));
   on('duel', inGame(d => world.duel.action(player, d)));
   on('blockInv', inGame(d => world.setBlockInv(player, d)));
+  on('hideGear', inGame(d => { player.c.hideGear = !!(d && d.on); player.dirtyMe = true; db.markDirty(); }));   // Cài đặt: ẩn trang bị khi người khác xem thông tin
   on('ginvite', inGame(d => d && social.guildInvite(player, d)));
 
   socket.on('disconnect', () => {

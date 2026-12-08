@@ -32,10 +32,10 @@
     if (on) ensure();
     hudChip();
   }
-  function hudChip() {
-    let b = document.getElementById('xmas-chip');
-    if (!on) { if (b) b.remove(); return; }
-    if (b) return;
+  function hudChip() {   // nút to giữa màn hình che mất thông tin -> bỏ; giờ bấm chữ "🎄 Giáng Sinh ▸" ở dòng sự kiện dưới tên bản đồ
+    const old = document.getElementById('xmas-chip'); if (old) old.remove();
+    return;
+    let b = null;
     b = document.createElement('button');
     b.id = 'xmas-chip'; b.title = 'Lễ Hội Giáng Sinh: Quà Noel, đổi quà bằng Kẹo';
     b.innerHTML = '<i>🎄</i><span>Giáng Sinh</span>';

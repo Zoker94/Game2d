@@ -740,10 +740,13 @@
         if (me.expBuffUntil > t) parts.push(`📗 x2 KN ${Math.ceil((me.expBuffUntil - t) / 60000)}p`);
         if (me.dropBuffUntil > t) parts.push(`🍀 x2 rơi đồ ${Math.ceil((me.dropBuffUntil - t) / 60000)}p`);
         if (me.food && me.food.until > t) parts.push(`🍲 ${(G.data.items[me.food.id] || {}).name || 'Món ăn'} ${Math.ceil((me.food.until - t) / 60000)}p`);
-        if (G.events) for (const e of G.events.list) if (e.active && e.key !== 'quiz') parts.push(`${e.icon} ${e.name}`);
+        if (G.events) for (const e of G.events.list) if (e.active && e.key !== 'quiz') parts.push(e.key === 'noel' ? '\u0001🎄 Giáng Sinh ▸' : `${e.icon} ${e.name}`);   // Giáng Sinh: bấm mở bảng quà (thay nút to che màn hình)
         for (const b of me.buffs) if (b.until > t) parts.push(`✨ ${b.name} ${Math.ceil((b.until - t) / 1000)}s`);
-        const h = parts.map(p => `<span>${esc(p)}</span>`).join('');
-        if ($('buff-line')._h !== h) { $('buff-line').innerHTML = h; $('buff-line')._h = h; }
+        const h = parts.map(p => p[0] === '\u0001' ? `<span class="bl-noel">${esc(p.slice(1))}</span>` : `<span>${esc(p)}</span>`).join('');
+        if ($('buff-line')._h !== h) {
+          const bl = $('buff-line'); bl.innerHTML = h; bl._h = h;
+          if (!bl._noelBound) { bl._noelBound = 1; bl.addEventListener('click', e => { if (!e.target.closest('.bl-noel')) return; e.stopPropagation(); UI.openPanel('events'); setTimeout(() => { const t = document.querySelector('[data-tab="noel"]'); if (t) t.click(); }, 60); }); }
+        }
       }
       if (panel === 'events' && panelState.tab !== 'wheel') updateCountdowns();
     }
@@ -1652,6 +1655,9 @@
           <button class="btn small primary" id="set-auto">🤖 Cài đặt tự động (nhặt đồ, bơm máu...)</button>
           <label class="set-row"><input type="checkbox" id="set-qauto" ${s.questAuto !== false ? 'checked' : ''}> 🧭 Tự đi làm nhiệm vụ khi nhận nhiệm vụ mới (cốt truyện, môn phái)</label>
           <label class="set-row"><input type="checkbox" data-set="autoUpdate" ${s.autoUpdate !== false ? 'checked' : ''}> 🔄 Tự vào lại game khi máy chủ có bản cập nhật mới (giữ trạng thái Tự động)</label></div>
+        <div class="card"><h4>👀 Thông tin cá nhân</h4>
+          <label class="set-row"><input type="checkbox" id="set-showgear" ${G.me && G.me.hideGear ? '' : 'checked'}> Cho người khác xem trang bị của tôi</label>
+          <div class="small muted">Tắt: người khác bấm xem thông tin chỉ thấy cấp, lực chiến, chỉ số – không thấy trang bị, đá khảm. Khi có người xem thông tin, bạn luôn nhận thông báo "👀 … đang xem thông tin của bạn".</div></div>
         <div class="card"><h4>🚫 Chặn lời mời</h4>
           ${[['party', '👥 Mời vào tổ đội'], ['friend', '🤝 Kết bạn'], ['trade', '💰 Giao dịch'], ['duel', '⚔️ Thách đấu tỷ thí'], ['guild', '🏯 Mời vào bang hội'], ['mentor', '🎓 Bái sư']].map(([k, n]) => `<label class="set-row"><input type="checkbox" data-binv="${k}" ${G.me && G.me.blockInv && G.me.blockInv[k] ? 'checked' : ''}> Chặn lời mời: ${n}</label>`).join('')}
           <div class="small muted">Người khác mời sẽ nhận thông báo bạn đang chặn, bạn không bị làm phiền. Muốn tự từ chối mọi lời mời chỉ khi đang treo máy: vào Cài đặt tự động.</div></div>
@@ -1666,6 +1672,7 @@
     bindTabs(body, 'stab');
     const on = (id, ev, fn) => { const e = $(id); if (e) e[ev] = fn; };
     body.querySelectorAll('[data-set]').forEach(c => c.onchange = () => { G.settings[c.dataset.set] = c.checked; G.saveSettings(); });
+    { const sg = $('set-showgear'); if (sg) sg.onchange = () => { emit('hideGear', { on: !sg.checked }); if (G.me) G.me.hideGear = !sg.checked; UI.toast(sg.checked ? '👀 Người khác xem được trang bị của bạn' : '🔒 Đã ẩn trang bị với người khác', 'info'); }; }
     body.querySelectorAll('[data-binv]').forEach(c => c.onchange = () => {
       const b = {}; body.querySelectorAll('[data-binv]').forEach(x => { if (x.checked) b[x.dataset.binv] = 1; });
       if (G.me) G.me.blockInv = b; emit('blockInv', b); UI.toast(c.checked ? '🚫 Đã bật chặn lời mời' : 'Đã bỏ chặn lời mời', 'info');

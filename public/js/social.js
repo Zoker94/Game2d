@@ -70,7 +70,7 @@
         <div>❤️ Sinh lực <b>${s.maxHp}</b></div><div>💧 Nội lực <b>${s.maxMp}</b></div>
         <div>⚔️ Tấn công <b>${s.atk}</b></div><div>🛡️ Phòng thủ <b>${s.def}</b></div>
         <div>💥 Chí mạng <b>${s.crit}%</b></div><div>👟 Tốc độ <b>${s.spd}</b></div></div>
-      <h4 class="sk-title">Trang bị</h4><div class="insp-eq">`;
+      <h4 class="sk-title">Trang bị</h4>${d.hidden ? '<div class="card small" style="text-align:center">🔒 Người chơi này đã ẩn trang bị (Cài đặt → Chung)</div>' : ''}<div class="insp-eq" ${d.hidden ? 'style="display:none"' : ''}>`;
     for (const slot of SLOT_ORDER) {
       const e = d.equip[slot], it = e && G.data.items[e.id];
       html += `<div class="slot ${it ? 'r-' + it.rarity : ''}" ${it ? `data-eqid="${e.id}" data-plus="${e.plus}" data-slot="${slot}"` : ''}>${it ? `${UI.plusRing(e.plus | 0)}<img src="${UI.iconUrl(e.id)}" class="ic" width="36" height="36">${e.plus ? `<span class="plus">+${e.plus}</span>` : ''}${UI.brBadge(e)}${UI.gemDots(it, e)}${UI.lvBadge(e.id)}` : `<span class="lbl">${G.data.slots[slot]}</span>`}</div>`;
