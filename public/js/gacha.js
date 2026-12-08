@@ -146,14 +146,25 @@
       <div class="small muted">Mỗi lượt kèm ${d.fragPer} Huyền Vũ Tinh Phách. Quà khác: ngân lượng, Huyền Tinh Thạch, Linh Thú Đan, Tinh Phách, Rương Bí Ẩn; hiếm: Thiên Tinh Thạch, Đá May Mắn, Bảo Hiểm Phù, Rương Thủ Lĩnh. Mỗi máy đếm bảo hiểm riêng. Mọi phần thưởng là đồ khoá.</div>`;
     b.querySelectorAll('[data-hvspin]').forEach(x => x.onclick = () => {
       const n = +x.dataset.hvspin;
-      if (n === 10 && !confirm(`Quay 10 lượt máy ${MC[cur].name} với ${d.cost[10]} Nguyên Bảo?`)) return;
       if ((d.knb | 0) < d.cost[n]) return UI.toast(`Cần ${d.cost[n]} Nguyên Bảo`, 'error');
+      if (n === 10) return ask(`Quay <b>10 lượt</b> máy <b>${esc(MC[cur].name)}</b> với <b>${d.cost[10]} 💎</b>?`, () => go(n));
+      go(n);
+    });
+    function go(n) {
       busy = true; render();
       anim = { t0: performance.now(), k: cur, phase: 'spin', res: null, big: false };
       setTimeout(() => emit('gacha', { op: 'spin', n, k: cur }), 700);
       setTimeout(() => { if (busy) { busy = false; render(); } }, 6000);
-    });
-    body().querySelectorAll('[data-hvex]').forEach(x => x.onclick = () => { if (confirm(`Đổi ${d.fragEx} Tinh Phách lấy ${items[p.id].name}?`)) emit('gacha', { op: 'ex', k: cur }); });
+    }
+    body().querySelectorAll('[data-hvex]').forEach(x => x.onclick = () => ask(`Đổi <b>${d.fragEx} Tinh Phách</b> lấy <b>${esc(items[p.id].name)}</b>?`, () => emit('gacha', { op: 'ex', k: cur })));
+  }
+  // hộp hỏi trong game (không dùng hộp thoại của trình duyệt – trên điện thoại làm màn hình nhảy)
+  function ask(html, ok) {
+    const b = $('hv-box'); if (!b) return;
+    const o = document.createElement('div'); o.className = 'hv-ask';
+    o.innerHTML = `<div class="hv-ask-c"><div>${html}</div><div class="hv-ask-b"><button class="btn" data-a="0">Huỷ</button><button class="btn primary" data-a="1">Đồng ý</button></div></div>`;
+    o.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (e.target === o || a === '0') o.remove(); else if (a === '1') { o.remove(); ok(); } };
+    b.appendChild(o);
   }
   const body = () => $('hv-box').querySelector('.hv-body');
   function showRes(res) {
