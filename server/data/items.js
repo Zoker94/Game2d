@@ -184,7 +184,7 @@ const HV_SET = {
     { plus: 15, hp: 0.32, def: 0.28, fx: [['dmgred', 10], ['reflect', 6]], d: 'Cả 3 món +15: Sinh lực +32%, Phòng thủ +28%, Giảm sát thương +10%, Phản đòn +6%' }
   ]
 };
-const HV_DESC = 'Bộ Thần Khí Huyền Vũ (vũ khí + dây chuyền + nhẫn) – chỉ có từ 3 Máy Quay Huyền Vũ ở Tương Dương (cổng Tây · phía Bắc · cổng Đông), 5 💎 / lượt, tỉ lệ 5%, quay đủ 100 lần ở một máy chắc chắn trúng. Đeo đủ 3 món mở KÍCH ẨN theo mốc cường hoá thấp nhất: ' + HV_SET.tiers.map(t => t.d).join(' · ') + '.';
+const HV_DESC = 'Bộ Thần Khí Huyền Vũ (vũ khí + dây chuyền + nhẫn) – chỉ có từ 3 Máy Quay Huyền Vũ ở Tương Dương (cổng Tây · phía Bắc · cổng Đông), 10 💎 / lượt, tỉ lệ 5%, quay đủ 100 lần ở một máy chắc chắn trúng. Đeo đủ 3 món mở KÍCH ẨN theo mốc cường hoá thấp nhất: ' + HV_SET.tiers.map(t => t.d).join(' · ') + '.';
 for (const [cls, nm] of Object.entries(HV_WEAPON)) {
   const w = CLASS_WEAPON[cls], id = `hv_wp_${cls}`;
   ITEMS[id] = { id, type: 'equip', slot: 'weapon', tier: TIER_MAX, rarity: 'divine', cls, wtype: w.type, name: `Thần Khí · ${nm}`, lv: 60, stats: { atk: 300, hp: 3600, def: 150, crit: 1.5 }, price: 5000000, icon: w.icon, hv: 1, desc: HV_DESC };

@@ -8,7 +8,7 @@ const CHANGELOG = [
       '🎄 Nút Giáng Sinh thu gọn thành nhãn "🎄 Giáng Sinh ▸" dưới tên bản đồ (bấm để mở bảng quà), không còn che màn hình.',
       '🐢 Huyền Vũ Bảo Hạp: săn bộ Thần Khí Huyền Vũ – vũ khí theo phái + Hộ Tâm Liên + Quy Giáp Giới, chủ yếu tăng Sinh lực và Phòng thủ.',
       '🎰 3 Máy Quay Huyền Vũ đặt ở 3 nơi trong Tương Dương: Thần Binh (cổng Tây), Hộ Tâm Liên (phía Bắc), Quy Giáp Giới (cổng Đông). Máy nào ra đúng món của máy đó.',
-      '💎 Mỗi lượt quay chỉ 5 💎 (10 lượt 50 💎), tỉ lệ trúng Thần Khí 5%. Mỗi máy có bảo hiểm riêng: quay đủ 100 lần chưa trúng thì lần thứ 100 chắc chắn trúng.',
+      '💎 Mỗi lượt quay 10 💎 (10 lượt 100 💎), tỉ lệ trúng Thần Khí 5%. Mỗi máy có bảo hiểm riêng: quay đủ 100 lần chưa trúng thì lần thứ 100 chắc chắn trúng.',
       '🔢 Bảng quay đếm số lần đã quay, số lần trúng và số lần còn lại tới bảo hiểm; mỗi lần quay có thông báo. Trúng Thần Khí thì cả server được báo, máy rực sáng cho mọi người thấy.',
       '🎄 Dời bớt đồ trang trí Noel ở thành cho quảng trường rộng rãi, đồ trang trí không còn đè lên NPC.',
       '✨ Đeo đủ 3 món Huyền Vũ mở KÍCH ẨN theo mốc cường hoá thấp nhất: +9 / +12 / +15 – tăng Sinh lực, Phòng thủ, Giảm sát thương, Phản đòn.',

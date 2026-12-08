@@ -1,6 +1,6 @@
 // 🐢 Huyền Vũ Bảo Hạp – quay bằng Nguyên Bảo để săn bộ Thần Khí Huyền Vũ (vũ khí theo phái + dây chuyền + nhẫn, data/items.js HV_SET).
 //  - 3 máy (k = wp | amulet | ring) đặt 3 nơi ở Tương Dương, máy nào ra đúng món của máy đó.
-//  - 1 lượt 5 Nguyên Bảo, 10 lượt 50 (tính vào Tích Tiêu). Mọi phần thưởng là đồ khoá.
+//  - 1 lượt 10 Nguyên Bảo, 10 lượt 100 (tính vào Tích Tiêu). Mọi phần thưởng là đồ khoá.
 //  - Mỗi lượt: rơi 1 món theo bảng POOL (Thần Khí 5%) và luôn kèm FRAG_PER Huyền Vũ Tinh Phách.
 //  - Bảo hiểm riêng từng máy: lượt thứ PITY chưa ra Thần Khí thì chắc chắn ra.
 //  - Đổi Tinh Phách: FRAG_EX Tinh Phách = 1 món Thần Khí tuỳ chọn.
@@ -8,9 +8,9 @@
 const U = require('./util');
 const { ITEMS } = require('../data/items');
 
-const COST = { 1: 5, 10: 50 };
+const COST = { 1: 10, 10: 100 };
 const PITY = 100, FRAG_PER = 1, FRAG_EX = 200;
-const POOL = [   // trọng số trên 10.000 (1 lượt = 5 Nguyên Bảo nên quà quý để rất hiếm)
+const POOL = [   // trọng số trên 10.000 (1 lượt = 10 Nguyên Bảo nên quà quý để rất hiếm)
   { k: 'piece', w: 500 },
   { k: 'boss', w: 50, items: [['boss_chest', 1]] },
   { k: 'luck', w: 50, items: [['lucky_stone', 1]] },
