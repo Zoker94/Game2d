@@ -36,7 +36,7 @@ const IS_MAIN = require('../realm').IS_MAIN;
 // Top 1 Nạp Tuần: thêm bộ Thần Binh (5 món, đồ khoá) dùng 7 ngày – hết hạn tự biến mất (world.sweepRent), ngọc đang khảm trả lại túi
 const RENT_SET = 'xv', RENT_DAYS = 7;
 const DV_PARTS = ['helmet', 'armor', 'pants', 'boots', 'gloves'];
-const RENT_WPN_PLUS = 15, RENT_WPN_GEMS = ['gem_ruby_5', 'gem_amethyst_5', 'gem_ruby_5'];   // vũ khí Thần Binh của phái: +15, khảm đủ 3 đá cấp 5 (đá đi kèm, không tháo / không trả lại)
+const RENT_WPN_PLUS = 15, RENT_WPN_GEMS = ['gem_ruby_5', 'gem_amethyst_5', 'gem_emerald_5', 'gem_topaz_5', 'gem_sapphire_5'];   // vũ khí Thần Binh của phái: +15, khảm đủ 3 đá cấp 5 (đá đi kèm, không tháo / không trả lại)
 const ANNOUNCE_MIN = 30;   // phút: nhắc toàn máy chủ về Đua Top Nạp
 const rewardsOf = w => (IS_MAIN && w === OLD_WEEK ? [...OLD_REWARD, OLD_TOP10] : [...REWARD, REWARD_TOP10]);
 const DAY = 86400000, VN = 7 * 3600000;

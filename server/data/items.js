@@ -103,7 +103,7 @@ Object.keys(SLOTS).forEach(slot => {
 });
 
 // ---- THẦN BINH (đỏ): chỉ rơi từ 3 boss triệu hồi (server/game/divine.js). 3 bộ × 5 món (nón, áo, quần, giày, găng).
-// Chỉ số trên cả Truyền Kỳ bậc cao nhất, 3 dòng hiệu ứng, 3 lỗ khảm. Mặc 3/5 món cùng bộ mở dòng ẩn, đủ 5 món mở thêm dòng thứ hai.
+// Chỉ số trên cả Truyền Kỳ bậc cao nhất, 3 dòng hiệu ứng, 5 lỗ khảm. Mặc 3/5 món cùng bộ mở dòng ẩn, đủ 5 món mở thêm dòng thứ hai.
 // b3 / b5: atk / hp / def = % cộng thêm; crit = điểm chí mạng; fx = dòng hiệu ứng cộng vào bộ
 const DIVINE_SETS = {
   xv: { name: 'Xích Viêm', color: '#ff5a2a', boss: 'boss_xichviem', b3: { atk: 0.12, fx: [['burn', 8]] }, b5: { atk: 0.10, fx: [['pierce', 8]] },
