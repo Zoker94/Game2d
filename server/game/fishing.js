@@ -5,6 +5,7 @@
 //   Di chuyển hoặc bị đánh thì thu cần (không mất mồi).
 // - Tự động câu (cast với auto): cá cắn thì máy chủ tự giật cần + tự kéo, tỉ lệ giữ được cá AUTO_OK (thấp hơn kéo tay),
 //   vẫn tốn mồi, thể lực câu và độ bền cần như thường; máy khách tự thả câu lại.
+//   Phí: AUTO_PRICE Nguyên Bảo / AUTO_PACK lượt thả câu tự động (c.fishAutoN = số lượt còn lại, tự trừ tiền khi hết).
 // - Chống câu tự động (4 lớp):
 //   1. Minigame kéo cá: máy khách gửi lên dãy thời điểm giữ / nhả, máy chủ chạy lại mô phỏng (public/js/fishsim.js)
 //      với seed của mình để xác nhận, đối chiếu thời gian thật.
@@ -27,6 +28,7 @@ const FOOD_MAX = 8 * 3600e3;   // món ăn cộng dồn tối đa 8 giờ
 const WAIT = [5000, 12000], BITE_MS = 1600;
 const SIM = require('../../public/js/fishsim');
 const AUTO_OK = (rp, lv) => Math.max(0.3, Math.min(0.85, 0.7 + (rp - lv) * 0.08));   // tự động câu: tỉ lệ giữ được cá theo sức cần – sức cá
+const AUTO_PRICE = 5, AUTO_PACK = 100;
 const STA_MAX = 300, SESS_FREE = 60, CAP_TIME = 30000, BAN_MS = 30 * 60000, RT_MIN = 150;
 const BY_G = g => Object.keys(FISH).filter(id => FISH[id].g === g);
 const ROD_IDS = Object.keys(RODS), BAIT_IDS = Object.keys(BAITS);
@@ -56,7 +58,7 @@ class Fishing {
   action(p, d) {
     if (!d) return;
     if (d.op === 'cast') return this.cast(p, null, !!d.auto);
-    if (d.op === 'auto') { if (p.fishing) p.fishing.auto = !!d.on; return; }
+    if (d.op === 'auto') { if (p.fishing) p.fishing.auto = !!d.on && this.autoTicket(p, true); return; }
     if (d.op === 'hook') return this.hook(p);
     if (d.op === 'fight') return this.fightEnd(p, d);
     if (d.op === 'stop') return this.stop(p, true);
@@ -83,6 +85,18 @@ class Fishing {
     this.toast(p, `🪱 Đang dùng mồi ${BAITS[id].name}`, 'info');
     p.socket.emit('cook', this.cookView(p));
   }
+  // tự động câu: còn lượt thì dùng; hết thì tự trả AUTO_PRICE Nguyên Bảo lấy AUTO_PACK lượt. peek: chỉ kiểm tra (không trừ lượt)
+  autoTicket(p, peek) {
+    const c = p.c;
+    if (!(c.fishAutoN > 0)) {
+      if (!this.w.payKnb(c, AUTO_PRICE)) { this.toast(p, `🤖 Tự động câu cần ${AUTO_PRICE} 💎 cho ${AUTO_PACK} lượt – không đủ Nguyên Bảo, chuyển sang câu tay`, 'error'); p.socket.emit('fish', { st: 'noauto' }); return false; }
+      c.fishAutoN = AUTO_PACK; p.dirtyMe = true; this.db.markDirty();
+      this.toast(p, `🤖 Đã mua ${AUTO_PACK} lượt tự động câu (−${AUTO_PRICE} 💎)`, 'reward');
+      this.db.log('fish', `${c.name} mua ${AUTO_PACK} lượt tự động câu (−${AUTO_PRICE} Nguyên Bảo)`, { user: p.userId });
+    }
+    if (!peek) c.fishAutoN--;
+    return true;
+  }
   cast(p, rodId, auto) {
     const c = p.c;
     if (rodId && RODS[rodId] && U.countItem(c, rodId)) c.rodSel = rodId;   // dùng cần trong túi = chọn cần đó
@@ -102,13 +116,15 @@ class Fishing {
     if (p.fishCap || p.fishCapDue) { p.fishCap = null; p.fishCapDue = null; }
     const sta = this.sta(c);
     if (sta.n >= STA_MAX) return this.toast(p, `😮‍💨 Hết thể lực câu hôm nay (${STA_MAX} lần). Mai câu tiếp nhé!`, 'error');
+    if (auto && !this.autoTicket(p, true)) auto = false;
+    if (auto) p.c.fishAutoN--;
     sta.n++;
     const ss = c.fishSess && now - c.fishSess.last < 10 * 60000 ? c.fishSess : (c.fishSess = { n: 0 });
     ss.n++; ss.last = now;
     const wait = Math.round(U.randInt(WAIT[0], WAIT[1]) * BAITS[bait].wait);
     p.fishing = { st: 'wait', x: p.x, y: p.y, wx: wt.x, wy: wt.y, biteAt: now + wait, end: 0, rod, bait, auto: !!auto };
     p.dirtyMe = true;
-    p.socket.emit('fish', { st: 'wait', auto: auto ? 1 : 0, wx: wt.x, wy: wt.y, sta: STA_MAX - sta.n, tired: ss.n > SESS_FREE, rod, bait, dur: this.durOf(c, rod), max: RODS[rod].dur });
+    p.socket.emit('fish', { st: 'wait', auto: auto ? 1 : 0, autoN: p.c.fishAutoN | 0, wx: wt.x, wy: wt.y, sta: STA_MAX - sta.n, tired: ss.n > SESS_FREE, rod, bait, dur: this.durOf(c, rod), max: RODS[rod].dur });
     this.w.io.to('map:' + p.mapId).emit('fishLine', { id: p.id, wx: wt.x, wy: wt.y, rod });
   }
   stop(p, quiet) {

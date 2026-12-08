@@ -34,7 +34,7 @@
   function ui() {
     if (!btn) {
       btn = document.createElement('div'); btn.id = 'fish-ui'; btn.className = 'hidden';
-      btn.innerHTML = '<button id="btn-fish"></button><div class="fish-opts"><label class="fish-loop"><input type="checkbox" id="fish-loop"> Câu liên tục</label><label class="fish-loop fish-auto"><input type="checkbox" id="fish-auto"> 🤖 Tự động câu</label></div>';
+      btn.innerHTML = '<button id="btn-fish"></button><div class="fish-opts"><label class="fish-loop"><input type="checkbox" id="fish-loop"> Câu liên tục</label><label class="fish-loop fish-auto"><input type="checkbox" id="fish-auto"> 🤖 Tự động câu (5 💎 / 100 lượt)</label></div>';
       btn.addEventListener('pointerdown', e => e.stopPropagation());
       ($('screen-game') || document.body).appendChild(btn);
       $('btn-fish').onclick = onBtn;
@@ -44,7 +44,7 @@
       $('fish-auto').checked = auto;
       $('fish-auto').onchange = e => {
         auto = e.target.checked; try { localStorage.setItem('vl_fish_auto', auto ? '1' : '0'); } catch (x) { }
-        if (auto) { loop = true; $('fish-loop').checked = true; try { localStorage.setItem('vl_fish_loop', '1'); } catch (x) { } UI.toast('🤖 Tự động câu: đứng yên cạnh mép nước, tự giật cần và kéo cá (tỉ lệ giữ cá thấp hơn kéo tay). Đi lại hoặc bị đánh thì dừng.', 'info'); }
+        if (auto) { loop = true; $('fish-loop').checked = true; try { localStorage.setItem('vl_fish_loop', '1'); } catch (x) { } UI.toast('🤖 Tự động câu (5 💎 / 100 lượt, tự trừ khi hết lượt): đứng yên cạnh mép nước, tự giật cần và kéo cá (tỉ lệ giữ cá thấp hơn kéo tay). Đi lại hoặc bị đánh thì dừng.', 'info'); }
         if (st && st.st === 'wait') emit({ op: 'auto', on: auto ? 1 : 0 });
       };
       window.addEventListener('keydown', e => {
@@ -59,7 +59,7 @@
     btn.classList.toggle('hidden', !show);
     if (!show) return;
     const b = $('btn-fish');
-    const lbl = active && st.auto && st.st !== 'bite' ? '🤖 Đang tự động câu… (bấm để thu cần)' : !active ? `${auto ? '🤖 Tự động câu' : '🎣 Câu cá'}${hasBait() ? '' : ' (hết mồi)'}${staLeft != null ? ` · thể lực ${staLeft}` : ''}${rodInfo ? ` · bền ${rodInfo.dur}/${rodInfo.max}` : ''}` : st.st === 'bite' ? '❗ GIẬT CẦN!' : '⏳ Chờ cá… (bấm để thu cần)';
+    const lbl = active && st.auto && st.st !== 'bite' ? `🤖 Đang tự động câu… còn ${st.autoN | 0} lượt (bấm để thu cần)` : !active ? `${auto ? '🤖 Tự động câu' : '🎣 Câu cá'}${hasBait() ? '' : ' (hết mồi)'}${staLeft != null ? ` · thể lực ${staLeft}` : ''}${rodInfo ? ` · bền ${rodInfo.dur}/${rodInfo.max}` : ''}` : st.st === 'bite' ? '❗ GIẬT CẦN!' : '⏳ Chờ cá… (bấm để thu cần)';
     if (b._l !== lbl) { b.textContent = lbl; b._l = lbl; }
     b.className = !active ? '' : st.st === 'bite' ? 'bite' : 'wait';
   }
@@ -214,6 +214,7 @@
     beat(); focusTimer = setInterval(beat, mode === 'bite' ? 480 : 700);
   }
   function onFish(d) {
+    if (d.st === 'noauto') { auto = false; const el = $('fish-auto'); if (el) el.checked = false; try { localStorage.setItem('vl_fish_auto', '0'); } catch (x) { } return; }   // hết Nguyên Bảo mua lượt tự động
     focus(d.st === 'bite' ? 'bite' : d.st === 'fight' ? 'fight' : null);
     if (d.st === 'wait') { st = d; if (d.sta != null) staLeft = d.sta; if (d.rod) rodInfo = { id: d.rod, dur: d.dur, max: d.max }; if (d.tired && Date.now() - tiredWarned > 600000) { tiredWarned = Date.now(); UI.toast('😮‍💨 Câu liền quá lâu – cá hiếm ít dần. Nghỉ 10 phút để hồi sức.', 'info'); } return ui(); }
     if (d.st === 'fight') { st = Object.assign({}, st, { st: 'fight' }); gameStart(d); return ui(); }

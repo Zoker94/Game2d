@@ -32,8 +32,8 @@
         <div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-back="1">← Chọn số tiền khác</button><button class="btn red" data-cancel="${esc(o.code)}">Huỷ đơn này</button></div></div>`;
     } else {
       if (d.x2) h += `<div class="tp-x2"><b>🎉 X2 NẠP LẦN ĐẦU</b> – lần nạp đầu tiên nhận gấp đôi Nguyên Bảo!</div>`;
-      if (d.x2ev && !d.x2ev.no) h += `<div class="tp-x2" style="background:linear-gradient(90deg,#8a1010,#d8401a);border-color:#ffd76a"><b>🔥 SỰ KIỆN NẠP X2 – CHỈ ĐÊM NAY</b> – mọi lần nạp nhận <b>gấp đôi Nguyên Bảo</b>, kết thúc ${d.x2ev.label} (còn <b class="x2ev-left" data-until="${d.x2ev.until}"></b>)</div>`;
-      else if (d.x2ev && d.x2ev.no && !d.x2) h += `<div class="tp-x2" style="opacity:.85">🔥 Sự kiện nạp x2 đêm nay dành cho tài khoản đã từng nạp.</div>`;
+      if (d.x2ev && !d.x2ev.no) h += `<div class="tp-x2" style="background:linear-gradient(90deg,#8a1010,#d8401a);border-color:#ffd76a"><b>🔥 SỰ KIỆN NẠP X2</b> – mọi lần nạp nhận <b>gấp đôi Nguyên Bảo</b>, kết thúc ${d.x2ev.label} (còn <b class="x2ev-left" data-until="${d.x2ev.until}"></b>)</div>`;
+      else if (d.x2ev && d.x2ev.no && !d.x2) h += `<div class="tp-x2" style="opacity:.85">🔥 Sự kiện nạp x2 đang diễn ra – dành cho tài khoản đã từng nạp (nạp lần đầu để tham gia lần sau).</div>`;
       h += `<div class="card"><h4>Chọn số tiền nạp</h4><div class="small muted">Tỉ lệ: <b>1.000đ = ${d.rate} Nguyên Bảo</b> · chuyển khoản ${esc(b.bankName)} qua mã QR</div>
         <div class="tp-grid">${d.presets.map(a => `<button class="tp-opt ${a === amt ? 'on' : ''}" data-a="${a}"><b>${fmt(a)}đ</b><span>💎 ${d.x2 || (d.x2ev && !d.x2ev.no) ? `<s>${fmt(knb(a))}</s> ${fmt(knb(a) * 2)}` : fmt(knb(a))}</span></button>`).join('')}</div>
         <div class="row" style="gap:6px;align-items:center"><label class="small">Số khác</label><input id="tp-amt" type="number" min="${d.min}" max="${d.max}" step="1000" value="${amt}" style="width:130px"> đ

@@ -224,7 +224,16 @@
       const d = await api('/topups?status=' + st), b = d.bank;
       const S = { pending: ['⏳ Chờ duyệt', '#ffd76a'], done: ['✅ Đã cộng', '#4ade80'], rejected: ['❌ Từ chối', '#ff7a7a'], cancelled: ['Huỷ', '#999'], expired: ['⌛ Quá hạn', '#c8a060'] };
       const total = d.list.filter(o => o.status === 'done').reduce((a, o) => a + o.amount, 0);
-      el.innerHTML = `<div class="card"><h3>Tài khoản nhận tiền</h3>${d.owner ? `<div class="row">
+      const xe = await api('/x2ev').catch(() => null);
+      const x2Card = xe ? `<div class="card" style="border-color:${xe.on ? '#ff6a3a' : '#555'};${xe.on ? 'background:#2a1208' : ''}"><h3>🔥 Sự kiện nạp x2 <span class="small muted">(chỉ tài khoản đã từng nạp · lần nạp đầu vẫn dùng x2 nạp đầu riêng)</span></h3>
+          <p>Trạng thái: ${xe.on ? `<b style="color:#4ade80">ĐANG BẬT</b> – kết thúc <b>${esc(xe.label)}</b>${xe.by ? ` · bật bởi ${esc(xe.by)}` : ''}` : '<b style="color:#aaa">Đang tắt</b>'}</p>
+          ${xe.main ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:end">
+            <button class="btn ${xe.on ? '' : 'primary'}" data-x2on="0">${xe.on ? 'Đổi giờ kết thúc:' : 'BẬT'} tới 23:59 hôm nay</button>
+            <label>hoặc trong<input id="x2-h" type="number" min="1" max="72" value="6" style="width:60px"> giờ</label><button class="btn" data-x2on="h">${xe.on ? 'Đổi' : 'BẬT'}</button>
+            ${xe.on ? '<button class="btn red" id="x2-off">TẮT ngay</button>' : ''}</div>
+            <p class="small muted">Bật là thông báo ngay cho cả server, ghim chạy chữ + nhắc mỗi 15 phút tới khi hết giờ; áp cho mọi server (Tương Dương, Tô Châu). Đơn tạo trong giờ sự kiện, tiền về trễ ≤ 30 phút vẫn được x2.</p>`
+          : '<p class="small muted">Bật / tắt ở trang quản trị server chính (áp cho mọi server).</p>'}</div>` : '';
+      el.innerHTML = x2Card + `<div class="card"><h3>Tài khoản nhận tiền</h3>${d.owner ? `<div class="row">
           <label>Mã BIN ngân hàng<input id="bk-bin" value="${esc(b.bin)}" style="width:90px"></label><label>Tên ngân hàng<input id="bk-name" value="${esc(b.bankName)}" style="width:120px"></label>
           <label>Số tài khoản<input id="bk-acc" value="${esc(b.acc)}" style="width:160px"></label><label>Chủ tài khoản<input id="bk-holder" value="${esc(b.holder)}" style="width:180px"></label>
           <label>NB / 1.000đ<input id="bk-rate" type="number" step="0.1" value="${b.rate}" style="width:70px"></label><label>Tối thiểu<input id="bk-min" type="number" value="${b.min}" style="width:100px"></label><label>Tối đa<input id="bk-max" type="number" value="${b.max}" style="width:110px"></label>
@@ -239,6 +248,8 @@
           <td data-l="Trạng thái" style="color:${(S[o.status] || [])[1]}">${(S[o.status] || [o.status])[0]}${o.by ? `<div class="muted small">${esc(o.by)} · ${dt(o.doneAt)}</div>` : ''}${o.note ? `<div class="muted small">${esc(o.note)}</div>` : ''}</td>
           <td class="tp-act">${d.owner && (o.status === 'pending' || o.status === 'expired') ? `<button class="btn primary" data-ok="${esc(o.code)}">Duyệt</button> <button class="btn" data-no="${esc(o.code)}">Từ chối</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">Không có đơn</td></tr>'}</table></div>`;
       el.querySelectorAll('[data-st]').forEach(x => x.onclick = () => VIEWS.topups(el, x.dataset.st));
+      el.querySelectorAll('[data-x2on]').forEach(x => x.onclick = async () => { const h = x.dataset.x2on === 'h' ? +el.querySelector('#x2-h').value : 0; if (!confirm(`Bật sự kiện nạp x2 ${h ? 'trong ' + h + ' giờ' : 'tới 23:59 hôm nay'} cho tài khoản đã từng nạp?`)) return; await run(() => api('/x2ev', { on: 1, hours: h || undefined }), 'Đã bật sự kiện nạp x2'); VIEWS.topups(el); });
+      { const o = el.querySelector('#x2-off'); if (o) o.onclick = async () => { if (!confirm('Tắt sự kiện nạp x2 ngay?')) return; await run(() => api('/x2ev', { on: 0 }), 'Đã tắt'); VIEWS.topups(el); }; }
       el.querySelectorAll('[data-ok]').forEach(x => x.onclick = async () => { const o = d.list.find(y => y.code === x.dataset.ok); if (!confirm(`Duyệt đơn ${o.code}: ${fmt(o.amount)}đ -> +${o.knb} Nguyên Bảo cho ${o.name}?\nChỉ duyệt khi đã thấy tiền về đúng số tiền và nội dung.`)) return; await run(() => api('/topups/' + o.code + '/approve', {}), 'Đã cộng Nguyên Bảo'); VIEWS.topups(el); });
       el.querySelectorAll('[data-no]').forEach(x => x.onclick = async () => { const note = prompt('Lý do từ chối (người chơi sẽ thấy):', 'Chưa nhận được tiền'); if (note == null) return; await run(() => api('/topups/' + x.dataset.no + '/reject', { note }), 'Đã từ chối'); VIEWS.topups(el); });
       VIEWS.topupHook($('hook-card'), el);

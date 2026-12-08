@@ -421,6 +421,26 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
 
   // ----- Gift code -----
   // ----- Nạp tiền (chỉ chủ server được duyệt / sửa tài khoản nhận tiền) -----
+  // ----- Sự kiện nạp x2 (chỉ tài khoản đã từng nạp): bật / tắt ở server chính, tự áp cho mọi server -----
+  app.get('/api/admin/x2ev', auth, (req, res) => { const T = require('./game/topup'), e = T.x2ev(); res.json({ on: T.x2evOn(), until: e.until, label: e.label, by: e.by || '', main: !!REALM.IS_MAIN }); });
+  app.post('/api/admin/x2ev', auth, (req, res) => {
+    if (!REALM.IS_MAIN) return res.json({ error: 'Bật / tắt sự kiện ở trang quản trị server chính (áp cho mọi server)' });
+    const T = require('./game/topup'), b = req.body || {}, now = Date.now();
+    if (b.on) {
+      let until = +b.until || 0;
+      if (!until) { const h = Math.max(1, Math.min(72, +b.hours || 0)); until = b.hours ? now + h * 3600e3 : (Math.floor((now + 7 * 3600e3) / 86400e3) + 1) * 86400e3 - 7 * 3600e3 - 1000; }   // mặc định: hết 23:59:59 hôm nay (giờ VN)
+      if (until <= now + 60000) return res.json({ error: 'Giờ kết thúc phải sau hiện tại' });
+      db.data.config.x2ev = { from: now, until, label: T.vnLabel(until), by: req.admin };
+      act(req, `BẬT sự kiện nạp x2 (tài khoản đã từng nạp) tới ${db.data.config.x2ev.label}`);
+      world.features.announce(`🔥 SỰ KIỆN NẠP X2 BẮT ĐẦU! Tài khoản ĐÃ TỪNG NẠP nhận GẤP ĐÔI Nguyên Bảo mọi lần nạp tới ${db.data.config.x2ev.label}. Bấm số 💎 trên cùng để nạp.`);
+    } else {
+      const e = db.data.config.x2ev;
+      if (e && e.until > now) { e.until = now; act(req, 'TẮT sự kiện nạp x2'); }
+    }
+    db.markDirty();
+    require('./realms').syncShops(db);   // gửi xuống server con
+    const e = T.x2ev(); res.json({ ok: true, on: T.x2evOn(), until: e.until, label: e.label });
+  });
   app.get('/api/admin/topups', auth, (req, res) => res.json({ list: world.topup.adminList(String(req.query.status || 'pending')), bank: world.topup.bank, owner: req.isOwner }));
   // ----- Thống kê nạp: đơn ĐÃ CỘNG theo ngày cộng (giờ Việt Nam), lọc khoảng ngày; tổng hợp theo ngày, theo người, chi tiết từng đơn -----
   app.get('/api/admin/topup-stats', auth, (req, res) => {

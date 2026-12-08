@@ -57,7 +57,7 @@ let shutting = false;
 function stopAll() { shutting = true; for (const k of Object.values(kids)) if (k.proc) try { k.proc.kill('SIGTERM'); } catch (e) { } }
 
 const isOpen = (db, id) => !!((db.data.config.realmsOpen || {})[id]);
-function sendOpen(db, id) { const k = kids[id]; if (k && k.proc && k.proc.connected) k.proc.send({ open: isOpen(db, id), bank: db.data.config.bank || null, shops: db.data.config.shops || {} }, () => { }); }   // kèm tài khoản nhận nạp tiền và cửa hàng NPC (dùng chung với server chính)
+function sendOpen(db, id) { const k = kids[id]; if (k && k.proc && k.proc.connected) k.proc.send({ open: isOpen(db, id), bank: db.data.config.bank || null, shops: db.data.config.shops || {}, x2ev: db.data.config.x2ev || null }, () => { }); }   // kèm tài khoản nhận nạp tiền và cửa hàng NPC (dùng chung với server chính)
 // cửa hàng NPC: server con (Tô Châu) luôn bán giống server chính – gửi lại mỗi khi quản trị viên lưu cửa hàng
 function syncShops(db) { for (const id of Object.keys(kids)) sendOpen(db, id); }
 function send(id, msg) { const k = kids[id]; if (k && k.proc && k.proc.connected) { k.proc.send(msg, () => { }); return true; } return false; }

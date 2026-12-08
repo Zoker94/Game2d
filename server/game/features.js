@@ -121,8 +121,8 @@ class Features {
   showPin(x, to) { (to || this.io).emit('pin', { id: x.id, text: x.text }); }
   // thông báo hẹn giờ (theo mã nguồn, chạy ở mọi server): ghim chạy chữ + nhắc kênh hệ thống mỗi 30 phút, hết hạn tự gỡ
   sysNotices(now) {
-    const X = require('./topup').X2EV, left = X.until - now, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
-    const L = [{ id: 'up_x2ev_0512', until: X.until, every: 15, text: `🔥 SỰ KIỆN NẠP X2 – CHỈ ĐÊM NAY! Tài khoản ĐÃ TỪNG NẠP nhận GẤP ĐÔI Nguyên Bảo mọi lần nạp tới ${X.label} – còn ${hh ? hh + ' giờ ' : ''}${mm} phút! (Lần nạp đầu vẫn có x2 nạp đầu riêng.) Bấm số 💎 trên cùng để nạp.` },
+    const X = require('./topup').x2ev(), left = X.until - now, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
+    const L = [{ id: 'up_x2ev_' + X.until, until: X.until, every: 15, text: `🔥 SỰ KIỆN NẠP X2! Tài khoản ĐÃ TỪNG NẠP nhận GẤP ĐÔI Nguyên Bảo mọi lần nạp tới ${X.label} – còn ${hh ? hh + ' giờ ' : ''}${mm} phút! (Lần nạp đầu vẫn có x2 nạp đầu riêng.) Bấm số 💎 trên cùng để nạp.` },
       { id: 'up_hvgacha2_0812', until: Date.UTC(2026, 11, 11, 16, 59), every: 30, text: '🎰 MÁY QUAY HUYỀN VŨ GIẢM GIÁ: chỉ còn 5 💎 / lượt (10 lượt 50 💎)! Tỉ lệ ra Thần Khí 1%, mỗi máy quay đủ 100 lần chắc chắn trúng. Máy ở Tương Dương: Thần Binh (cổng Tây) · Hộ Tâm Liên (phía Bắc) · Quy Giáp Giới – Nhẫn Trái (cổng Đông). MỚI: Máy Thiên Cơ (phía Nam, 10 💎 / lượt) ra Nhẫn Phải phẩm HOÀN MỸ – cấp 1 đeo được, máu & thủ mạnh hơn đồ Thần Khí!' }];
     if (this.pins.some(x => /^up_/.test(x.id) && !L.some(n => n.id === x.id))) { this.cfg.pins = this.pins.filter(x => !/^up_/.test(x.id) || L.some(n => n.id === x.id)); this.db.markDirty(); }   // ghim hẹn giờ cũ đã bỏ khỏi mã nguồn: gỡ
     for (const n of L) {
@@ -130,7 +130,7 @@ class Features {
       if (has && has.text !== n.text) { has.text = n.text; this.db.markDirty(); }   // đổi nội dung thông báo: cập nhật ghim đã lưu
       if (now < n.until && !has) { this.pins.push({ id: n.id, text: n.text, by: 'Hệ Thống', at: now }); this.db.markDirty(); this.showPin(n); }
       if (now >= n.until && has) { this.cfg.pins = this.pins.filter(x => x.id !== n.id); this.db.markDirty(); }
-      if (now < n.until && Math.floor(now / 60000) % (n.every || 30) === 7 % (n.every || 30) && this._sysAt !== Math.floor(now / 60000)) { this._sysAt = Math.floor(now / 60000); this.announce(n.text); }
+      if (now < n.until && Math.floor(now / 60000) % (n.every || 30) === 7 % (n.every || 30) && (this._sysAt || (this._sysAt = {}))[n.id] !== Math.floor(now / 60000)) { this._sysAt[n.id] = Math.floor(now / 60000); this.announce(n.text); }
     }
   }
   tickPins(now) {

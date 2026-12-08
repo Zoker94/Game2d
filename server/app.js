@@ -690,6 +690,7 @@ if (!REALM.IS_MAIN && process.send) {
       if (!was && c.realmOpen) { db.log('admin', `Server ${REALM.NAME} mở cửa`); io.emit('chat', { ch: 'sys', from: 'Hệ Thống', t: Date.now(), text: `🎉 Server ${REALM.NAME} đã chính thức mở cửa!` }); }
     }
     if (m.bank) { db.data.config.bank = m.bank; db.markDirty(); }
+    if (m.x2ev !== undefined) { db.data.config.x2ev = m.x2ev || null; db.markDirty(); }   // sự kiện nạp x2 theo server chính
     if (m.shops && typeof m.shops === 'object') { db.data.config.shops = m.shops; require('./game/shops').apply(db); db.markDirty(); }   // cửa hàng NPC theo server chính   // tài khoản nhận nạp tiền theo server chính
     if (m.topup && world.topup) world.topup.autoMatch(m.topup);
   });

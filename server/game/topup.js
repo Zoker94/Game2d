@@ -15,7 +15,7 @@ const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // bỏ ký tự dễ nhầm 
 const FIRST_TOP = { chests: 100, gems: 10 };   // quà nạp đầu
 class Topup {
   constructor(world, db) {
-    this.w = world; this.db = db;
+    this.w = world; this.db = db; DB = db;
     world.topup = this;
     this.backfillFirstGift();
   }
@@ -52,7 +52,7 @@ class Topup {
   view(p) {
     this.expire();
     const b = this.bank;
-    return { bank: { bin: b.bin, bankName: b.bankName, acc: b.acc, holder: b.holder }, auto: !!(this.hook.on && this.hook.key), x2: !!(this.w.welcome && this.w.welcome.x2Ok(p.c)), x2ev: x2evOn() && this.paidBefore(p.userId) ? { until: X2EV.until, label: X2EV.label } : x2evOn() ? { until: X2EV.until, label: X2EV.label, no: 1 } : null, rate: b.rate, min: b.min, max: b.max, presets: PRESETS,
+    return { bank: { bin: b.bin, bankName: b.bankName, acc: b.acc, holder: b.holder }, auto: !!(this.hook.on && this.hook.key), x2: !!(this.w.welcome && this.w.welcome.x2Ok(p.c)), x2ev: x2evOn() && this.paidBefore(p.userId) ? { until: x2ev().until, label: x2ev().label } : x2evOn() ? { until: x2ev().until, label: x2ev().label, no: 1 } : null, rate: b.rate, min: b.min, max: b.max, presets: PRESETS,
       orders: this.mine(p.userId).slice(0, 15).map(o => ({ code: o.code, amount: o.amount, knb: o.knb, at: o.at, status: o.status, doneAt: o.doneAt || 0, note: o.note || '' })) };
   }
   action(p, d) {
@@ -137,7 +137,7 @@ class Topup {
     // x2 lần nạp đầu (bật / tắt ở Cấu hình server › Popup chào mừng)
     const bonus = this.w.welcome ? this.w.welcome.bonus(p ? p.c : u.character, o.knb) : 0;
     let evBonus = 0;   // sự kiện nạp x2 1 đêm: chỉ tài khoản đã từng nạp (không cộng dồn với x2 nạp đầu)
-    if (!bonus && o.at < X2EV.until && Date.now() < X2EV.until + 30 * 60000 && this.paidBefore(o.uid, o.code)) evBonus = o.knb;   // đơn tạo trong giờ sự kiện, tiền về trễ ≤ 30 phút vẫn tính
+    { const X = x2ev(); if (!bonus && o.at < X.until && (!X.from || o.at >= X.from) && Date.now() < X.until + 30 * 60000 && this.paidBefore(o.uid, o.code)) evBonus = o.knb; }   // đơn tạo trong giờ sự kiện, tiền về trễ ≤ 30 phút vẫn tính
     if (bonus || evBonus) o.bonus = bonus + evBonus;
     if (evBonus) o.evX2 = 1;
     if (this.w.weekRace) this.w.weekRace.add(p ? p.c : u.character, 'knb', o.knb);   // đua top nạp tuần
@@ -175,7 +175,12 @@ class Topup {
 }
 
 // Sự kiện NẠP X2 cho tài khoản ĐÃ TỪNG NẠP (người chưa nạp lần nào đã có x2 nạp đầu riêng): chỉ 1 đêm.
-const X2EV = { until: Date.UTC(2026, 11, 5, 16, 59, 59), label: '23:59 đêm nay (05/12)' };   // hết 23:59:59 05/12/2026 giờ Việt Nam
-const x2evOn = () => Date.now() < X2EV.until;
+// SỰ KIỆN NẠP X2 (bật / tắt ở trang quản trị › Nạp tiền): chỉ tài khoản ĐÃ TỪNG NẠP, mọi lần nạp nhận gấp đôi Nguyên Bảo tới giờ kết thúc.
+// Lưu ở config.x2ev = { until, label, by } (server chính gửi xuống server con cùng cấu hình ngân hàng).
+let DB = null;
+const X2EV_DEF = { until: 0, label: '' };
+const x2ev = () => { const e = DB && DB.data.config.x2ev; return e && e.until > 0 ? e : X2EV_DEF; };
+const x2evOn = () => Date.now() < x2ev().until;
+const vnLabel = t => { const d = new Date(t + 7 * 3600e3), z = n => String(n).padStart(2, '0'); return `${z(d.getUTCHours())}:${z(d.getUTCMinutes())} ${z(d.getUTCDate())}/${z(d.getUTCMonth() + 1)}`; };
 
-module.exports = { Topup, DEF_BANK, X2EV, x2evOn };
+module.exports = { Topup, DEF_BANK, x2ev, x2evOn, vnLabel, get X2EV() { return x2ev(); } };
