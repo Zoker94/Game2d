@@ -9,9 +9,10 @@ const GEM_TYPES = {
 };
 const GEM_KEYS = Object.keys(GEM_TYPES);
 const GEM_MAX = 5;
+const SAME_MAX = r => r === 'perfect' ? 2 : 1;
 const LV_NAME = ['Sơ', 'Trung', 'Thượng', 'Cực', 'Thần'];
-// số lỗ khảm: mọi trang bị 5 lỗ (mỗi loại đá 1 viên -> khảm đủ 5 loại)
-const SOCKETS = { common: 5, rare: 5, epic: 5, legendary: 5, divine: 5, perfect: 5 };
+// số lỗ khảm theo phẩm; mỗi loại đá 1 viên (đồ Hoàn Mỹ 6 lỗ: được 2 viên cùng loại – SAME_MAX)
+const SOCKETS = { common: 0, rare: 0, epic: 0, legendary: 3, divine: 5, perfect: 6 };   // số lỗ khảm theo phẩm: Truyền Kỳ 3, Thần Binh 5, Hoàn Mỹ 6, còn lại không có lỗ
 // luyện đá: 3 viên cấp L -> 1 viên cấp L+1 (thất bại mất 1 viên)
 const UPGRADE = { need: 5, rate: [1, 0.85, 0.5, 0.3], gold: [2600, 13000, 52000, 195000] };   // nâng cấp ngọc +30%   // ghép lên cấp 4 / 5: 50% / 30% (trước 65% / 45%)
 // phí khảm / tháo đá theo cấp đá
@@ -53,7 +54,7 @@ function rollGemDrop(mine, monLv, rnd = Math.random) {
 }
 
 // cấu hình gửi xuống máy khách (bảng giá khảm / tháo theo cấp đá)
-const clientConfig = () => ({ sockets: SOCKETS, upgrade: UPGRADE, max: GEM_MAX, socketCost: [1, 2, 3, 4, 5].map(socketCost), unsocketCost: [1, 2, 3, 4, 5].map(unsocketCost),
+const clientConfig = () => ({ sockets: SOCKETS, sameMax: { perfect: 2 }, upgrade: UPGRADE, max: GEM_MAX, socketCost: [1, 2, 3, 4, 5].map(socketCost), unsocketCost: [1, 2, 3, 4, 5].map(unsocketCost),
   types: Object.fromEntries(GEM_KEYS.map(k => [k, { name: GEM_TYPES[k].name, color: GEM_TYPES[k].color, stat: GEM_TYPES[k].stat }])) });
 
-module.exports = { clientConfig, GEM_TYPES, GEM_KEYS, GEM_MAX, SOCKETS, UPGRADE, socketCost, unsocketCost, gemId, parseGem, gemBonus, gemItems, rollGemDrop, LV_NAME };
+module.exports = { SAME_MAX, clientConfig, GEM_TYPES, GEM_KEYS, GEM_MAX, SOCKETS, UPGRADE, socketCost, unsocketCost, gemId, parseGem, gemBonus, gemItems, rollGemDrop, LV_NAME };

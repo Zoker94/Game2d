@@ -7,7 +7,7 @@ const MGEAR = require('../data/mountgear');
 const { rollAffixes, elementBonus, CAP, GEAR_CAP, rescaleFx } = require('../data/affixes');
 const Power = require('../../public/js/power');
 const { ATTRS } = require('../data/attrs');
-const { gemBonus } = require('../data/gems');
+const { gemBonus, SOCKETS: GEM_SOCKETS } = require('../data/gems');
 
 // Hệ số chỉ số theo cấp cường hóa: +1..+10 mỗi cấp 12%, +11..+15 mỗi cấp 25%
 const plusMult = plus => 1 + Math.min(plus, 10) * 0.12 + Math.max(0, plus - 10) * 0.25;
@@ -113,6 +113,26 @@ function migrateItems(c) {
   }
 }
 
+// số lỗ khảm theo phẩm (data/gems SOCKETS): đá nằm ngoài số lỗ được tháo trả vào túi (khoá theo món); túi đầy thì giữ ở c.gemBack, lần đăng nhập sau trả tiếp.
+// Đồ thuê có thời hạn (rentGems) giữ nguyên. Trả về số viên đã trả vào túi.
+function trimGems(c) {
+  const back = c.gemBack || [];
+  for (const s of [...(c.inv || []), ...Object.values(c.equip || {}), ...((c.bank && c.bank.items) || [])]) {
+    const it = s && ITEMS[s.id];
+    if (!it || it.type !== 'equip' || !Array.isArray(s.gems) || s.rentGems) continue;
+    const n = GEM_SOCKETS[it.rarity] | 0;
+    if (s.gems.length <= n) continue;
+    for (const g of s.gems.slice(n)) if (g && ITEMS[g]) back.push([g, s.bd ? 1 : 0]);
+    s.gems = s.gems.slice(0, n);
+    if (!s.gems.some(Boolean)) delete s.gems;
+  }
+  let given = 0;
+  const left = [];
+  for (const [g, bd] of back) { if (addItem(c, g, 1, 0, null, !!bd)) given++; else left.push([g, bd]); }
+  if (left.length) c.gemBack = left; else delete c.gemBack;
+  return given;
+}
+
 // bind: đồ khoá (mua ở NPC / thưởng nhiệm vụ) – cờ bd: 1, không giao dịch / bán chợ được; không gộp chồng với đồ thường
 function addItem(c, id, qty = 1, plus = 0, extra = null, bind = false) {
   if ((c.fxv | 0) < 2) migrateItems(c);   // quà gửi lúc nhân vật offline: quy đổi đồ cũ trước, đồ mới đã theo thang mới
@@ -200,7 +220,7 @@ function calcStats(c, buffs = [], guildLevel = 0, riding = false) {
     const ba = BR_ATTR[e.br];
     if (ba) { const n = brPoints(it, e.plus); gearAttr[ba] = (gearAttr[ba] || 0) + n; for (const [sk, v] of Object.entries(ATTRS[ba].per)) addStat(sk === 'dodge' ? 'crit' : sk, sk === 'dodge' ? 0 : v * n); }
     // đá khảm: cộng chỉ số, đá cấp 4-5 thêm dòng hiệu ứng
-    for (const gid of e.gems || []) {
+    for (const gid of (e.gems || []).slice(0, GEM_SOCKETS[it.rarity] | 0)) {   // chỉ tính đá trong số lỗ của phẩm
       const gb = gid && gemBonus(gid);
       if (!gb) continue;
       for (const k in gb.stats) addStat(k, gb.stats[k]);
@@ -333,7 +353,7 @@ function tkLeft(c) { return (c.tkPause | 0) > 0 ? c.tkPause : Math.max(0, (c.aut
 function tkPause(c) { const now = Date.now(); if ((c.autoTicket || 0) > now) { c.tkPause = c.autoTicket - now; c.autoTicket = 0; return true; } return false; }
 function tkResume(c) { if ((c.tkPause | 0) > 0) { c.autoTicket = Date.now() + c.tkPause; c.tkPause = 0; return true; } return false; }
 
-module.exports = {
+module.exports = { trimGems,
   tkLeft, tkPause, tkResume,
   MAX_LEVEL, INV_SIZE, INV_EXTRA_MAX, invSize, expNext, levelGapK, vnDate, vnDay, vnMinuteOfDay, rand, randInt, dist, clamp, newUid,
   plusMult, newCharacter, addItem, resolveItem, migrateItems, freeSlots, countItem, removeItemById, removeByUid, calcStats, isStack, sellUnit

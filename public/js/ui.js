@@ -108,7 +108,7 @@
     return h;
   }
   // lỗ khảm của món đồ: đá đã khảm (chỉ số + dòng hiệu ứng) hoặc lỗ trống
-  function socketCount(it) { const C = G.data.gems; return C && it && it.type === 'equip' ? (C.sockets[it.rarity] || 1) : 0; }
+  function socketCount(it) { const C = G.data.gems; return C && it && it.type === 'equip' ? (C.sockets[it.rarity] | 0) : 0; }
   function gemStatText(g) { return Object.entries(g.gemStats || {}).map(([k, v]) => `${STAT_NAME[k]} +${v}${k === 'crit' ? '%' : ''}`).join(', '); }
   function gemLinesHtml(it, inst) {
     const n = socketCount(it);
@@ -1156,7 +1156,9 @@
     const it = G.data.items[s.id];
     if (!it || it.type !== 'equip') return '';
     const C = G.data.gems, n = socketCount(it), me = G.me;
-    const has = new Set((s.gems || []).filter(Boolean).map(g => G.data.items[g].gem.type));
+    if (!n) return '<div class="item-detail muted small">Món này không có lỗ khảm. Chỉ đồ <b class="r-legendary-t">Truyền Kỳ</b> (3 lỗ), <b class="r-divine-t">Thần Binh</b> (5 lỗ) và <b class="r-perfect-t">Hoàn Mỹ</b> (6 lỗ) khảm được đá.</div>';
+    const tyN = {}; (s.gems || []).filter(Boolean).forEach(g => { const t = G.data.items[g].gem.type; tyN[t] = (tyN[t] || 0) + 1; });
+    const same = (C.sameMax && C.sameMax[it.rarity]) || 1, has = { has: t => (tyN[t] || 0) >= same };
     let rows = '';
     for (let i = 0; i < n; i++) {
       const gid = s.gems && s.gems[i], g = gid && G.data.items[gid];
@@ -2029,7 +2031,7 @@
     if (src && dst) {
       const id = IT[dst.id], pa = src.plus || 0, pb = dst.plus || 0, plusMove = pa > pb;
       const useGems = panelState.inhGems !== false && gemsOf(src).length > 0;
-      const holes = SK[id.rarity] || 1, free = holes - gemsOf(dst).length;
+      const holes = SK[id.rarity] | 0, free = holes - gemsOf(dst).length;
       const cost = plusMove ? inheritCost(pa, id.tier) : 0, ok = (plusMove || useGems) && me.gold >= cost;
       h += `<div class="inh-box"><div class="inh-arrow">${itemName(src.id)} <b class="inh-p">+${pa}</b> <span>➜</span> ${itemName(dst.id)} <b class="inh-p">+${plusMove ? pa : pb}</b></div>
         <div class="small">${plusMove ? `Món mới: +${pb} → <b>+${pa}</b> · Món cũ: +${pa} → +0` : `<span class="warn">Món mới đã có cường hóa ≥ +${pa}, chỉ chuyển đá khảm.</span>`}</div>

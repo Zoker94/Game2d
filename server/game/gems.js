@@ -32,13 +32,15 @@ class Gems {
     if (!this.smith(p, npc)) return;
     const c = p.c, t = this.findEquip(c, uid), g = G.parseGem(gem);
     if (!t || !g) return;
-    const it = ITEMS[t.id], n = G.SOCKETS[it.rarity] || 1;
+    const it = ITEMS[t.id], n = G.SOCKETS[it.rarity] | 0;
+    if (!n) return this.w.toast(p, 'Chỉ đồ Truyền Kỳ (3 lỗ), Thần Binh (5 lỗ) và Hoàn Mỹ (6 lỗ) mới khảm được đá', 'error');
     if (t.rentGems) return this.w.toast(p, '⏳ Món đồ có thời hạn đã khảm sẵn đá, không khảm thêm được', 'error');
     const gems = (t.gems || []).slice(0, n);
     while (gems.length < n) gems.push(null);
     const idx = gems.indexOf(null);
     if (idx < 0) return this.w.toast(p, `${it.name} đã khảm đầy ${n} lỗ. Tháo bớt đá để khảm viên khác.`, 'error');
-    if (gems.some(x => x && G.parseGem(x).type === g.type)) return this.w.toast(p, `Mỗi món chỉ khảm được 1 viên ${G.GEM_TYPES[g.type].name}`, 'error');
+    const same = G.SAME_MAX(it.rarity);
+    if (gems.filter(x => x && G.parseGem(x).type === g.type).length >= same) return this.w.toast(p, `Mỗi món chỉ khảm được ${same} viên ${G.GEM_TYPES[g.type].name}`, 'error');
     const cost = G.socketCost(g.lv);
     if (c.gold < cost) return this.w.toast(p, `Cần ${cost.toLocaleString('vi-VN')} lượng`, 'error');
     // dùng viên thường trước; chỉ còn viên khoá thì trang bị khảm vào cũng thành đồ khoá

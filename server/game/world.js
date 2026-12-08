@@ -37,7 +37,7 @@ const { Duel } = require('./duel');
 const { DaiHoi, DAIHOI_MAP } = require('./daihoi');
 const { isOwner } = require('../owner');
 const SOLID_SET = new Set(require('../data/maps').SOLID);
-const { SOCKETS: GEM_SOCKETS, parseGem } = require('../data/gems');
+const { SOCKETS: GEM_SOCKETS, parseGem, SAME_MAX } = require('../data/gems');
 // tổng điểm tiềm năng / võ học: theo cấp + điểm quản trị viên tặng thêm (c.attrBonus, c.spBonus)
 const attrTotalOf = c => attrTotal(c.level) + Math.max(0, c.attrBonus | 0) + (c.rbAttr | 0);   // rbAttr: điểm giữ lại qua trùng sinh (trừ phần điểm tặng – có thể âm)
 const spTotalOf = c => skillPointsTotal(c.level) + Math.max(0, c.spBonus | 0) + (c.rbSp | 0);   // rbSp: võ công giữ lại qua trùng sinh (có thể âm)
@@ -272,6 +272,7 @@ class World {
     while (c.hotbar.length < HOTBAR_N) c.hotbar.push(c.hotbar.length === 6 ? 7 : 0);   // thêm ô phím 8, 9
     c.spSpent = c.spSpent || 0;
     U.migrateItems(c);
+    { const back = U.trimGems(c); if (back) setTimeout(() => { if (this.players.get(user.id) === p) this.toast(p, `💎 Số lỗ khảm thay đổi (Truyền Kỳ 3 · Thần Binh 5 · Hoàn Mỹ 6 · phẩm khác không có lỗ): ${back} viên đá thừa đã tháo trả vào túi đồ${c.gemBack && c.gemBack.length ? ` (túi đầy – còn ${c.gemBack.length} viên, dọn túi rồi đăng nhập lại để nhận)` : ''}`, 'reward'); }, 4000); }
     this.recalc(p);
     if (!MAPS[c.map] && MAPS[String(c.map).split('~')[0]]) c.map = String(c.map).split('~')[0];
     if (MAPS[c.map] && MAPS[c.map].base && this.chClosed(MAPS[c.map].ch)) c.map = this.pickChannel(MAPS[c.map].base, 1, null);   // khu đã đóng: sang khu đang mở   // khu đã đóng (bớt khu): về khu 1 cùng bản đồ, giữ vị trí
@@ -2415,14 +2416,14 @@ class World {
     if (a.bd) b.bd = 1;   // kế thừa từ đồ khoá: món nhận cũng thành đồ khoá
     if (gemMove) {
       // đá khảm: chuyển vào lỗ trống của món mới, mỗi loại 1 viên; viên không vừa giữ lại trên món cũ
-      const n = GEM_SOCKETS[ib.rarity] || 1, tg = (b.gems || []).slice(0, n);
+      const n = GEM_SOCKETS[ib.rarity] | 0, tg = (b.gems || []).slice(0, n);
       while (tg.length < n) tg.push(null);
       const keep = [];
       let moved = 0;
       for (const g of a.gems || []) {
         if (!g) continue;
         const ty = parseGem(g) && parseGem(g).type, idx = tg.indexOf(null);
-        if (idx >= 0 && !tg.some(x => x && parseGem(x).type === ty)) { tg[idx] = g; moved++; } else keep.push(g);
+        if (idx >= 0 && tg.filter(x => x && parseGem(x).type === ty).length < SAME_MAX(ib.rarity)) { tg[idx] = g; moved++; } else keep.push(g);
       }
       b.gems = tg; a.gems = keep;
       if (moved) parts.push(`${moved} viên đá khảm`);
