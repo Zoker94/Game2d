@@ -191,6 +191,7 @@
     if (!fromEq && t.dataset.eq) {   // túi -> ô trang bị: mặc
       if (it.type !== 'equip') UI.toast('Vật phẩm này không mặc được', 'error');
       else if (SLOT_TYPE(t.dataset.eq) !== it.slot) UI.toast(`Không mặc ${it.name} vào ô ${t.dataset.eq === 'ring2' ? 'Nhẫn phải' : t.dataset.eq === 'ring' ? 'Nhẫn trái' : G.data.slots[t.dataset.eq]}`, 'error');
+      else if (it.side && t.dataset.eq !== it.side) UI.toast(`${it.name} chỉ đeo được ở ô ${it.side === 'ring2' ? 'Nhẫn phải' : 'Nhẫn trái'}`, 'error');
       else { emit('equip', { uid: s.uid, side: it.slot === 'ring' ? t.dataset.eq : undefined }); G.sfx && G.sfx('click'); }
     } else if (fromEq && !t.dataset.eq) {   // ô trang bị -> túi: tháo
       emit('unequip', { slot: fromEq }); G.sfx && G.sfx('click');

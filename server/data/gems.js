@@ -11,7 +11,7 @@ const GEM_KEYS = Object.keys(GEM_TYPES);
 const GEM_MAX = 5;
 const LV_NAME = ['Sơ', 'Trung', 'Thượng', 'Cực', 'Thần'];
 // số lỗ khảm: mọi trang bị 5 lỗ (mỗi loại đá 1 viên -> khảm đủ 5 loại)
-const SOCKETS = { common: 5, rare: 5, epic: 5, legendary: 5, divine: 5 };
+const SOCKETS = { common: 5, rare: 5, epic: 5, legendary: 5, divine: 5, perfect: 5 };
 // luyện đá: 3 viên cấp L -> 1 viên cấp L+1 (thất bại mất 1 viên)
 const UPGRADE = { need: 5, rate: [1, 0.85, 0.5, 0.3], gold: [2600, 13000, 52000, 195000] };   // nâng cấp ngọc +30%   // ghép lên cấp 4 / 5: 50% / 30% (trước 65% / 45%)
 // phí khảm / tháo đá theo cấp đá

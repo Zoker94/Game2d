@@ -1406,7 +1406,7 @@
   G.autoCfgGet = autoCfg;
   G.autoCfgSet = (k, v) => { G.autoCfg[k] = v; try { localStorage.setItem('vl_auto', JSON.stringify(G.autoCfg)); } catch (e) {} sendAutoSrv(); };
   G.noPot = {}; G.potCd = {}; G.potCdTot = {};
-  const RANK = { common: 0, rare: 1, epic: 2, legendary: 3, divine: 4 };
+  const RANK = { common: 0, rare: 1, epic: 2, legendary: 3, divine: 4, perfect: 5 };
   G.dropSkip = new Map();
   function pickableDrop(now, home, cfg) {
     const s = G.self, invFull = G.me.inv.length >= (G.me.invMax || 48);   // túi đã mở rộng thì tính theo số ô thật
@@ -1683,7 +1683,7 @@
       if (!inViewXY(d.x, d.y)) continue;
       if (ISO) isoAt(ctx, d.x, d.y);
       const bob = Math.sin(now / 300 + d.x) * 3;
-      const col = { common: '#ffffff', rare: '#4fa3ff', epic: '#c060ff', legendary: '#ff9b2f', divine: '#ff3a3a' }[d.rarity] || '#ffffff';
+      const col = { common: '#ffffff', rare: '#4fa3ff', epic: '#c060ff', legendary: '#ff9b2f', divine: '#ff3a3a', perfect: '#ffffff' }[d.rarity] || '#ffffff';
       if (d.rarity !== 'common' || d.gold) {
         const gc = d.gold ? '#ffd040' : col;
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 + Math.sin(now / 250 + d.x) * 0.15;

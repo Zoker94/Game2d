@@ -2,7 +2,9 @@
 // - Đứng sát mép nước (sông, hồ ở mọi bản đồ, kể cả thành và khu VIP), có Cần Câu + Mồi Câu: bấm 🎣 Câu cá (hoặc dùng Cần Câu).
 //   Chờ 5-12 giây phao chìm ("Cá cắn câu!") thì bấm Giật cần trong 1,6 giây, rồi chơi minigame KÉO CÁ (giữ để kéo vạch,
 //   nhả cho chìm, giữ vạch trong vùng cá tới khi đầy thanh). Giật sớm, chậm hay để cá sổng đều mất mồi.
-//   Di chuyển hoặc bị đánh thì thu cần (không mất mồi). Không có tự giật cần (kể cả có Vé Treo Máy).
+//   Di chuyển hoặc bị đánh thì thu cần (không mất mồi).
+// - Tự động câu (cast với auto): cá cắn thì máy chủ tự giật cần + tự kéo, tỉ lệ giữ được cá AUTO_OK (thấp hơn kéo tay),
+//   vẫn tốn mồi, thể lực câu và độ bền cần như thường; máy khách tự thả câu lại.
 // - Chống câu tự động (4 lớp):
 //   1. Minigame kéo cá: máy khách gửi lên dãy thời điểm giữ / nhả, máy chủ chạy lại mô phỏng (public/js/fishsim.js)
 //      với seed của mình để xác nhận, đối chiếu thời gian thật.
@@ -24,6 +26,7 @@ const { FISH, RODS, BAITS, DISHES } = require('../data/fish');
 const FOOD_MAX = 8 * 3600e3;   // món ăn cộng dồn tối đa 8 giờ
 const WAIT = [5000, 12000], BITE_MS = 1600;
 const SIM = require('../../public/js/fishsim');
+const AUTO_OK = (rp, lv) => Math.max(0.3, Math.min(0.85, 0.7 + (rp - lv) * 0.08));   // tự động câu: tỉ lệ giữ được cá theo sức cần – sức cá
 const STA_MAX = 300, SESS_FREE = 60, CAP_TIME = 30000, BAN_MS = 30 * 60000, RT_MIN = 150;
 const BY_G = g => Object.keys(FISH).filter(id => FISH[id].g === g);
 const ROD_IDS = Object.keys(RODS), BAIT_IDS = Object.keys(BAITS);
@@ -52,7 +55,8 @@ class Fishing {
   // ---------- câu ----------
   action(p, d) {
     if (!d) return;
-    if (d.op === 'cast') return this.cast(p);
+    if (d.op === 'cast') return this.cast(p, null, !!d.auto);
+    if (d.op === 'auto') { if (p.fishing) p.fishing.auto = !!d.on; return; }
     if (d.op === 'hook') return this.hook(p);
     if (d.op === 'fight') return this.fightEnd(p, d);
     if (d.op === 'stop') return this.stop(p, true);
@@ -79,7 +83,7 @@ class Fishing {
     this.toast(p, `🪱 Đang dùng mồi ${BAITS[id].name}`, 'info');
     p.socket.emit('cook', this.cookView(p));
   }
-  cast(p, rodId) {
+  cast(p, rodId, auto) {
     const c = p.c;
     if (rodId && RODS[rodId] && U.countItem(c, rodId)) c.rodSel = rodId;   // dùng cần trong túi = chọn cần đó
     if (p.dead) return;
@@ -102,9 +106,9 @@ class Fishing {
     const ss = c.fishSess && now - c.fishSess.last < 10 * 60000 ? c.fishSess : (c.fishSess = { n: 0 });
     ss.n++; ss.last = now;
     const wait = Math.round(U.randInt(WAIT[0], WAIT[1]) * BAITS[bait].wait);
-    p.fishing = { st: 'wait', x: p.x, y: p.y, wx: wt.x, wy: wt.y, biteAt: now + wait, end: 0, rod, bait };
+    p.fishing = { st: 'wait', x: p.x, y: p.y, wx: wt.x, wy: wt.y, biteAt: now + wait, end: 0, rod, bait, auto: !!auto };
     p.dirtyMe = true;
-    p.socket.emit('fish', { st: 'wait', wx: wt.x, wy: wt.y, sta: STA_MAX - sta.n, tired: ss.n > SESS_FREE, rod, bait, dur: this.durOf(c, rod), max: RODS[rod].dur });
+    p.socket.emit('fish', { st: 'wait', auto: auto ? 1 : 0, wx: wt.x, wy: wt.y, sta: STA_MAX - sta.n, tired: ss.n > SESS_FREE, rod, bait, dur: this.durOf(c, rod), max: RODS[rod].dur });
     this.w.io.to('map:' + p.mapId).emit('fishLine', { id: p.id, wx: wt.x, wy: wt.y, rod });
   }
   stop(p, quiet) {
@@ -146,22 +150,44 @@ class Fishing {
     if (ok && r.ok && !d.ok) ok = false;
     this.useBait(p);
     this.stop(p, true);
-    // cần câu: hao bền theo sức cá; cá khoẻ hơn cần / gần hết bền thì có thể gãy (cá thoát)
-    if (f.rod && RODS[f.rod] && U.countItem(p.c, f.rod) && ok) {
+    if (ok && this.rodWear(p, f)) return;
+    if (!ok || !r.ok) {
+      if (r.ok && !ok) this.db.log('fish', `${p.c.name}: kết quả kéo cá không khớp mô phỏng (bỏ qua)`);
+      return p.socket.emit('fish', { st: 'miss', why: 'escape', fish: f.fish, lv: f.lv });
+    }
+    this.landed(p, f);
+  }
+  // tự động câu: cá cắn thì tự giật + tự kéo (không có minigame), tỉ lệ giữ cá theo sức cần
+  autoCatch(p) {
+    const f = p.fishing;
+    const B = BAITS[f.bait] || BAITS.moi_cau, R = RODS[f.rod] || RODS.can_cau;
+    f.g = this.roll(p, B);
+    f.fish = f.g === 'junk' || f.g === 'treasure' ? null : this.pick(p, f.g, B);
+    f.lv = f.fish ? FISH[f.fish].lv : 1;
+    this.w.io.to('map:' + p.mapId).emit('fishLine', { id: p.id, bite: 1 });
+    this.useBait(p);
+    this.stop(p, true);
+    if (this.rodWear(p, f)) return;
+    if (Math.random() > AUTO_OK(R.p, f.lv)) return p.socket.emit('fish', { st: 'miss', why: 'escape', fish: f.fish, lv: f.lv, auto: 1 });
+    this.landed(p, f);
+  }
+  // cần câu: hao bền theo sức cá; cá khoẻ hơn cần / gần hết bền thì có thể gãy (cá thoát). Trả true nếu gãy.
+  rodWear(p, f) {
+    if (f.rod && RODS[f.rod] && U.countItem(p.c, f.rod)) {
       const R = RODS[f.rod], c = p.c; c.rodDur = c.rodDur || {};
       const left = this.durOf(c, f.rod) - (f.lv || 1);
       const brk = left <= 0 || Math.random() < Math.pow(1 - Math.max(0, left) / R.dur, 2) * 0.12 + Math.max(0, (f.lv || 1) - R.p) * 0.07;
       if (brk) {
         U.removeItemById(c, f.rod, 1); delete c.rodDur[f.rod]; p.dirtyMe = true; this.db.markDirty();
         this.w.io.to('map:' + p.mapId).emit('fishLine', { id: p.id, off: 1, snap: 1 });
-        return p.socket.emit('fish', { st: 'broke', rod: f.rod, fish: f.fish, left: U.countItem(c, f.rod) });
+        p.socket.emit('fish', { st: 'broke', rod: f.rod, fish: f.fish, left: U.countItem(c, f.rod) });
+        return true;
       }
       c.rodDur[f.rod] = left;
     }
-    if (!ok || !r.ok) {
-      if (r.ok && !ok) this.db.log('fish', `${p.c.name}: kết quả kéo cá không khớp mô phỏng (bỏ qua)`);
-      return p.socket.emit('fish', { st: 'miss', why: 'escape', fish: f.fish, lv: f.lv });
-    }
+    return false;
+  }
+  landed(p, f) {
     const got = this.land(p, f.g, f.fish);
     if (got && this.w.guildx && /^fish_/.test(got) && got !== 'fish_junk') this.w.guildx.progress(p, 'fish');
     if (got) this.w.io.to('map:' + p.mapId).emit('fishLine', { id: p.id, off: 1, got });
@@ -212,6 +238,7 @@ class Fishing {
     for (const p of this.w.players.values()) {
       const f = p.fishing; if (!f) continue;
       if (p.dead || !this.w.players.has(p.userId)) { p.fishing = null; continue; }
+      if (f.st === 'wait' && now >= f.biteAt && f.auto) { this.autoCatch(p); continue; }
       if (f.st === 'wait' && now >= f.biteAt) {
         f.st = 'bite'; f.end = now + BITE_MS; f.bitSent = now;
         p.socket.emit('fish', { st: 'bite', ms: BITE_MS });

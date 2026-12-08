@@ -73,7 +73,7 @@ function rollBranch(c) {
 }
 // giá bán lại cho NPC (1 cái): trang bị 10% giá gốc, vật phẩm khác 15% (cường hoá +20%/cấp) – bán đồ rác không còn là nguồn vàng chính
 // giá bán lại cho NPC: trang bị theo độ hiếm (đồ VIP tím ~180–420 lượng tuỳ cấp), +20%/cấp cường hoá; vật phẩm khác 15% giá mua
-const SELL_EQ = { common: 25, rare: 80, epic: 300, legendary: 1200, divine: 5000 };
+const SELL_EQ = { common: 25, rare: 80, epic: 300, legendary: 1200, divine: 5000, perfect: 8000 };
 function sellUnit(it, plus = 0) {
   if (!it) return 0;
   const pm = 1 + (plus || 0) * 0.2;

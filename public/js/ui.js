@@ -14,7 +14,7 @@
 
   const UI = window.UI = {};
   // giá bán lại cho NPC (1 cái) – khớp server/game/util.js sellUnit: trang bị theo độ hiếm + cấp, vật phẩm khác 15%, +20%/cấp cường hoá
-  const SELL_EQ = { common: 25, rare: 80, epic: 300, legendary: 1200, divine: 5000 };
+  const SELL_EQ = { common: 25, rare: 80, epic: 300, legendary: 1200, divine: 5000, perfect: 8000 };
   UI.sellUnit = (it, plus = 0) => {
     if (!it) return 0;
     const pm = 1 + (plus || 0) * 0.2;
@@ -40,7 +40,7 @@
   // bóng mờ món đồ cho ô trang bị đang trống
   const phCache = {};
   // ô sẽ bị thay khi mặc món này (nhẫn: còn ô trống thì không so; đủ cả hai thì so với nhẫn trái)
-  const eqSlotOf = it => it.slot !== 'ring' ? it.slot : (G.me.equip.ring && G.me.equip.ring2 ? 'ring' : null);
+  const eqSlotOf = it => it.slot !== 'ring' ? it.slot : it.side ? it.side : (G.me.equip.ring && G.me.equip.ring2 ? 'ring' : null);
   function placeholderIcon(slot) {
     if (slot in phCache) return phCache[slot];
     const it = Object.values(G.data.items).find(x => x.type === 'equip' && x.slot === slot && x.rarity === 'common');
@@ -1095,6 +1095,7 @@
     const it = G.data.items[s.id];
     let btns = '';
     if (s.equipped) btns += `<button class="btn small" data-act="unequip">Tháo</button>`;
+    else if (it.type === 'equip' && it.slot === 'ring' && it.side) btns += `<button class="btn small green" data-act="equip" data-side="${it.side}">Đeo tay ${it.side === 'ring2' ? 'phải' : 'trái'}</button>`;
     else if (it.type === 'equip' && it.slot === 'ring') btns += `<button class="btn small green" data-act="equip" data-side="ring">Đeo tay trái</button><button class="btn small green" data-act="equip" data-side="ring2">Đeo tay phải</button>`;
     else if (it.type === 'equip') btns += `<button class="btn small green" data-act="equip">Trang bị</button>`;
     else if (it.type === 'use') {

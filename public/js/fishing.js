@@ -6,7 +6,8 @@
   const fmt = n => Number(n || 0).toLocaleString('vi-VN');
   const WATER = 2, T = 64;
   let btn = null, st = null, lines = new Map(), loop = false, cookData = null, cookHost = null, biteAt = 0;
-  try { loop = localStorage.getItem('vl_fish_loop') === '1'; } catch (e) { }
+  let auto = false;
+  try { loop = localStorage.getItem('vl_fish_loop') === '1'; auto = localStorage.getItem('vl_fish_auto') === '1'; } catch (e) { }
   const have = id => G.me && G.me.inv.some(x => x.id === id);
   const itemOf = x => G.data.items[x.id] || {};
   const hasRod = () => G.me && G.me.inv.some(x => (itemOf(x).effect || {}).rod);
@@ -26,19 +27,26 @@
 
   function onBtn(e) {
     e.stopPropagation();
-    if (!st || st.st === 'off') return emit({ op: 'cast' });
+    if (!st || st.st === 'off') return emit({ op: 'cast', auto: auto ? 1 : 0 });
     if (st.st === 'bite') return emit({ op: 'hook' });
     emit({ op: 'stop' });   // đang chờ: thu cần
   }
   function ui() {
     if (!btn) {
       btn = document.createElement('div'); btn.id = 'fish-ui'; btn.className = 'hidden';
-      btn.innerHTML = '<button id="btn-fish"></button><label class="fish-loop"><input type="checkbox" id="fish-loop"> Câu liên tục</label>';
+      btn.innerHTML = '<button id="btn-fish"></button><div class="fish-opts"><label class="fish-loop"><input type="checkbox" id="fish-loop"> Câu liên tục</label><label class="fish-loop fish-auto"><input type="checkbox" id="fish-auto"> 🤖 Tự động câu</label></div>';
       btn.addEventListener('pointerdown', e => e.stopPropagation());
       ($('screen-game') || document.body).appendChild(btn);
       $('btn-fish').onclick = onBtn;
       $('fish-loop').checked = loop;
       $('fish-loop').onchange = e => { loop = e.target.checked; try { localStorage.setItem('vl_fish_loop', loop ? '1' : '0'); } catch (x) { } };
+      // tự động câu: tự giật cần + tự kéo cá (tỉ lệ giữ được cá thấp hơn tự kéo tay), tự thả câu lại
+      $('fish-auto').checked = auto;
+      $('fish-auto').onchange = e => {
+        auto = e.target.checked; try { localStorage.setItem('vl_fish_auto', auto ? '1' : '0'); } catch (x) { }
+        if (auto) { loop = true; $('fish-loop').checked = true; try { localStorage.setItem('vl_fish_loop', '1'); } catch (x) { } UI.toast('🤖 Tự động câu: đứng yên cạnh mép nước, tự giật cần và kéo cá (tỉ lệ giữ cá thấp hơn kéo tay). Đi lại hoặc bị đánh thì dừng.', 'info'); }
+        if (st && st.st === 'wait') emit({ op: 'auto', on: auto ? 1 : 0 });
+      };
       window.addEventListener('keydown', e => {
         if (e.code !== 'Space' || !st || !Input.inGame || Input.typing()) return;
         if (st.st === 'bite') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) emit({ op: 'hook' }); }
@@ -51,7 +59,7 @@
     btn.classList.toggle('hidden', !show);
     if (!show) return;
     const b = $('btn-fish');
-    const lbl = !active ? `🎣 Câu cá${hasBait() ? '' : ' (hết mồi)'}${staLeft != null ? ` · thể lực ${staLeft}` : ''}${rodInfo ? ` · bền ${rodInfo.dur}/${rodInfo.max}` : ''}` : st.st === 'bite' ? '❗ GIẬT CẦN!' : '⏳ Chờ cá… (bấm để thu cần)';
+    const lbl = active && st.auto && st.st !== 'bite' ? '🤖 Đang tự động câu… (bấm để thu cần)' : !active ? `${auto ? '🤖 Tự động câu' : '🎣 Câu cá'}${hasBait() ? '' : ' (hết mồi)'}${staLeft != null ? ` · thể lực ${staLeft}` : ''}${rodInfo ? ` · bền ${rodInfo.dur}/${rodInfo.max}` : ''}` : st.st === 'bite' ? '❗ GIẬT CẦN!' : '⏳ Chờ cá… (bấm để thu cần)';
     if (b._l !== lbl) { b.textContent = lbl; b._l = lbl; }
     b.className = !active ? '' : st.st === 'bite' ? 'bite' : 'wait';
   }
@@ -233,7 +241,7 @@
       GameAudio.sfx(it.rarity === 'legendary' || it.rarity === 'epic' || d.treasure ? 'enhOk' : 'coin');
       if (it.rarity === 'legendary' && G.shakeScreen) G.shakeScreen(6);
     }
-    if (loop) setTimeout(() => { if (!st && hasBait() && hasRod() && nearWater() && G.me && !G.me.dead) emit({ op: 'cast' }); }, 1300);
+    if (loop) setTimeout(() => { if (!st && hasBait() && hasRod() && nearWater() && G.me && !G.me.dead) emit({ op: 'cast', auto: auto ? 1 : 0 }); }, auto ? 1800 : 1300);
     ui();
   }
   let lastLine = null;

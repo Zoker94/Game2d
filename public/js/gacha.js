@@ -10,9 +10,11 @@
   const MC = {   // màu từng máy
     wp: { a: '#e8403a', b: '#8a1410', c: '#ffd76a', name: 'Thần Binh' },
     amulet: { a: '#3ad0a8', b: '#0e5a4a', c: '#bff8ea', name: 'Hộ Tâm Liên' },
-    ring: { a: '#ffc840', b: '#8a5a08', c: '#fff2b0', name: 'Quy Giáp Giới' }
+    ring: { a: '#ffc840', b: '#8a5a08', c: '#fff2b0', name: 'Quy Giáp Giới', side: 'Nhẫn Trái' },
+    ringr: { a: '#c8a8ff', b: '#3a2a6a', c: '#ffffff', name: 'Thiên Cơ', side: 'Nhẫn Phải', rainbow: 1 }
   };
-  const KS = ['wp', 'amulet', 'ring'];
+  const KS = ['wp', 'amulet', 'ring', 'ringr'];
+  const PRICE = { wp: 5, amulet: 5, ring: 5, ringr: 10 };   // giá 1 lượt hiện dưới máy trên bản đồ (bảng quay lấy giá từ máy chủ)
   let d = null, cur = 'wp', busy = false, anim = null;
   const fx = {};   // hiệu ứng máy trên bản đồ: k -> { t0, big }
 
@@ -24,7 +26,9 @@
     const S = 2, c = document.createElement('canvas'); c.width = 64 * S; c.height = 96 * S;
     const g = c.getContext('2d'); g.scale(S, S); const C = MC[k];
     // thân tủ
-    let gr = g.createLinearGradient(8, 0, 56, 0); gr.addColorStop(0, C.b); gr.addColorStop(0.45, C.a); gr.addColorStop(1, C.b);
+    let gr = g.createLinearGradient(8, 0, 56, 0);
+    if (C.rainbow) ['#ff5a5a', '#ffc040', '#fff26a', '#5aff8a', '#5ad8ff', '#8a7aff', '#ff6ae0'].forEach((x, i, a) => gr.addColorStop(i / (a.length - 1), x));
+    else { gr.addColorStop(0, C.b); gr.addColorStop(0.45, C.a); gr.addColorStop(1, C.b); }
     g.fillStyle = gr; rr(g, 10, 44, 44, 46, 5); g.fill();
     g.strokeStyle = '#1a1018'; g.lineWidth = 1.5; g.stroke();
     // đế
@@ -54,7 +58,7 @@
   }
   const iconImgs = {};
   function iconImg(id) { if (iconImgs[id]) return iconImgs[id]; const im = new Image(); im.src = UI.iconUrl(id); return (iconImgs[id] = im); }
-  function pieceOf(k) { return k === 'wp' ? `hv_wp_${(G.me && G.me.cls) || 'vodang'}` : k === 'amulet' ? 'hv_amulet' : 'hv_ring'; }
+  function pieceOf(k) { return k === 'wp' ? `hv_wp_${(G.me && G.me.cls) || 'vodang'}` : k === 'amulet' ? 'hv_amulet' : k === 'ringr' ? 'hv_ring_r' : 'hv_ring'; }
   // vẽ máy tại (x, y = chân máy). t: thời gian; st: { t0, big } hiệu ứng đang chạy
   function paint(ctx, k, x, y, sc, now, st) {
     const C = MC[k], age = st ? now - st.t0 : 1e9, act = age < 1600, big = st && st.big && age < 3200;
@@ -101,12 +105,12 @@
     ctx.save(); ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
     const ms = d && d.ms && d.ms[k];   // số lần mình đã quay máy này (sau lần mở bảng gần nhất)
     ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ffd76a';
-    const t1 = ms ? `Bạn: ${ms.n}/${d.pity} · bấm để quay 5💎` : 'Bấm để quay · 5💎 / lượt';
+    const t1 = ms ? `Bạn: ${ms.n}/${d.pity} · bấm để quay ${PRICE[k]}💎` : `Bấm để quay · ${PRICE[k]}💎 / lượt`;
     ctx.strokeText(t1, nx, ny + 40); ctx.fillText(t1, nx, ny + 40);
     if (st && st.name && now - st.t0 < 2600) {   // ai vừa quay: chữ bay lên
       const a = (now - st.t0) / 2600;
       ctx.globalAlpha = 1 - a; ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = st.big ? '#ff6a4a' : '#bff8ea';
-      const t2 = st.big ? `🎉 ${st.name} trúng Thần Khí!` : `${st.name} quay x${st.n || 1}`;
+      const t2 = st.big ? `🎉 ${st.name} trúng ${k === 'ringr' ? 'Nhẫn Hoàn Mỹ' : 'Thần Khí'}!` : `${st.name} quay x${st.n || 1}`;
       ctx.strokeText(t2, nx, top - 18 - a * 26); ctx.fillText(t2, nx, top - 18 - a * 26);
     }
     ctx.restore();
@@ -132,22 +136,24 @@
   function render() {
     const b = $('hv-box'); if (!b || !d) return;
     const H = G.data.hvSet, hs = (G.me && G.me.stats && G.me.stats.hvSet) || { lv: 0 }, items = G.data.items;
-    b.querySelector('.hv-tabs').innerHTML = KS.map(k => { const p = d.pieces.find(x => x.k === k); return `<button class="hv-tab ${k === cur ? 'on' : ''}" data-hvk="${k}" style="--mc:${MC[k].a}">${icon(p.id)}<span>${esc(MC[k].name)}${p.has ? ' ✅' : ''}</span></button>`; }).join('');
+    b.querySelector('.hv-tabs').innerHTML = KS.map(k => { const p = d.pieces.find(x => x.k === k); return `<button class="hv-tab ${k === cur ? 'on' : ''}" data-hvk="${k}" style="--mc:${MC[k].a}">${icon(p.id)}<span>${esc(MC[k].name)}${MC[k].side ? ` <i class="hv-side">${MC[k].side}</i>` : ''}${p.has ? ' ✅' : ''}</span></button>`; }).join('');
     b.querySelectorAll('[data-hvk]').forEach(x => x.onclick = () => { if (busy) return; cur = x.dataset.hvk; render(); });
+    const cost = (d.costs && d.costs[cur]) || d.cost;
     const p = d.pieces.find(x => x.k === cur), ms = (d.ms && d.ms[cur]) || { n: 0, t: 0, g: 0, left: d.pity };
     b.querySelector('.hv-body').innerHTML = `
-      <div class="hv-stat">Máy này ra: <b class="r-divine-t">${esc(items[p.id] ? items[p.id].name : p.id)}</b> · tỉ lệ trúng <b>${d.rate}%</b> / lượt</div>
-      <div class="hv-count"><div class="hv-cn"><span>🎰 Đã quay</span><b>${fmt(ms.t)}</b><small>lần</small></div><div class="hv-cn"><span>🏆 Đã trúng</span><b>${fmt(ms.g)}</b><small>Thần Khí</small></div><div class="hv-cn hot"><span>🛡 Còn</span><b>${ms.left}</b><small>lần chắc chắn trúng</small></div></div>
-      <div class="hv-pity"><i style="width:${Math.min(100, ms.n / d.pity * 100)}%"></i><span>Bảo hiểm ${ms.n}/${d.pity} – quay đủ ${d.pity} lần chưa trúng thì lần thứ ${d.pity} chắc chắn ra Thần Khí</span></div>
-      <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b> · 💠 Tinh Phách: <b>${fmt(d.frags)}</b>/${d.fragEx} <button class="btn small" data-hvex="${cur}" ${d.frags >= d.fragEx ? '' : 'disabled'}>Đổi món này (${d.fragEx} 💠)</button></div>
-      <div class="hv-btns"><button class="btn primary" data-hvspin="1" ${busy ? 'disabled' : ''}>Quay x1 · ${d.cost[1]} 💎</button><button class="btn primary" data-hvspin="10" ${busy ? 'disabled' : ''}>Quay x10 · ${d.cost[10]} 💎</button></div>
+      <div class="hv-stat">Máy này ra: <b class="r-${(items[p.id] || {}).rarity || 'divine'}-t">${esc(items[p.id] ? items[p.id].name : p.id)}</b> · tỉ lệ trúng <b>${d.rate}%</b> / lượt</div>
+      <div class="hv-count"><div class="hv-cn"><span>🎰 Đã quay</span><b>${fmt(ms.t)}</b><small>lần</small></div><div class="hv-cn"><span>🏆 Đã trúng</span><b>${fmt(ms.g)}</b><small>${cur === 'ringr' ? 'Nhẫn Hoàn Mỹ' : 'Thần Khí'}</small></div><div class="hv-cn hot"><span>🛡 Còn</span><b>${ms.left}</b><small>lần chắc chắn trúng</small></div></div>
+      <div class="hv-pity"><i style="width:${Math.min(100, ms.n / d.pity * 100)}%"></i><span>Bảo hiểm ${ms.n}/${d.pity} – quay đủ ${d.pity} lần chưa trúng thì lần thứ ${d.pity} chắc chắn ra ${cur === 'ringr' ? 'Nhẫn Hoàn Mỹ' : 'Thần Khí'}</span></div>
+      <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b> · 💠 Tinh Phách: <b>${fmt(d.frags)}</b>/${d.fragEx} ${(d.noEx || []).includes(cur) ? '<small class="muted">(máy này không đổi bằng Tinh Phách)</small>' : `<button class="btn small" data-hvex="${cur}" ${d.frags >= d.fragEx ? '' : 'disabled'}>Đổi món này (${d.fragEx} 💠)</button>`}</div>
+      <div class="hv-btns"><button class="btn primary" data-hvspin="1" ${busy ? 'disabled' : ''}>Quay x1 · ${cost[1]} 💎</button><button class="btn primary" data-hvspin="10" ${busy ? 'disabled' : ''}>Quay x10 · ${cost[10]} 💎</button></div>
       <div class="hv-res" id="hv-res"></div>
-      <div class="hv-tiers"><b>Kích ẩn khi đeo đủ 3 món</b> (theo mốc cường hoá thấp nhất):${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : ''}">${hs.lv > i ? '✔' : '🔒'} ${esc(t.d)}</div>`).join('')}</div>
+      ${cur === 'ringr' ? '<div class="hv-stat" style="color:#e8dcff">🌈 Nhẫn Phải phẩm <b class="r-perfect-t">Hoàn Mỹ</b>: cấp 1 đã đeo được, Sinh lực và Phòng thủ mạnh hơn mọi món Thần Khí. Chỉ đeo ở ô Nhẫn phải, không tính vào kích ẩn bộ Huyền Vũ.</div>' : ''}
+      <div class="hv-tiers"><b>Kích ẩn khi đeo đủ 3 món</b> (vũ khí + Hộ Tâm Liên + Quy Giáp Giới ở tay trái), theo mốc cường hoá thấp nhất:${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : ''}">${hs.lv > i ? '✔' : '🔒'} ${esc(t.d)}</div>`).join('')}</div>
       <div class="small muted">Mỗi lượt kèm ${d.fragPer} Huyền Vũ Tinh Phách. Quà khác: ngân lượng, Huyền Tinh Thạch, Linh Thú Đan, Tinh Phách, Rương Bí Ẩn; hiếm: Thiên Tinh Thạch, Đá May Mắn, Bảo Hiểm Phù, Rương Thủ Lĩnh. Mỗi máy đếm bảo hiểm riêng. Mọi phần thưởng là đồ khoá.</div>`;
     b.querySelectorAll('[data-hvspin]').forEach(x => x.onclick = () => {
       const n = +x.dataset.hvspin;
-      if ((d.knb | 0) < d.cost[n]) return UI.toast(`Cần ${d.cost[n]} Nguyên Bảo`, 'error');
-      if (n === 10) return ask(`Quay <b>10 lượt</b> máy <b>${esc(MC[cur].name)}</b> với <b>${d.cost[10]} 💎</b>?`, () => go(n));
+      if ((d.knb | 0) < cost[n]) return UI.toast(`Cần ${cost[n]} Nguyên Bảo`, 'error');
+      if (n === 10) return ask(`Quay <b>10 lượt</b> máy <b>${esc(MC[cur].name)}</b> với <b>${cost[10]} 💎</b>?`, () => go(n));
       go(n);
     });
     function go(n) {
@@ -208,7 +214,7 @@
   function bigBanner(res) {   // thẻ lớn giữa màn hình
     const it = res.find(r => r.big), items = G.data.items; if (!it) return;
     const o = document.createElement('div'); o.id = 'hv-win';
-    o.innerHTML = `<div class="hv-win-card"><div class="hv-win-t">✨ THẦN KHÍ HUYỀN VŨ ✨</div><img src="${UI.iconUrl(it.id)}" width="96" height="96"><div class="hv-win-n r-divine-t">${esc(items[it.id].name)}</div>${it.at ? `<div class="small" style="color:#ffd76a">Trúng ở lần quay thứ ${it.at} của máy này</div>` : ''}<div class="small">Chạm để tiếp tục</div></div>`;
+    o.innerHTML = `<div class="hv-win-card"><div class="hv-win-t">${items[it.id].rarity === 'perfect' ? '🌈 HOÀN MỸ · NHẪN PHẢI 🌈' : '✨ THẦN KHÍ HUYỀN VŨ ✨'}</div><img src="${UI.iconUrl(it.id)}" width="96" height="96"><div class="hv-win-n r-${items[it.id].rarity}-t">${esc(items[it.id].name)}</div>${it.at ? `<div class="small" style="color:#ffd76a">Trúng ở lần quay thứ ${it.at} của máy này</div>` : ''}<div class="small">Chạm để tiếp tục</div></div>`;
     document.body.appendChild(o); o.onclick = () => o.remove(); setTimeout(() => o.isConnected && o.remove(), 6000);
   }
   function onData(x) {

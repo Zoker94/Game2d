@@ -114,7 +114,8 @@ const NPCS = {
   // 🐢 3 máy quay Huyền Vũ Bảo Hạp ở quảng trường Tương Dương (vẽ ở public/js/gacha.js, quay ở server/game/gacha.js)
   hv_may_wp:     { name: 'Máy Quay Thần Binh', sprite: 'stele', color: '#e8403a', action: 'gacha', gk: 'wp', talk: 'Quay ra Vũ khí Huyền Vũ theo phái của bạn!' },
   hv_may_amulet: { name: 'Máy Quay Hộ Tâm Liên', sprite: 'stele', color: '#3ad0a8', action: 'gacha', gk: 'amulet', talk: 'Quay ra Huyền Vũ Hộ Tâm Liên!' },
-  hv_may_ring:   { name: 'Máy Quay Quy Giáp Giới', sprite: 'stele', color: '#ffc840', action: 'gacha', gk: 'ring', talk: 'Quay ra Huyền Vũ Quy Giáp Giới!' },
+  hv_may_ring:   { name: 'Máy Quay Quy Giáp Giới · Nhẫn Trái', sprite: 'stele', color: '#ffc840', action: 'gacha', gk: 'ring', talk: 'Quay ra Huyền Vũ Quy Giáp Giới (Nhẫn Trái)!' },
+  hv_may_ringr:  { name: 'Máy Quay Thiên Cơ · Nhẫn Phải', sprite: 'stele', color: '#ffffff', action: 'gacha', gk: 'ringr', talk: 'Quay ra Nhẫn Phải phẩm Hoàn Mỹ!' },
   chi_dan: { name: 'Bia Chỉ Dẫn Giang Hồ', sprite: 'stele', color: '#d8b060', action: 'guide', talk: 'Cẩm nang võ lâm từ A đến Z: đi đâu, làm gì, kiếm đồ ở đâu – người mới hãy đọc kỹ!' },
   khu_bia: { name: 'Bia Chuyển Khu', sprite: 'stele', color: '#8a8a94', action: 'channel',
     talk: 'Bia đá khắc tên các khu của bản đồ này. Chạm vào để chọn khu (mỗi khu tối đa 10 người).' },

@@ -187,10 +187,15 @@ const HV_SET = {
 const HV_DESC = 'Bộ Thần Khí Huyền Vũ (vũ khí + dây chuyền + nhẫn) – chỉ có từ 3 Máy Quay Huyền Vũ ở Tương Dương (cổng Tây · phía Bắc · cổng Đông), 5 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần ở một máy chắc chắn trúng. Đeo đủ 3 món mở KÍCH ẨN theo mốc cường hoá thấp nhất: ' + HV_SET.tiers.map(t => t.d).join(' · ') + '.';
 for (const [cls, nm] of Object.entries(HV_WEAPON)) {
   const w = CLASS_WEAPON[cls], id = `hv_wp_${cls}`;
-  ITEMS[id] = { id, type: 'equip', slot: 'weapon', tier: TIER_MAX, rarity: 'divine', cls, wtype: w.type, name: `Thần Khí · ${nm}`, lv: 60, stats: { atk: 300, hp: 3600, def: 150, crit: 1.5 }, price: 5000000, icon: w.icon, hv: 1, desc: HV_DESC };
+  ITEMS[id] = { id, type: 'equip', slot: 'weapon', tier: TIER_MAX, rarity: 'divine', cls, wtype: w.type, name: `Thần Khí · ${nm}`, lv: 60, stats: { atk: 300, hp: 3600, def: 150, crit: 1.5 }, price: 5000000, icon: 'hv:' + w.icon, hv: 1, hvk: 'wp', desc: HV_DESC };
 }
-ITEMS.hv_amulet = { id: 'hv_amulet', type: 'equip', slot: 'amulet', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Hộ Tâm Liên', lv: 60, stats: { hp: 5200, def: 160, mp: 500 }, price: 5000000, icon: 'amulet', hv: 1, desc: HV_DESC };
-ITEMS.hv_ring = { id: 'hv_ring', type: 'equip', slot: 'ring', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Quy Giáp Giới', lv: 60, stats: { hp: 3400, def: 130, atk: 60 }, price: 5000000, icon: 'ring', hv: 1, desc: HV_DESC };
+ITEMS.hv_amulet = { id: 'hv_amulet', type: 'equip', slot: 'amulet', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Hộ Tâm Liên', lv: 60, stats: { hp: 5200, def: 160, mp: 500 }, price: 5000000, icon: 'hv:amulet', hv: 1, hvk: 'amulet', desc: HV_DESC };
+ITEMS.hv_ring = { id: 'hv_ring', type: 'equip', slot: 'ring', side: 'ring', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Quy Giáp Giới (Nhẫn Trái)', lv: 60, stats: { hp: 3400, def: 130, atk: 60 }, price: 5000000, icon: 'hv:ring', hv: 1, hvk: 'ring', desc: '💍 NHẪN TRÁI – chỉ đeo được ở ô Nhẫn trái. ' + HV_DESC };
+// ---- NHẪN PHẢI HOÀN MỸ (phẩm 'perfect' – cao hơn Thần Binh): cấp 1 đã đeo được, Sinh lực / Phòng thủ mạnh hơn đồ Thần Khí.
+// Chỉ có từ Máy Quay Thiên Cơ (10 Nguyên Bảo / lượt, server/game/gacha.js). Không tính vào kích ẩn bộ Huyền Vũ.
+RARITY.perfect = { name: 'Hoàn Mỹ', color: '#ffffff', mult: 3.6 };
+ITEMS.hv_ring_r = { id: 'hv_ring_r', type: 'equip', slot: 'ring', side: 'ring2', tier: TIER_MAX, rarity: 'perfect', name: 'Hoàn Mỹ · Thiên Cơ Huyền Vũ Giới (Nhẫn Phải)', lv: 1, stats: { hp: 7200, def: 300, mp: 400 }, price: 8000000, icon: 'hv:ring_r', hvk: 'ringr',
+  desc: '💍 NHẪN PHẢI – chỉ đeo được ở ô Nhẫn phải. Phẩm HOÀN MỸ (trên cả Thần Binh): cấp 1 đã đeo được, Sinh lực và Phòng thủ mạnh hơn mọi món Thần Khí. Chỉ có từ Máy Quay Thiên Cơ ở Tương Dương (phía Nam), 10 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần chắc chắn trúng.' };
 ITEMS.hv_frag = { id: 'hv_frag', type: 'material', name: 'Huyền Vũ Tinh Phách', desc: 'Nhận khi quay Huyền Vũ Bảo Hạp (mỗi lượt +1, có lượt rơi thêm). Gom đủ 200 để đổi 1 món Thần Khí Huyền Vũ tuỳ chọn ở bảng Huyền Vũ Bảo Hạp.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 ITEMS.tb_frag = { id: 'tb_frag', type: 'use', name: 'Mảnh Tàng Bảo Đồ', desc: 'Một góc tấm bản đồ kho báu cũ nát. Rơi từ Boss bang (5%). Gom đủ 4 mảnh rồi Sử dụng để ghép thành Tàng Bảo Đồ hoàn chỉnh.',
   effect: { tbFrag: 1 }, price: 2000, icon: 'tb_frag', rarity: 'epic', stack: true };

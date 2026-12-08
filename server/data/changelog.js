@@ -4,6 +4,10 @@ const CHANGELOG = [
   {
     date: '08/12/2026',
     items: [
+      '🤖 Thêm TỰ ĐỘNG CÂU CÁ: tích "🤖 Tự động câu" cạnh nút câu – đứng yên cạnh mép nước sẽ tự giật cần, tự kéo cá và tự thả câu lại (tỉ lệ giữ cá thấp hơn kéo tay, cần càng khoẻ giữ càng chắc; vẫn tốn mồi, thể lực câu và độ bền cần).',
+      '🌈 Phẩm mới HOÀN MỸ (trên cả Thần Binh): chữ cầu vồng nhấp nháy, ô đồ viền cầu vồng.',
+      '💍 Máy Quay Thiên Cơ (phía Nam Tương Dương, 10 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần chắc chắn trúng) ra Nhẫn Phải phẩm Hoàn Mỹ: cấp 1 đã đeo được, Sinh lực và Phòng thủ mạnh hơn đồ Thần Khí. Chỉ đeo ở ô Nhẫn phải.',
+      '💍 Quy Giáp Giới Huyền Vũ là Nhẫn Trái – chỉ đeo ở ô Nhẫn trái. Đồ Huyền Vũ có icon mới vẽ lại.',
       '👀 Có người xem thông tin nhân vật của bạn thì bạn nhận thông báo "… đang xem thông tin của bạn". Cài đặt → Chung có tuỳ chọn ẩn trang bị với người khác.',
       '🎄 Nút Giáng Sinh thu gọn thành nhãn "🎄 Giáng Sinh ▸" dưới tên bản đồ (bấm để mở bảng quà), không còn che màn hình.',
       '🐢 Huyền Vũ Bảo Hạp: săn bộ Thần Khí Huyền Vũ – vũ khí theo phái + Hộ Tâm Liên + Quy Giáp Giới, chủ yếu tăng Sinh lực và Phòng thủ.',

@@ -23,7 +23,7 @@ const { SKILL_MAX, scaleSkill, upgradeCost, skillPointsTotal, BOOKS } = require(
 const SHOPS = require('./shops');
 const BOSSCFG = require('./bosscfg');   // đồ rơi / chỉ số boss do quản trị viên sửa
 const TK_REVIVE_KNB = 10;   // Tống Kim: giá hồi sinh tại chỗ
-const RARITY_IDX = { common: 0, rare: 1, epic: 2, legendary: 3, divine: 4 };
+const RARITY_IDX = { common: 0, rare: 1, epic: 2, legendary: 3, divine: 4, perfect: 5 };
 const { KHAC, AFFIX, PROC_KEYS } = require('../data/affixes');
 // ngũ hành tương khắc: khắc +20% sát thương, bị khắc -15%
 function elemMult(ae, de) { if (!ae || !de) return [1, 0]; if (KHAC[ae] === de) return [1.2, 1]; if (KHAC[de] === ae) return [0.85, -1]; return [1, 0]; }
@@ -2020,7 +2020,8 @@ class World {
     if (c.level < it.lv) return this.toast(p, `Cần đạt cấp ${it.lv} để trang bị`, 'error');
     if (it.cls && it.cls !== c.cls) return this.toast(p, `${it.name} là vũ khí của ${CLASSES[it.cls].name}, không dùng được`, 'error');
     let slot = it.slot;
-    if (slot === 'ring') slot = side === 'ring' || side === 'ring2' ? side : !c.equip.ring ? 'ring' : !c.equip.ring2 ? 'ring2' : 'ring';
+    if (slot === 'ring' && it.side && side && side !== it.side) return this.toast(p, `${it.name} chỉ đeo được ở ô ${it.side === 'ring2' ? 'Nhẫn phải' : 'Nhẫn trái'}`, 'error');
+    if (slot === 'ring') slot = it.side || (side === 'ring' || side === 'ring2' ? side : !c.equip.ring ? 'ring' : !c.equip.ring2 ? 'ring2' : 'ring');
     c.inv.splice(i, 1);
     const prev = c.equip[slot];
     c.equip[slot] = { uid: s.uid, id: s.id, plus: s.plus || 0, el: s.el, fx: s.fx, gems: s.gems, br: s.br, bd: s.bd };
@@ -2055,7 +2056,7 @@ class World {
   // sắp xếp túi: trang bị (phẩm chất, bậc, cường hoá cao trước) → vật phẩm dùng → nguyên liệu; gộp các chồng cùng loại
   sortInv(p) {
     if (p.trade) return this.toast(p, 'Đang giao dịch, không thể sắp xếp túi', 'error');
-    const c = p.c, RK = { legendary: 0, epic: 1, rare: 2, common: 3 }, TK = { equip: 0, use: 1 };
+    const c = p.c, RK = { perfect: -2, divine: -1, legendary: 0, epic: 1, rare: 2, common: 3 }, TK = { equip: 0, use: 1 };
     const merged = [], byId = new Map();
     for (const s of c.inv) {
       const it = ITEMS[s.id]; if (!it) { merged.push(s); continue; }
