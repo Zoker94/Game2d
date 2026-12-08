@@ -1,0 +1,24 @@
+name: VoLam2D
+options:
+  bundleIdPrefix: com.volam2d
+  deploymentTarget:
+    iOS: "14.0"
+targets:
+  VoLam2D:
+    type: application
+    platform: iOS
+    sources: [VoLam2D]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.volam2d.app
+        PRODUCT_NAME: VoLam2D
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: VoLam2D/Info.plist
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""

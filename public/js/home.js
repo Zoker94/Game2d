@@ -140,6 +140,11 @@
       for (const id of [a, b]) { const el = document.getElementById(id); if (!el) continue; el.classList.add('off'); const sm = el.querySelector('small'); if (sm) sm.textContent = 'Sắp có'; else el.textContent = 'Sắp có'; }
     }).catch(() => { });
   });
+  // file IPA iPhone: chỉ hiện nút khi đã có file
+  fetch('/downloads/VoLam2D.ipa', { method: 'HEAD', cache: 'no-store' }).then(r => {
+    if (!r.ok) return;
+    for (const id of ['dl-ipa', 'dl-ipa-n']) { const el = document.getElementById(id); if (el) el.hidden = false; }
+  }).catch(() => { });
   // đếm ngược tới giờ mở máy chủ (quản trị viên hẹn giờ tắt bảo trì)
   (async function countdown() {
     let c; try { c = await (await fetch('/api/config', { cache: 'no-store' })).json(); } catch (e) { return; }

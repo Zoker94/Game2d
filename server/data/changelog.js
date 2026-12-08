@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '08/12/2026',
     items: [
+      '📱 Có app cho iPhone / iPad (file IPA): trang chủ → Tải Game → iPhone / iPad → "Tải file IPA", cài bằng Sideloadly / AltStore / eSign. Chạy toàn màn hình, màn hình không tự tắt khi đang chơi.',
       '💎 Lỗ khảm đổi theo phẩm: Truyền Kỳ 3 lỗ, Thần Binh 5 lỗ, Hoàn Mỹ 6 lỗ (được khảm 2 viên cùng loại), các phẩm khác không có lỗ. Đá đang khảm ở lỗ bị bỏ được tự tháo trả vào túi khi đăng nhập (không mất đá, không tốn phí).',
       '🤖 Thêm TỰ ĐỘNG CÂU CÁ (5 💎 / 100 lượt thả câu): tích "🤖 Tự động câu" cạnh nút câu – đứng yên cạnh mép nước sẽ tự giật cần, tự kéo cá và tự thả câu lại (tỉ lệ giữ cá thấp hơn kéo tay, cần càng khoẻ giữ càng chắc; vẫn tốn mồi, thể lực câu và độ bền cần).',
       '🌈 Phẩm mới HOÀN MỸ (trên cả Thần Binh): chữ cầu vồng nhấp nháy, ô đồ viền cầu vồng.',

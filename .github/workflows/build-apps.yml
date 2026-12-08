@@ -1,7 +1,7 @@
-name: Build Android & PC apps
+name: Build Android, iOS & PC apps
 
 # Build app Android (APK 3 tài khoản) và app máy tính (Windows portable .exe), rồi chép lên VPS vào
-# public/downloads để trang chủ có link tải. Chạy khi sửa thư mục apps/ hoặc bấm chạy tay.
+# public/downloads để trang chủ có link tải. Kèm file IPA iPhone (chưa ký – cài bằng Sideloadly / AltStore / eSign). Chạy khi sửa thư mục apps/ hoặc bấm chạy tay.
 on:
   push:
     branches: [ccr-5439a7cc-q4h8lm]
@@ -56,6 +56,46 @@ jobs:
           npx electron-builder --win portable --x64 --publish never
       - uses: actions/upload-artifact@v4
         with: { name: pc, path: apps/pc/dist/VoLam2D-PC.exe }
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        working-directory: apps/ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build (unsigned)
+        working-directory: apps/ios
+        run: |
+          xcodebuild -project VoLam2D.xcodeproj -scheme VoLam2D -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R apps/ios/build/Build/Products/Release-iphoneos/VoLam2D.app Payload/
+          zip -qry VoLam2D.ipa Payload
+          ls -la VoLam2D.ipa
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: VoLam2D.ipa }
+
+  upload-ios:
+    needs: [ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: ipa, path: out }
+      - name: Copy IPA to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 222.255.181.102
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "out/VoLam2D.ipa"
+          target: /var/www/Game2d/public/downloads
+          strip_components: 1
 
   upload:
     needs: [android, pc]
