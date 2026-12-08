@@ -72,6 +72,11 @@
   }
   // Thần Binh: dòng bộ (3/5 món cùng bộ mở dòng ẩn, đủ 5 món mở dòng thứ hai) – chưa đủ món thì hiện ???
   function dvSetHtml(it) {
+    if (it && it.hv && G.data.hvSet) {   // Thần Khí Huyền Vũ: kích ẩn theo mốc cường hoá thấp nhất của 3 món
+      const H = G.data.hvSet, hs = (G.me.stats && G.me.stats.hvSet) || { lv: 0 };
+      const full = hs.min >= 0;
+      return `<div class="dv-set"><b style="color:${H.color}">🐢 Kích ẩn Huyền Vũ</b> <span class="small">${full ? `đủ 3 món · cường hoá thấp nhất +${hs.min}` : `đang đeo ${hs.n || 0}/3 món (vũ khí + dây chuyền + nhẫn)`}</span>${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : 'off'}">${hs.lv > i ? '✔ ' : '🔒 '}${esc(t.d)}</div>`).join('')}</div>`;
+    }
     const S = it && it.set && G.data.divineSets && G.data.divineSets[it.set];
     if (!S) return '';
     let n = 0; for (const k in G.me.equip || {}) { const e = G.me.equip[k], x = e && G.data.items[e.id]; if (x && x.set === it.set) n++; }
@@ -2057,7 +2062,7 @@
     if (tl.length) html += tabs(tl, tab);
     if ((G.me.pk | 0) >= 3 && (d.shop || d.knbShop || d.teleports))   // đồ sát: không đi xe, không mua bán (trừ Lệnh Bài Xoá Tội)
       html += `<div class="outlaw-warn">☠️ Bạn đang mang tội đồ sát (sát khí ${G.me.pk}): không thể ${d.teleports ? 'đi xe Xa Phu – phải tự chạy bộ' : 'mua bán với NPC'}. ${d.teleports ? '' : 'Vẫn mua được <b>Lệnh Bài Xoá Tội</b>. '}Sát khí giảm 1 điểm mỗi 15 phút.</div>`;
-    if (tab === 'knb') html += `<div class="tp-cta"><span>💎 Nguyên Bảo của bạn: <b>${fmt(G.me.knb)}</b></span><button class="btn primary small" id="tp-open">💳 Nạp Nguyên Bảo</button><button class="btn small" id="tp-vipo">👑 Đặc Quyền</button></div>`;
+    if (tab === 'knb') html += `<div class="tp-cta"><span>💎 Nguyên Bảo của bạn: <b>${fmt(G.me.knb)}</b></span><button class="btn primary small" id="tp-open">💳 Nạp Nguyên Bảo</button><button class="btn small" id="tp-vipo">👑 Đặc Quyền</button><button class="btn small" id="hv-open" style="border-color:#3ad0a8;color:#9ff5dc">🐢 Huyền Vũ Bảo Hạp</button></div>`;
     if (tab === 'extra' && d.extra) {
       html += `<div class="small muted" style="margin:4px 0 6px">Mua thêm lượt chơi trong ngày. Giá tăng gấp đôi mỗi lần mua, làm mới lúc 0:00.<br>💎 ${fmt(G.me.knb)}</div><div class="list">` + d.extra.map(x => `<div class="li"><div style="font-size:24px;width:36px;text-align:center">${x.icon}</div><div class="grow"><b>${esc(x.name)}</b> <span class="small muted">đã mua ${x.n}/${x.max}</span><div class="sub">+${x.add ? x.add + ' ' : ''}${esc(x.unit)}</div></div>${x.price ? `<button class="btn small primary" data-extra="${x.k}">${x.price} 💎</button>` : '<button class="btn small" disabled>Hết lượt mua</button>'}</div>`).join('') + '</div>';
     }
@@ -2103,6 +2108,7 @@
     bindTabs(body);
     { const t = $('tp-open'); if (t) t.onclick = () => Topup.open(); }
     { const t = $('tp-vipo'); if (t) t.onclick = () => window.Vip && Vip.open(); }
+    { const t = $('hv-open'); if (t) t.onclick = () => window.Gacha && Gacha.open(); }
     body.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
       const q = body.querySelector(`[data-qty="${b.dataset.buy}"]`);
       emit('buy', { npc: d.id, id: b.dataset.buy, qty: q ? +q.value : 1, knb: tab === 'knb', br: panelState.buyBr || G.me.branch });

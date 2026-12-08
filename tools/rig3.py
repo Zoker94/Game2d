@@ -1913,6 +1913,17 @@ def _head_parts(L, B, J, pr, view, parts, CH, P, htier, helm):
         cp.mark(lambda d: [d.line([(cx + x, cy - 9), (cx + x * 1.5, cy - 3)], 1, 0.5) for x in (-3, 0, 3)])
         parts.append(cp)
         parts.append(acc('#d02a20', 0.6, 0.5, 0.5).ell((cx - (1 if view == 'right' else 0), cy - 9.4), 1.3, 1.2))
+    elif st == 'santa':   # mũ Ông Già Noel: chóp đỏ ngả sang bên, viền lông trắng, quả bông trắng
+        parts.append(cap('swept'))
+        sx = -1.0 if view == 'right' else 0.0
+        side = -1 if view in UPS else 1
+        hat = acc('#d01c24', 1.6, 0.3, 0.4, 3)
+        q = [(cx - 7.6 + sx, cy - 4.4), (cx + 7.6 + sx, cy - 4.4), (cx + 5.6 * side + sx, cy - 10.6), (cx + 9.4 * side + sx, cy - 13.0), (cx + 0.6 * side + sx, cy - 14.4), (cx - 5.6 * side + sx, cy - 10.8)]
+        hat.poly(q)
+        hat.mark(lambda d, q=q: d.line([(q[5][0] + 1, q[5][1] + 1.2), (q[4][0], q[4][1] + 1.6)], '#ff5a4a', 0.8))
+        parts.append(hat)
+        parts.append(acc('#ffffff', 1.2, 0.25, 0.5).line([(cx - 7.8 + sx, cy - 4.9), (cx + 7.8 + sx, cy - 4.9)], 2.8))
+        parts.append(acc('#ffffff', 1.0, 0.3, 0.6).ell((cx + 9.6 * side + sx, cy - 13.0), 2.0, 2.0))
     elif st == 'official':
         parts.append(cap('swept'))
         hcol = '#1d1a26'

@@ -172,6 +172,26 @@ for (const [cls, nm] of Object.entries(DV_WEAPON)) {
   const id = `dv_wp_${cls}`, w = CLASS_WEAPON[cls];
   ITEMS[id] = { id, type: 'equip', slot: 'weapon', tier: t, rarity: 'divine', cls, wtype: w.type, name: `Thần Khí · ${nm}`, lv: 60, stats, price: 5000000, icon: w.icon, dvWeapon: true };
 }
+// ---- BỘ THẦN KHÍ HUYỀN VŨ (vũ khí theo phái + dây chuyền + nhẫn): chủ yếu sinh lực / phòng thủ. Chỉ có từ quay Huyền Vũ Bảo Hạp (Nguyên Bảo, server/game/gacha.js).
+// Đeo đủ 3 món mở KÍCH ẨN theo mốc cường hoá THẤP NHẤT của 3 món (HV_SET.tiers, util.calcStats).
+const HV_WEAPON = { thieulam: 'Huyền Vũ Trấn Sơn Trượng', thienvuong: 'Huyền Vũ Thiết Bích Chùy', duongmon: 'Huyền Vũ Quy Giáp Cơ', ngudoc: 'Huyền Vũ Hàn Đàm Đao',
+  ngamy: 'Huyền Vũ Thủy Nguyệt Kiếm', thuyyen: 'Huyền Vũ Sương Phong Song Đao', caibang: 'Huyền Vũ Kim Cương Thủ', vodang: 'Huyền Vũ Thái Hư Kiếm', conlon: 'Huyền Vũ Bắc Đẩu Phù' };
+const HV_SET = {
+  name: 'Huyền Vũ', color: '#3ad0a8',
+  tiers: [
+    { plus: 9,  hp: 0.10, def: 0.10, d: 'Cả 3 món từ +9: Sinh lực +10%, Phòng thủ +10%' },
+    { plus: 12, hp: 0.20, def: 0.18, fx: [['dmgred', 6]], d: 'Cả 3 món từ +12: Sinh lực +20%, Phòng thủ +18%, Giảm sát thương +6%' },
+    { plus: 15, hp: 0.32, def: 0.28, fx: [['dmgred', 10], ['reflect', 6]], d: 'Cả 3 món +15: Sinh lực +32%, Phòng thủ +28%, Giảm sát thương +10%, Phản đòn +6%' }
+  ]
+};
+const HV_DESC = 'Bộ Thần Khí Huyền Vũ (vũ khí + dây chuyền + nhẫn) – chỉ có từ Huyền Vũ Bảo Hạp ở Kỳ Trân Các. Đeo đủ 3 món mở KÍCH ẨN theo mốc cường hoá thấp nhất: ' + HV_SET.tiers.map(t => t.d).join(' · ') + '.';
+for (const [cls, nm] of Object.entries(HV_WEAPON)) {
+  const w = CLASS_WEAPON[cls], id = `hv_wp_${cls}`;
+  ITEMS[id] = { id, type: 'equip', slot: 'weapon', tier: TIER_MAX, rarity: 'divine', cls, wtype: w.type, name: `Thần Khí · ${nm}`, lv: 60, stats: { atk: 300, hp: 3600, def: 150, crit: 1.5 }, price: 5000000, icon: w.icon, hv: 1, desc: HV_DESC };
+}
+ITEMS.hv_amulet = { id: 'hv_amulet', type: 'equip', slot: 'amulet', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Hộ Tâm Liên', lv: 60, stats: { hp: 5200, def: 160, mp: 500 }, price: 5000000, icon: 'amulet', hv: 1, desc: HV_DESC };
+ITEMS.hv_ring = { id: 'hv_ring', type: 'equip', slot: 'ring', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Quy Giáp Giới', lv: 60, stats: { hp: 3400, def: 130, atk: 60 }, price: 5000000, icon: 'ring', hv: 1, desc: HV_DESC };
+ITEMS.hv_frag = { id: 'hv_frag', type: 'material', name: 'Huyền Vũ Tinh Phách', desc: 'Nhận khi quay Huyền Vũ Bảo Hạp (mỗi lượt +2). Gom đủ để đổi 1 món Thần Khí Huyền Vũ tuỳ chọn ở bảng Huyền Vũ Bảo Hạp.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 ITEMS.tb_frag = { id: 'tb_frag', type: 'use', name: 'Mảnh Tàng Bảo Đồ', desc: 'Một góc tấm bản đồ kho báu cũ nát. Rơi từ Boss bang (5%). Gom đủ 4 mảnh rồi Sử dụng để ghép thành Tàng Bảo Đồ hoàn chỉnh.',
   effect: { tbFrag: 1 }, price: 2000, icon: 'tb_frag', rarity: 'epic', stack: true };
 ITEMS.tb_map = { id: 'tb_map', type: 'use', name: 'Tàng Bảo Đồ', desc: 'Tấm bản đồ kho báu hoàn chỉnh, ghi một câu đố về nơi chôn giấu. Sử dụng để đọc câu đố; tìm đúng chỗ thì hiện nút ⛏ Đào – đào lên được 1 món Thần Khí (vũ khí Thần Binh đúng môn phái). Phải mang Tàng Bảo Đồ trong túi mới đào được.',
@@ -354,4 +374,4 @@ function equipId(slot, t, rarity) { return `${slot}_${t}_${rarity}`; }
   ITEMS.pet_food = { id: 'pet_food', type: 'material', name: 'Linh Thú Đan', desc: 'Cho thú cưng ăn ở bảng 🐾 Thú cưng: +300 kinh nghiệm thú cưng mỗi viên.', price: 0, icon: 'food', rarity: 'rare', stack: true, material: true, noSell: true };
   ITEMS.pet_stone = { id: 'pet_stone', type: 'material', name: 'Linh Thú Thạch', desc: 'Nâng sao thú cưng ở bảng 🐾 Thú cưng (tối đa 5 sao, mỗi sao +15% thuộc tính và +10% sát thương). Rơi từ Boss, mua ở Kỳ Trân Các.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 }
-module.exports = { DIVINE_SETS, ITEMS, RARITY, SLOTS, TIERS, TIER_MAX, tierOfLv, DROP_SLOTS, EQUIP_SLOTS, SLOT_TYPE, equipId, CLASS_WEAPON, BR_ATTR, brPoints, BR_STAT, BR_OFF_K, brStats };
+module.exports = { DIVINE_SETS, HV_SET, ITEMS, RARITY, SLOTS, TIERS, TIER_MAX, tierOfLv, DROP_SLOTS, EQUIP_SLOTS, SLOT_TYPE, equipId, CLASS_WEAPON, BR_ATTR, brPoints, BR_STAT, BR_OFF_K, brStats };

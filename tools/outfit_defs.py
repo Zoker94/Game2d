@@ -17,6 +17,8 @@ U = {
      hairstyle='turban', silver='#ffe08a', veil='#7a1e8a', braid=True, length='mid', sleeve='tight', shawl='#ffe6a0', sleeveband=True, motif='coin', bracer='#ffd040', pendant='#ffd040')),
  'han_bang': ('Hàn Băng Tiên Tử', dict(robe='#e8faff', robe2='#7cc8ff', trim='#2a78b0', belt='#7cc8ff', pants='#cfeeff', shoe='#2a78b0', hair='#dff4ff',
      hairstyle='buns', longhair=True, frontlocks=True, hairribbon='#7cdcff', length='long', sleeve='wide', shawl='#ffffff', scarf='#7cdcff', kasaya='#7cc8ff', beads=True, motif='wave', inner=True, pendant='#7cdcff', eyecol='#2a9aff')),
+ 'noel': ('Áo Giáng Sinh', dict(robe='#c8141c', robe2='#f6f6f6', trim='#ffffff', belt='#1a1210', pants='#a01218', shoe='#1a1210',
+     hairstyle='santa', length='long', sleeve='wide', scarf='#2a9a46', bracer='#ffffff', bootcuff='#ffffff', inner=True, pendant='#ffd040', motif='dots', emblem='taiji')),
 }
 
 def look(cls, ov):

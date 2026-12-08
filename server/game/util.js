@@ -1,7 +1,7 @@
 const { CLASSES, branchOf } = require('../data/classes');
 const { BRANCH_BONUS } = require('../data/branches');
 const { scaleSkill } = require('../data/skillbooks');
-const { ITEMS, BR_ATTR, brPoints, brStats, DIVINE_SETS } = require('../data/items');
+const { ITEMS, BR_ATTR, brPoints, brStats, DIVINE_SETS, HV_SET } = require('../data/items');
 const { mountStats, mountPerk, MOUNTS } = require('../data/mounts');
 const MGEAR = require('../data/mountgear');
 const { rollAffixes, elementBonus, CAP, GEAR_CAP, rescaleFx } = require('../data/affixes');
@@ -219,6 +219,18 @@ function calcStats(c, buffs = [], guildLevel = 0, riding = false) {
       if (b.atk) s.atk *= 1 + b.atk; if (b.hp) s.maxHp *= 1 + b.hp; if (b.def) s.def *= 1 + b.def; if (b.crit) s.crit += b.crit;
       for (const [k, v] of b.fx || []) fx[k] = (fx[k] || 0) + v;
     }
+  }
+  // Thần Khí Huyền Vũ: vũ khí + dây chuyền + nhẫn đều là Huyền Vũ -> kích ẩn theo mốc cường hoá thấp nhất của 3 món
+  {
+    const hvOf = e => e && ITEMS[e.id] && ITEMS[e.id].hv ? e : null;
+    const w = hvOf(c.equip.weapon), a = hvOf(c.equip.amulet), r = [hvOf(c.equip.ring), hvOf(c.equip.ring2)].filter(Boolean).sort((x, y) => (y.plus | 0) - (x.plus | 0))[0];
+    if (w && a && r) {
+      const mn = Math.min(w.plus | 0, a.plus | 0, r.plus | 0);
+      let lv = 0; HV_SET.tiers.forEach((t, i) => { if (mn >= t.plus) lv = i + 1; });
+      s.hvSet = { lv, min: mn };
+      const t = HV_SET.tiers[lv - 1];
+      if (t) { s.maxHp *= 1 + t.hp; s.def *= 1 + t.def; for (const [k, v] of t.fx || []) fx[k] = (fx[k] || 0) + v; }
+    } else s.hvSet = { lv: 0, min: -1, n: [w, a, r].filter(Boolean).length };
   }
   // bộ ngũ hành: 3 món cùng hệ +6%, 5 món +12% chỉ số chính của hệ đó
   let setEl = null, setN = 0;

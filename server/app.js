@@ -84,6 +84,7 @@ world.comu = new (require('./game/comu').Comu)(world);
 world.hc = new (require('./game/huyetchien').HuyetChien)(world);
 world.referral = new (require('./game/referral').Referral)(world);
 new (require('./game/extra').Extra)(world);
+new (require('./game/gacha').Gacha)(world);   // 🐢 Huyền Vũ Bảo Hạp (quay Thần Khí Huyền Vũ bằng Nguyên Bảo)
 new (require('./game/vip').Vip)(world);
 new (require('./game/pets').Pets)(world);
 new (require('./game/bots').Bots)(world);
@@ -320,7 +321,7 @@ app.get('/api/gamedata', (req, res) => {
     for (let l = 1; l <= M.MOUNT_MAX; l++) mountExp[l] = M.mountExpNext(l);
     gamedataCache = { enhance: { max: E.ENHANCE_MAX, safe: E.ENHANCE_SAFE, rate: E.ENHANCE_RATE, cost: Array.from({ length: 15 }, (_, p) => Array.from({ length: require('./data/items').TIERS.length }, (_, t) => E.enhanceCost(p, t))) },
       skillMax: require('./data/skillbooks').SKILL_MAX, outfits: require('./data/outfits').OUTFITS,
-      branchFreeLv: require('./data/branches').BRANCH_FREE_LV, dragons: require('./data/dragons').DRAGONS, jianghu: require('./data/jianghu').JIANGHU, titles: require('./data/titles').TITLES, divineSets: require('./data/items').DIVINE_SETS, mounts: M.MOUNTS, mountGear: require('./data/mountgear').clientConfig(), mountMax: M.MOUNT_MAX, mountExp, classes: CLASSES, story: require('./data/story'), gems: require('./data/gems').clientConfig(), attrs: require('./data/attrs').ATTRS, attrSuggest: require('./data/attrs').ATTR_SUGGEST, attrPerLv: require('./data/attrs').ATTR_PER_LEVEL, items: ITEMS, rarity: RARITY, brStat: require('./data/items').BR_STAT, brOffK: require('./data/items').BR_OFF_K, brAttr: require('./data/items').BR_ATTR, gearCap: require('./data/affixes').GEAR_CAP, critMax: 5, slots: Object.assign(Object.fromEntries(Object.entries(SLOTS).map(([k, v]) => [k, v.name])), { ring2: 'Nhẫn' }), monsters: mons, maps, npcs,
+      branchFreeLv: require('./data/branches').BRANCH_FREE_LV, dragons: require('./data/dragons').DRAGONS, jianghu: require('./data/jianghu').JIANGHU, titles: require('./data/titles').TITLES, divineSets: require('./data/items').DIVINE_SETS, hvSet: require('./data/items').HV_SET, mounts: M.MOUNTS, mountGear: require('./data/mountgear').clientConfig(), mountMax: M.MOUNT_MAX, mountExp, classes: CLASSES, story: require('./data/story'), gems: require('./data/gems').clientConfig(), attrs: require('./data/attrs').ATTRS, attrSuggest: require('./data/attrs').ATTR_SUGGEST, attrPerLv: require('./data/attrs').ATTR_PER_LEVEL, items: ITEMS, rarity: RARITY, brStat: require('./data/items').BR_STAT, brOffK: require('./data/items').BR_OFF_K, brAttr: require('./data/items').BR_ATTR, gearCap: require('./data/affixes').GEAR_CAP, critMax: 5, slots: Object.assign(Object.fromEntries(Object.entries(SLOTS).map(([k, v]) => [k, v.name])), { ring2: 'Nhẫn' }), monsters: mons, maps, npcs,
       elements: require('./data/affixes').ELEMENTS, affixes: Object.fromEntries(Object.entries(require('./data/affixes').AFFIX).map(([k, a]) => [k, { name: a.name, text: a.text }])), khac: require('./data/affixes').KHAC };
   }
   // nén gzip một lần rồi giữ lại (dữ liệu ~260KB -> ~40KB)
@@ -506,6 +507,7 @@ io.on('connection', socket => {
   on('skill', inGame(d => world.useSkill(player, d && d.idx, d && d.target)));
   on('respawn', inGame(d => world.respawn(player, d && d.mode)));
   on('extra', inGame(d => world.extra.action(player, d)));
+  on('gacha', inGame(d => world.gacha.action(player, d)));
   on('vip', inGame(d => world.vip.action(player, d)));
   on('pets', inGame(d => world.pets.action(player, d)));
   on('noel', inGame(d => world.noel.action(player, d)));   // Lễ Hội Giáng Sinh: Quà Noel, đổi quà   // bảng Thú cưng   // bảng Đặc Quyền   // mua thêm lượt (Kỳ Trân Các)

@@ -8,8 +8,8 @@ from PIL import Image, ImageDraw, ImageFilter
 from outfit_defs import U, look
 from outfit_preview import frame
 RAR = {'rare': ((40, 90, 160), (120, 190, 255)), 'epic': ((70, 30, 110), (210, 140, 255)), 'legendary': ((110, 60, 10), (255, 190, 80))}
-RARITY = {'am_da': 'epic', 'kim_giap': 'legendary', 'ma_ton': 'legendary', 'trang_nguyen': 'epic', 'vu_co': 'epic', 'han_bang': 'legendary'}
-CLS = {'am_da': 'vodang', 'kim_giap': 'thienvuong', 'ma_ton': 'vodang', 'trang_nguyen': 'vodang', 'vu_co': 'ngamy', 'han_bang': 'ngamy'}
+RARITY = {'noel': 'legendary', 'am_da': 'epic', 'kim_giap': 'legendary', 'ma_ton': 'legendary', 'trang_nguyen': 'epic', 'vu_co': 'epic', 'han_bang': 'legendary'}
+CLS = {'noel': 'vodang', 'am_da': 'vodang', 'kim_giap': 'thienvuong', 'ma_ton': 'vodang', 'trang_nguyen': 'vodang', 'vu_co': 'ngamy', 'han_bang': 'ngamy'}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'assets', 'outfits')
 
 def icon(oid):

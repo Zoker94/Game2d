@@ -13,8 +13,7 @@ const OUTFITS = {
                colors: { robe: '#a6e6ff', robe2: '#e8faff', trim: '#2a78b0', pants: '#cfeeff', belt: '#2a78b0', sleevecol: '#e8faff', cape: '#2a78b0' } },
   xich_hoa:  { name: 'Xích Hỏa Chiến Bào', rarity: 'legendary', stats: { atk: 0.07, maxHp: 0.05 }, fx: '#ff7a2a',
                colors: { robe: '#cf2414', robe2: '#ff9422', trim: '#2c1a10', pants: '#3a1a12', belt: '#ffd040', sleevecol: '#ff9422', cape: '#2c1a10' } },
-  noel:      { name: 'Áo Giáng Sinh', rarity: 'legendary', stats: { maxHp: 0.06, atk: 0.04 }, event: 'noel', fx: '#ffffff',
-               colors: { robe: '#d01c24', robe2: '#ffffff', trim: '#ffffff', pants: '#b01418', belt: '#2a1a10', sleevecol: '#ffffff', cape: '#ffffff' } },
+  noel:      { name: 'Áo Giáng Sinh', rarity: 'legendary', sheet: true, stats: { maxHp: 0.06, atk: 0.04 }, event: 'noel', fx: '#ffffff', desc: 'mũ Noel đỏ quả bông trắng, áo choàng đỏ viền lông trắng, khăn quàng xanh', colors: { robe: '#c8141c', trim: '#ffffff' } },
   // ---- ngoại trang thiết kế riêng (sheet: true): bộ đồ vẽ sẵn cho mọi phái – thay cả áo, kiểu tóc / mũ, phụ kiện (tools/outfit_sheets.py) ----
   am_da:        { name: 'Ám Dạ Sát Thủ',        rarity: 'epic',      sheet: true, stats: { atk: 0.06, maxHp: 0.03 }, fx: '#ff3040', desc: 'nón lá đen, khăn che mặt, khăn quàng đỏ, đai dao chéo ngực', colors: { robe: '#16141c', trim: '#c81e2e' } },
   kim_giap:     { name: 'Kim Giáp Tướng Quân',  rarity: 'legendary', sheet: true, stats: { def: 0.07, maxHp: 0.06 }, fx: '#ffd040', desc: 'giáp vàng toàn thân, giáp vai lớn, băng trán vàng, áo bào đỏ', colors: { robe: '#e0a830', trim: '#8a1414' } },
