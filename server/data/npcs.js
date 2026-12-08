@@ -111,6 +111,10 @@ const NPCS = {
   truyen_cong: { name: 'Truyền Công Trưởng Lão', sprite: 'elder', color: '#5a4a8a', action: 'shop', bookShop: true,
     talk: 'Võ học bổn môn bác đại tinh thâm. Mua bí kíp rồi rèn luyện trong bảng Võ Công (phím K).',
     shop: ['tay_tuy_kinh', 'tay_tiem_nang', ...Object.keys(require('./skillbooks').BOOKS)] },
+  // 🐢 3 máy quay Huyền Vũ Bảo Hạp ở quảng trường Tương Dương (vẽ ở public/js/gacha.js, quay ở server/game/gacha.js)
+  hv_may_wp:     { name: 'Máy Quay Thần Binh', sprite: 'stele', color: '#e8403a', action: 'gacha', gk: 'wp', talk: 'Quay ra Vũ khí Huyền Vũ theo phái của bạn!' },
+  hv_may_amulet: { name: 'Máy Quay Hộ Tâm Liên', sprite: 'stele', color: '#3ad0a8', action: 'gacha', gk: 'amulet', talk: 'Quay ra Huyền Vũ Hộ Tâm Liên!' },
+  hv_may_ring:   { name: 'Máy Quay Quy Giáp Giới', sprite: 'stele', color: '#ffc840', action: 'gacha', gk: 'ring', talk: 'Quay ra Huyền Vũ Quy Giáp Giới!' },
   chi_dan: { name: 'Bia Chỉ Dẫn Giang Hồ', sprite: 'stele', color: '#d8b060', action: 'guide', talk: 'Cẩm nang võ lâm từ A đến Z: đi đâu, làm gì, kiếm đồ ở đâu – người mới hãy đọc kỹ!' },
   khu_bia: { name: 'Bia Chuyển Khu', sprite: 'stele', color: '#8a8a94', action: 'channel',
     talk: 'Bia đá khắc tên các khu của bản đồ này. Chạm vào để chọn khu (mỗi khu tối đa 10 người).' },

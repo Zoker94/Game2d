@@ -1,51 +1,204 @@
-// 🐢 Huyền Vũ Bảo Hạp (server/game/gacha.js): quay bằng Nguyên Bảo săn bộ Thần Khí Huyền Vũ (vũ khí + dây chuyền + nhẫn).
-// Mở từ Kỳ Trân Các (tab Nguyên Bảo → nút 🐢 Huyền Vũ Bảo Hạp).
+// 🐢 Huyền Vũ Bảo Hạp (server/game/gacha.js): 3 máy quay ở quảng trường Tương Dương, mỗi máy ra 1 món Thần Khí Huyền Vũ
+// (wp: vũ khí theo phái · amulet: Hộ Tâm Liên · ring: Quy Giáp Giới). Mở bằng cách tới gần máy bấm, hoặc nút ở Kỳ Trân Các.
+//  - drawMachine: vẽ máy trên bản đồ (phần tĩnh vẽ sẵn 1 lần, mỗi khung chỉ thêm đèn nhấp nháy / rung khi có người quay).
+//  - Bảng quay: máy to rung + viên nang rơi; trúng nhỏ: viên nang bật mở, quà nảy ra; trúng lớn (Thần Khí): loé sáng, tia sáng xoay, mưa kim tuyến.
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => UI.esc(String(s == null ? '' : s));
   const fmt = n => (n || 0).toLocaleString('vi-VN');
-  let d = null, busy = false;
   const emit = (e, x) => G.socket.emit(e, x);
-  function open() {
-    if ($('hv-box')) return;
-    const b = document.createElement('div'); b.id = 'hv-box';
-    b.innerHTML = '<div class="hv-card"><div class="hv-head"><b>🐢 HUYỀN VŨ BẢO HẠP</b><button class="hv-x">✕</button></div><div class="hv-body"><p class="muted">Đang tải…</p></div></div>';
-    (document.getElementById('screen-game') || document.body).appendChild(b);
-    b.querySelector('.hv-x').onclick = () => b.remove();
-    b.onclick = e => { if (e.target === b) b.remove(); };
-    emit('gacha', { op: 'view' });
+  const MC = {   // màu từng máy
+    wp: { a: '#e8403a', b: '#8a1410', c: '#ffd76a', name: 'Thần Binh' },
+    amulet: { a: '#3ad0a8', b: '#0e5a4a', c: '#bff8ea', name: 'Hộ Tâm Liên' },
+    ring: { a: '#ffc840', b: '#8a5a08', c: '#fff2b0', name: 'Quy Giáp Giới' }
+  };
+  const KS = ['wp', 'amulet', 'ring'];
+  let d = null, cur = 'wp', busy = false, anim = null;
+  const fx = {};   // hiệu ứng máy trên bản đồ: k -> { t0, big }
+
+  // ---------- vẽ máy ----------
+  const statics = {};
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function staticMachine(k) {   // ô 64x96 (toạ độ thế giới), vẽ gấp 2
+    if (statics[k]) return statics[k];
+    const S = 2, c = document.createElement('canvas'); c.width = 64 * S; c.height = 96 * S;
+    const g = c.getContext('2d'); g.scale(S, S); const C = MC[k];
+    // thân tủ
+    let gr = g.createLinearGradient(8, 0, 56, 0); gr.addColorStop(0, C.b); gr.addColorStop(0.45, C.a); gr.addColorStop(1, C.b);
+    g.fillStyle = gr; rr(g, 10, 44, 44, 46, 5); g.fill();
+    g.strokeStyle = '#1a1018'; g.lineWidth = 1.5; g.stroke();
+    // đế
+    g.fillStyle = '#2a2230'; rr(g, 6, 86, 52, 8, 3); g.fill();
+    // cửa nhận quà
+    g.fillStyle = '#120c14'; rr(g, 22, 72, 20, 11, 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(23, 73, 18, 2);
+    // khe xu + bảng tên
+    g.fillStyle = C.c; rr(g, 14, 48, 36, 9, 2); g.fill(); g.fillStyle = C.b; g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.fillText('HUYỀN VŨ', 32, 55);
+    g.fillStyle = '#111'; g.fillRect(45, 60, 2, 7);
+    // vòm kính
+    g.fillStyle = 'rgba(190,235,255,.28)'; g.beginPath(); g.arc(32, 26, 22, 0, Math.PI * 2); g.fill();
+    // viên nang trong vòm
+    const R = (() => { let s = k.length * 97 + 13; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
+    const cols = ['#ff5050', '#50c8ff', '#ffd040', '#7aff7a', '#ff8ae0', '#ffffff'];
+    for (let i = 0; i < 16; i++) {
+      const a = R() * Math.PI * 2, rad = R() * 15, x = 32 + Math.cos(a) * rad, y = 30 + Math.abs(Math.sin(a)) * rad * 0.6 + R() * 4;
+      g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(x, y, 4.2, Math.PI, 0); g.fill();
+      g.fillStyle = '#f4f4f4'; g.beginPath(); g.arc(x, y, 4.2, 0, Math.PI); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 0.6; g.beginPath(); g.arc(x, y, 4.2, 0, Math.PI * 2); g.stroke();
+    }
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(32, 26, 22, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(24, 16, 5, 9, -0.6, 0, Math.PI * 2); g.fill();
+    // vành vòm + nắp
+    g.fillStyle = C.b; rr(g, 8, 42, 48, 5, 2); g.fill();
+    g.fillStyle = C.a; g.beginPath(); g.arc(32, 4, 6, Math.PI, 0); g.fill(); g.fillStyle = C.c; g.fillRect(30, 0, 4, 3);
+    return (statics[k] = c);
   }
+  const iconImgs = {};
+  function iconImg(id) { if (iconImgs[id]) return iconImgs[id]; const im = new Image(); im.src = UI.iconUrl(id); return (iconImgs[id] = im); }
+  function pieceOf(k) { return k === 'wp' ? `hv_wp_${(G.me && G.me.cls) || 'vodang'}` : k === 'amulet' ? 'hv_amulet' : 'hv_ring'; }
+  // vẽ máy tại (x, y = chân máy). t: thời gian; st: { t0, big } hiệu ứng đang chạy
+  function paint(ctx, k, x, y, sc, now, st) {
+    const C = MC[k], age = st ? now - st.t0 : 1e9, act = age < 1600, big = st && st.big && age < 3200;
+    const shake = act && age < 900 ? Math.sin(age / 22) * 1.6 * (1 - age / 900) : 0;
+    ctx.save(); ctx.translate(x + shake * sc, y); ctx.scale(sc, sc);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, 0, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+    if (big) {   // trúng lớn: hào quang đỏ – vàng
+      const p = 0.5 + 0.5 * Math.sin(now / 90);
+      const gr = ctx.createRadialGradient(0, -48, 6, 0, -48, 70); gr.addColorStop(0, `rgba(255,220,90,${0.55 + p * 0.3})`); gr.addColorStop(1, 'rgba(255,40,20,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, -48, 70, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.drawImage(staticMachine(k), -32, -96, 64, 96);
+    // icon món trên thân máy
+    const im = iconImg(pieceOf(k)); if (im.complete && im.naturalWidth) ctx.drawImage(im, -9, -38, 18, 18);
+    // núm vặn (xoay khi quay)
+    const ang = act ? age / 120 : 0;
+    ctx.save(); ctx.translate(12, -27); ctx.rotate(ang); ctx.fillStyle = '#e8e8f0'; ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = C.b; ctx.fillRect(-4, -1, 8, 2); ctx.restore();
+    // đèn chạy quanh vòm
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI + (i / 7) * Math.PI, on = (Math.floor(now / (act ? 60 : 260)) + i) % 3 === 0;
+      ctx.fillStyle = on ? (big ? '#ff5a3a' : C.c) : 'rgba(80,70,90,.8)';
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 24, -70 + Math.sin(a) * 24, 1.7, 0, Math.PI * 2); ctx.fill();
+    }
+    // viên nang lăn ra cửa
+    if (act && age > 500 && age < 1600) {
+      const p = Math.min(1, (age - 500) / 400), bx = -2 + p * 8, by = -16 + Math.abs(Math.sin(p * Math.PI * 2)) * -3;
+      ctx.fillStyle = big ? '#ff3030' : C.a; ctx.beginPath(); ctx.arc(bx, by, 3.6, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, 3.6, 0, Math.PI); ctx.fill();
+    }
+    // lấp lánh khi vừa quay
+    if (act) for (let i = 0; i < (big ? 10 : 4); i++) {
+      const t = ((age / 700) + i * 0.17) % 1, a = i * 2.4;
+      ctx.globalAlpha = 1 - t; ctx.fillStyle = big ? (i % 2 ? '#ffd040' : '#ff5a3a') : C.c;
+      ctx.fillRect(Math.cos(a) * (14 + t * 26), -50 + Math.sin(a) * (10 + t * 22) - t * 14, 2, 2);
+    }
+    ctx.globalAlpha = 1; ctx.restore();
+  }
+  // gọi từ vòng vẽ NPC (game.js); trả về đỉnh để đặt tên
+  function drawMachine(ctx, n, nx, ny, now) {
+    const k = n.id.replace('hv_may_', '');
+    if (!MC[k]) return null;
+    paint(ctx, k, nx, ny + 22, 1.3, now, fx[k]);
+    return ny + 22 - 132;
+  }
+
+  // ---------- bảng quay ----------
+  function open(k) {
+    if (KS.includes(k)) cur = k;
+    let b = $('hv-box');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'hv-box';
+      b.innerHTML = '<div class="hv-card"><div class="hv-head"><b>🐢 HUYỀN VŨ BẢO HẠP</b><button class="hv-x">✕</button></div><div class="hv-tabs"></div><div class="hv-stage"><canvas id="hv-cv" width="440" height="300"></canvas></div><div class="hv-body"><p class="muted">Đang tải…</p></div></div>';
+      (document.getElementById('screen-game') || document.body).appendChild(b);
+      b.querySelector('.hv-x').onclick = close;
+      b.onclick = e => { if (e.target === b) close(); };
+      loop();
+    }
+    emit('gacha', { op: 'view', k: cur });
+  }
+  function close() { const b = $('hv-box'); if (b) b.remove(); anim = null; }
   const icon = id => `<img src="${UI.iconUrl(id)}" width="40" height="40" alt="">`;
-  function render(res) {
+  function render() {
     const b = $('hv-box'); if (!b || !d) return;
-    const H = G.data.hvSet, hs = (G.me && G.me.stats && G.me.stats.hvSet) || { lv: 0 };
-    const items = G.data.items;
-    const body = b.querySelector('.hv-body');
-    body.innerHTML = `
-      <div class="hv-intro">Bộ <b style="color:#3ad0a8">Thần Khí Huyền Vũ</b> – chủ về <b>Sinh lực & Phòng thủ</b>. Đeo đủ 3 món mở <b>KÍCH ẨN</b> theo mốc cường hoá thấp nhất của 3 món:</div>
-      <div class="hv-tiers">${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : ''}">${hs.lv > i ? '✔' : '🔒'} ${esc(t.d)}</div>`).join('')}</div>
-      <div class="hv-pieces">${d.pieces.map(x => `<div class="hv-piece ${x.has ? 'has' : ''}">${icon(x.id)}<div><b class="r-divine-t">${esc(items[x.id] ? items[x.id].name.replace('Thần Khí · ', '') : x.id)}</b><div class="small">${x.has ? '✅ Đã có' : 'Chưa có'}</div>
-        <button class="btn small" data-hvex="${x.k}" ${d.frags >= d.fragEx ? '' : 'disabled'} title="Đổi bằng ${d.fragEx} Tinh Phách">Đổi ${d.fragEx} 💠</button></div></div>`).join('')}</div>
-      <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b> · 💠 Tinh Phách: <b>${fmt(d.frags)}</b>/${d.fragEx} · Tỉ lệ ra Thần Khí mỗi lượt: <b>${d.rate}%</b> · Bảo hiểm: còn <b style="color:#ffd76a">${d.left}</b> lượt chắc chắn ra Thần Khí</div>
+    const H = G.data.hvSet, hs = (G.me && G.me.stats && G.me.stats.hvSet) || { lv: 0 }, items = G.data.items;
+    b.querySelector('.hv-tabs').innerHTML = KS.map(k => { const p = d.pieces.find(x => x.k === k); return `<button class="hv-tab ${k === cur ? 'on' : ''}" data-hvk="${k}" style="--mc:${MC[k].a}">${icon(p.id)}<span>${esc(MC[k].name)}${p.has ? ' ✅' : ''}</span></button>`; }).join('');
+    b.querySelectorAll('[data-hvk]').forEach(x => x.onclick = () => { if (busy) return; cur = x.dataset.hvk; render(); });
+    const p = d.pieces.find(x => x.k === cur);
+    b.querySelector('.hv-body').innerHTML = `
+      <div class="hv-stat">Máy này ra: <b class="r-divine-t">${esc(items[p.id] ? items[p.id].name : p.id)}</b> · tỉ lệ <b>${d.rate}%</b> / lượt · bảo hiểm còn <b style="color:#ffd76a">${d.left}</b> lượt chắc chắn ra Thần Khí</div>
+      <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b> · 💠 Tinh Phách: <b>${fmt(d.frags)}</b>/${d.fragEx} <button class="btn small" data-hvex="${cur}" ${d.frags >= d.fragEx ? '' : 'disabled'}>Đổi món này (${d.fragEx} 💠)</button></div>
       <div class="hv-btns"><button class="btn primary" data-hvspin="1" ${busy ? 'disabled' : ''}>Quay x1 · ${d.cost[1]} 💎</button><button class="btn primary" data-hvspin="10" ${busy ? 'disabled' : ''}>Quay x10 · ${d.cost[10]} 💎</button></div>
-      ${res && res.length ? `<div class="hv-res">${res.map(r => r.gold ? `<div class="hv-r"><span style="font-size:26px">💰</span><small>${fmt(r.gold)}</small></div>` : `<div class="hv-r ${r.big ? 'big' : ''}">${icon(r.id)}<small>${r.q > 1 ? 'x' + r.q : esc((items[r.id] || {}).name || '').replace('Thần Khí · ', '')}</small></div>`).join('')}</div>` : ''}
-      <div class="small muted">Mỗi lượt kèm ${d.fragPer} Huyền Vũ Tinh Phách. Phần thưởng khác: Rương Thủ Lĩnh, Đá May Mắn, Thiên Tinh Thạch, Bảo Hiểm Phù, Huyền Tinh Thạch, Rương Bí Ẩn, Linh Thú Đan, ngân lượng. Mọi phần thưởng là đồ khoá. Vũ khí Huyền Vũ theo phái của bạn (đổi phái thì đổi theo).</div>`;
-    body.querySelectorAll('[data-hvspin]').forEach(x => x.onclick = () => {
+      <div class="hv-res" id="hv-res"></div>
+      <div class="hv-tiers"><b>Kích ẩn khi đeo đủ 3 món</b> (theo mốc cường hoá thấp nhất):${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : ''}">${hs.lv > i ? '✔' : '🔒'} ${esc(t.d)}</div>`).join('')}</div>
+      <div class="small muted">Mỗi lượt kèm ${d.fragPer} Huyền Vũ Tinh Phách. Phần thưởng khác: Rương Thủ Lĩnh, Đá May Mắn, Thiên Tinh Thạch, Bảo Hiểm Phù, Huyền Tinh Thạch, Rương Bí Ẩn, Linh Thú Đan, ngân lượng. Mọi phần thưởng là đồ khoá.</div>`;
+    b.querySelectorAll('[data-hvspin]').forEach(x => x.onclick = () => {
       const n = +x.dataset.hvspin;
-      if (n === 10 && !confirm(`Quay 10 lượt Huyền Vũ Bảo Hạp với ${d.cost[10]} Nguyên Bảo?`)) return;
-      busy = true; render(); b.querySelector('.hv-card').classList.add('spin');
-      setTimeout(() => emit('gacha', { op: 'spin', n }), 450);
-      setTimeout(() => { busy = false; }, 1500);
+      if (n === 10 && !confirm(`Quay 10 lượt máy ${MC[cur].name} với ${d.cost[10]} Nguyên Bảo?`)) return;
+      if ((d.knb | 0) < d.cost[n]) return UI.toast(`Cần ${d.cost[n]} Nguyên Bảo`, 'error');
+      busy = true; render();
+      anim = { t0: performance.now(), k: cur, phase: 'spin', res: null, big: false };
+      setTimeout(() => emit('gacha', { op: 'spin', n, k: cur }), 700);
+      setTimeout(() => { if (busy) { busy = false; render(); } }, 6000);
     });
-    body.querySelectorAll('[data-hvex]').forEach(x => x.onclick = () => { const p = d.pieces.find(y => y.k === x.dataset.hvex); if (confirm(`Đổi ${d.fragEx} Tinh Phách lấy ${items[p.id].name}?`)) emit('gacha', { op: 'ex', k: p.k }); });
+    body().querySelectorAll('[data-hvex]').forEach(x => x.onclick = () => { if (confirm(`Đổi ${d.fragEx} Tinh Phách lấy ${items[p.id].name}?`)) emit('gacha', { op: 'ex', k: cur }); });
+  }
+  const body = () => $('hv-box').querySelector('.hv-body');
+  function showRes(res) {
+    const el = $('hv-res'); if (!el) return;
+    const items = G.data.items;
+    el.innerHTML = res.map((r, i) => r.gold ? `<div class="hv-r" style="animation-delay:${i * 90}ms"><span style="font-size:26px">💰</span><small>${fmt(r.gold)}</small></div>`
+      : `<div class="hv-r ${r.big ? 'big' : ''}" style="animation-delay:${i * 90}ms">${icon(r.id)}<small>${r.q > 1 ? 'x' + r.q : esc((items[r.id] || {}).name || '').replace('Thần Khí · ', '')}</small></div>`).join('');
+  }
+  // vòng vẽ sân khấu: máy to + hiệu ứng
+  function loop() {
+    const cv = $('hv-cv'); if (!cv) return;
+    const g = cv.getContext('2d'), now = performance.now(), W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+    const gr = g.createRadialGradient(W / 2, H * 0.55, 10, W / 2, H * 0.55, W * 0.6); gr.addColorStop(0, 'rgba(58,208,168,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const k = (anim && anim.k) || cur;
+    const st = anim ? { t0: anim.t0, big: anim.big && anim.phase !== 'spin' } : null;
+    if (anim && anim.big && anim.phase === 'reveal') bigFx(g, W, H, now - anim.t1);
+    paint(g, k, W / 2, H - 22, 2.6, now, anim && anim.phase === 'spin' ? { t0: anim.t0, big: false } : st);
+    if (anim && anim.phase === 'reveal' && !anim.big && now - anim.t1 < 900) {   // trúng nhỏ: viên nang bật mở
+      const t = (now - anim.t1) / 900;
+      g.save(); g.translate(W / 2 + 26, H - 50 - t * 40); g.globalAlpha = 1 - t;
+      g.fillStyle = MC[k].a; g.beginPath(); g.arc(-t * 22, -t * 10, 10, Math.PI, 0); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(t * 22, t * 6, 10, 0, Math.PI); g.fill();
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillStyle = i % 2 ? '#fff' : MC[k].c; g.fillRect(Math.cos(a) * t * 60, Math.sin(a) * t * 60, 3, 3); }
+      g.restore();
+    }
+    requestAnimationFrame(loop);
+  }
+  // trúng lớn: tia sáng xoay + mưa kim tuyến + chữ lớn
+  const conf = [];
+  function bigFx(g, W, H, age) {
+    if (age > 4200) return;
+    const cx = W / 2, cy = H * 0.42;
+    g.save(); g.translate(cx, cy); g.rotate(age / 900);
+    for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = i % 2 ? 'rgba(255,215,90,.22)' : 'rgba(255,70,40,.18)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-18, -260); g.lineTo(18, -260); g.closePath(); g.fill(); }
+    g.restore();
+    if (age < 120) { g.fillStyle = `rgba(255,255,230,${1 - age / 120})`; g.fillRect(0, 0, W, H); }
+    if (conf.length < 70 && age < 2500) for (let i = 0; i < 3; i++) conf.push({ x: Math.random() * W, y: -10, vy: 1.5 + Math.random() * 2.5, vx: (Math.random() - 0.5) * 1.5, c: ['#ffd040', '#ff4a3a', '#fff', '#3ad0a8'][i % 4], r: Math.random() * 6 });
+    for (let i = conf.length - 1; i >= 0; i--) { const p = conf[i]; p.x += p.vx; p.y += p.vy; p.r += 0.2; g.fillStyle = p.c; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillRect(-3, -1.5, 6, 3); g.restore(); if (p.y > H + 10) conf.splice(i, 1); }
+  }
+  function bigBanner(res) {   // thẻ lớn giữa màn hình
+    const it = res.find(r => r.big), items = G.data.items; if (!it) return;
+    const o = document.createElement('div'); o.id = 'hv-win';
+    o.innerHTML = `<div class="hv-win-card"><div class="hv-win-t">✨ THẦN KHÍ HUYỀN VŨ ✨</div><img src="${UI.iconUrl(it.id)}" width="96" height="96"><div class="hv-win-n r-divine-t">${esc(items[it.id].name)}</div><div class="small">Chạm để tiếp tục</div></div>`;
+    document.body.appendChild(o); o.onclick = () => o.remove(); setTimeout(() => o.isConnected && o.remove(), 6000);
   }
   function onData(x) {
-    d = x; busy = false;
-    const b = $('hv-box'); if (b) b.querySelector('.hv-card').classList.remove('spin');
-    if (x.res && x.res.some(r => r.big) && window.GameAudio) try { GameAudio.sfx('enhOk'); } catch (e) { }
-    render(x.res);
+    d = x;
+    if (anim && x.res) {   // kết quả về: chờ máy quay xong rồi mở
+      const wait = Math.max(0, 1100 - (performance.now() - anim.t0));
+      setTimeout(() => {
+        anim.phase = 'reveal'; anim.t1 = performance.now(); anim.big = !!x.big; anim.res = x.res;
+        busy = false; render(); showRes(x.res);
+        if (window.GameAudio) try { GameAudio.sfx(x.big ? 'levelup' : 'enhOk'); } catch (e) { }
+        if (x.big) bigBanner(x.res);
+      }, wait);
+    } else { busy = false; render(); if (x.res) showRes(x.res); }
   }
-  const bind = () => { if (window.G && G.socket && !G.socket._hvBound) { G.socket._hvBound = 1; G.socket.on('gacha', onData); } };
+  function onFx(x) { if (MC[x.k]) fx[x.k] = { t0: performance.now(), big: !!x.big }; }
+  const bind = () => { if (window.G && G.socket && !G.socket._hvBound) { G.socket._hvBound = 1; G.socket.on('gacha', onData); G.socket.on('gachaFx', onFx); } };
   setInterval(bind, 1000);
-  window.Gacha = { open };
+  window.Gacha = { open, drawMachine };
 })();

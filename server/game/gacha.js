@@ -34,13 +34,13 @@ class Gacha {
     (c.inv || []).forEach(chk); Object.values(c.equip || {}).forEach(chk); ((c.bank && c.bank.items) || []).forEach(chk);
     return has;
   }
-  view(p, res) {
+  view(p, res, k) {
     const c = p.c, s = this.st(c), has = this.owned(c);
-    return { cost: COST, pity: PITY, left: Math.max(1, PITY - s.n), total: s.total, frags: U.countItem(c, 'hv_frag'), fragEx: FRAG_EX, fragPer: FRAG_PER, knb: c.knb | 0,
+    return { k: k || null, big: !!(res && res.some(r => r.big)), cost: COST, pity: PITY, left: Math.max(1, PITY - s.n), total: s.total, frags: U.countItem(c, 'hv_frag'), fragEx: FRAG_EX, fragPer: FRAG_PER, knb: c.knb | 0,
       pieces: PIECES.map(k => ({ k, id: pieceId(c, k), has: !!has[k] })), rate: POOL.find(x => x.k === 'piece').w / 100,
       pool: POOL.filter(x => x.k !== 'piece').map(x => ({ items: x.items, gold: x.gold })), res: res || null, hvSet: p.stats && p.stats.hvSet };
   }
-  send(p, res) { p.socket.emit('gacha', this.view(p, res)); }
+  send(p, res, k) { p.socket.emit('gacha', this.view(p, res, k)); }
   pickPiece(c) {
     const has = this.owned(c), miss = PIECES.filter(k => !has[k]);
     const list = miss.length ? miss : PIECES;
@@ -51,7 +51,8 @@ class Gacha {
     for (const x of POOL) { if ((r -= x.w) < 0) return x; }
     return POOL[POOL.length - 1];
   }
-  spin(p, n) {
+  spin(p, n, k) {
+    if (!PIECES.includes(k)) k = null;   // máy nào ra món đó; không chọn máy (nút ở Kỳ Trân) thì ưu tiên món còn thiếu
     const c = p.c, w = this.w, cost = COST[n];
     if (!cost) return;
     if (p.trade) return w.toast(p, 'Đang giao dịch', 'error');
@@ -64,7 +65,7 @@ class Gacha {
       let x = this.roll();
       if (s.n >= PITY) x = POOL[0];   // bảo hiểm
       if (x.k === 'piece') {
-        const k = this.pickPiece(c), id = pieceId(c, k);
+        const pk = k || this.pickPiece(c), id = pieceId(c, pk);
         s.n = 0; s.got++;
         add(id, 1); res.push({ id, q: 1, big: 1 });
         w.features.brag(`🐢 ${c.name} quay Huyền Vũ Bảo Hạp nhận được [${ITEMS[id].name}]!`);
@@ -74,9 +75,11 @@ class Gacha {
       add('hv_frag', FRAG_PER);
     }
     w.giveReward(p, give, `🐢 Huyền Vũ Bảo Hạp x${n}`, { bind: true });
+    // máy quay trên bản đồ sáng lên cho người xung quanh thấy (trúng Thần Khí: ánh đỏ rực)
+    w.io.to('map:' + p.mapId).emit('gachaFx', { k: k || 'wp', big: res.some(r => r.big) ? 1 : 0, name: c.name });
     w.db.log('gacha', `${c.name} quay Huyền Vũ Bảo Hạp x${n} (−${cost} Nguyên Bảo)`, { user: p.userId });
     p.dirtyMe = true; w.db.markDirty();
-    this.send(p, res);
+    this.send(p, res, k);
   }
   exchange(p, k) {
     const c = p.c, w = this.w;
@@ -92,8 +95,8 @@ class Gacha {
   }
   action(p, d) {
     if (!d) return;
-    if (d.op === 'view') return this.send(p);
-    if (d.op === 'spin') return this.spin(p, d.n === 10 ? 10 : 1);
+    if (d.op === 'view') return this.send(p, null, d.k);
+    if (d.op === 'spin') return this.spin(p, d.n === 10 ? 10 : 1, d.k);
     if (d.op === 'ex') return this.exchange(p, d.k);
   }
 }

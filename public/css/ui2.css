@@ -1071,3 +1071,21 @@ body.xmas #hud-status { box-shadow: 0 0 0 2px rgba(210,50,50,.65), 0 0 12px rgba
 #hv-box .hv-r.big { background: radial-gradient(circle, rgba(255,60,60,.45), rgba(255,200,80,.15)); box-shadow: 0 0 12px rgba(255,80,60,.7); }
 @media (max-width: 560px) { #hv-box .hv-pieces { grid-template-columns: 1fr; } #hv-box .hv-res { grid-template-columns: repeat(4, 1fr); } }
 #buff-line .bl-noel { pointer-events: auto; cursor: pointer; color: #fff; background: linear-gradient(90deg, rgba(200,30,30,.75), rgba(40,140,60,.75)) !important; border: 1px solid rgba(255,255,255,.6); }
+/* máy quay Huyền Vũ: tab chọn máy, sân khấu, hiệu ứng trúng */
+#hv-box .hv-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 14px 0; }
+#hv-box .hv-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.3); color: #cfe; font-size: 11px; cursor: pointer; }
+#hv-box .hv-tab.on { border-color: var(--mc); box-shadow: 0 0 10px var(--mc) inset; color: #fff; }
+#hv-box .hv-tab img { width: 32px; height: 32px; }
+#hv-box .hv-stage { padding: 4px 14px 0; }
+#hv-box #hv-cv { display: block; width: 100%; height: auto; aspect-ratio: 440/300; max-height: 34vh; object-fit: contain; border-radius: 10px; background: radial-gradient(ellipse at 50% 90%, #1d3a3a, #0a1218 70%); }
+#hv-box .hv-r { animation: hvPop .45s cubic-bezier(.3,1.6,.5,1) both; position: relative; }
+#hv-box .hv-r.big { animation: hvPop .45s cubic-bezier(.3,1.6,.5,1) both, hvGlow 1s ease-in-out infinite alternate; }
+@keyframes hvPop { from { transform: scale(.2) translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hvGlow { from { box-shadow: 0 0 8px rgba(255,80,60,.6); } to { box-shadow: 0 0 22px rgba(255,210,80,.95); } }
+#hv-win { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(255,200,80,.35), rgba(40,0,0,.75)); animation: hvFade .3s; cursor: pointer; }
+#hv-win .hv-win-card { text-align: center; padding: 22px 30px; border-radius: 16px; border: 2px solid #ffd76a; background: linear-gradient(170deg, #3a0c0c, #1a0a14); box-shadow: 0 0 40px rgba(255,90,60,.8); animation: hvPop .6s cubic-bezier(.3,1.6,.5,1) both; color: #fff; }
+#hv-win .hv-win-t { font-size: 20px; font-weight: bold; color: #ffd76a; letter-spacing: 2px; text-shadow: 0 0 10px #ff5a3a; margin-bottom: 10px; }
+#hv-win img { filter: drop-shadow(0 0 14px #ffd040); animation: hvGlowImg 1.2s ease-in-out infinite alternate; }
+#hv-win .hv-win-n { font-size: 17px; font-weight: bold; margin: 8px 0; }
+@keyframes hvGlowImg { from { transform: scale(1); } to { transform: scale(1.1); } }
+@keyframes hvFade { from { opacity: 0; } }

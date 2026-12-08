@@ -7,6 +7,8 @@ const CHANGELOG = [
       '👀 Có người xem thông tin nhân vật của bạn thì bạn nhận thông báo "… đang xem thông tin của bạn". Cài đặt → Chung có tuỳ chọn ẩn trang bị với người khác.',
       '🎄 Nút Giáng Sinh thu gọn thành nhãn "🎄 Giáng Sinh ▸" dưới tên bản đồ (bấm để mở bảng quà), không còn che màn hình.',
       '🐢 Huyền Vũ Bảo Hạp (Kỳ Trân Các → tab Nguyên Bảo): quay 30 💎 / lượt, 270 💎 / 10 lượt để săn bộ Thần Khí Huyền Vũ – vũ khí theo phái + Hộ Tâm Liên + Quy Giáp Giới, chủ về Sinh lực và Phòng thủ. Mỗi lượt kèm 2 Tinh Phách (đủ 250 đổi 1 món tuỳ chọn), quay đủ 150 lượt chắc chắn ra Thần Khí.',
+      '🎰 Quảng trường Tương Dương có 3 Máy Quay Huyền Vũ (Thần Binh · Hộ Tâm Liên · Quy Giáp Giới): mỗi máy ra đúng món Thần Khí của máy đó. Có hiệu ứng quay, viên nang bật mở khi trúng quà, trúng Thần Khí thì máy rực sáng cho cả bản đồ thấy.',
+      '🎄 Dời bớt đồ trang trí Noel ở thành cho quảng trường rộng rãi, đồ trang trí không còn đè lên NPC.',
       '✨ Đeo đủ 3 món Huyền Vũ mở KÍCH ẨN theo mốc cường hoá thấp nhất: +9 / +12 / +15 – tăng Sinh lực, Phòng thủ, Giảm sát thương, Phản đòn.',
       '🎅 Áo Giáng Sinh vẽ lại: mũ Noel quả bông trắng, áo choàng đỏ viền lông trắng, khăn quàng xanh – phái nào mặc cũng được.',
       '🎲 Tẩy Linh Phù giảm giá còn 20 💎.'

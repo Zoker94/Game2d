@@ -2104,6 +2104,7 @@ class World {
     if (npc.action === 'cloak') out.cloak = this.cloakView(p);
     if (npc.action === 'cockfight' && this.cockfight) setTimeout(() => this.cockfight.send(p), 0);   // bảng Trường Gà
     if (npc.action === 'guide') out.guide = require('../data/guide').guide();   // Bia Chỉ Dẫn Giang Hồ
+    if (npc.action === 'gacha') out.gk = npc.gk;   // máy quay Huyền Vũ: mở bảng quay đúng máy
     if (npc.action === 'market') out.market = this.market.view(p.userId, p.userId) || { mine: true, none: true, tokens: U.countItem(p.c, 'stall_token') };
     if (npc.action === 'channel') out.channels = this.channelsView(p);
     if (npc.action === 'teleport') {

@@ -10,7 +10,7 @@
   let on = false, img = null, meta = null, loading = false;
   const decoCache = new Map();   // khoá bản đồ -> { list, grid }
   const icons = {};
-  const G4 = 48 * 4;
+  const G4 = 64 * 4;
 
   function active() { return !!(window.G && G.events && G.events.list && G.events.list.some(e => e.key === 'noel' && e.active)); }
   function ensure() {
@@ -45,21 +45,20 @@
 
   // ----- trang trí bản đồ -----
   function rng(seed) { let s = 0; for (const ch of String(seed)) s = (s * 31 + ch.charCodeAt(0)) >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-  const TOWN = ['tree', 'sign', 'house', 'stall', 'tree_house', 'stall', 'sleigh_gifts', 'santa', 'snowman', 'reindeer', 'elf', 'deer_gift', 'penguin', 'polar_bear', 'snowman', 'globe', 'igloo', 'fireplace',
-    'chimney', 'sleigh', 'skis', 'gift_red', 'gift_green', 'gift_white', 'gift_red', 'gift_green',
-    'lamp', 'lamp', 'lamp', 'lamp', 'lamp', 'lamp', 'lamp', 'lamp', 'ornament_post', 'ornament_post', 'ornament_post', 'ornament_post',
-    'snow_tree', 'snow_tree', 'snow_tree', 'snow_tree', 'snow_tree', 'snow_tree', 'snow_tree', 'snow_tree', 'snow_trees', 'snow_trees', 'snow_trees', 'snow_trees', 'fence', 'fence', 'fence', 'fence'];
+  const TOWN = ['tree', 'sign', 'house', 'stall', 'tree_house', 'sleigh_gifts', 'santa', 'snowman', 'reindeer', 'elf', 'deer_gift', 'penguin', 'polar_bear', 'globe',
+    'gift_red', 'gift_green', 'gift_white', 'lamp', 'lamp', 'lamp', 'lamp', 'ornament_post', 'ornament_post',
+    'snow_tree', 'snow_tree', 'snow_tree', 'snow_tree', 'snow_trees', 'snow_trees', 'fence', 'fence'];   // bớt đồ ở thành để quảng trường máy quay Huyền Vũ rộng rãi
   const FIELD = ['snow_tree', 'snow_trees', 'snowman', 'lamp', 'snow_tree', 'ornament_post', 'fence', 'snow_trees', 'gift_red', 'snow_tree', 'penguin', 'lamp', 'snow_tree', 'gift_green', 'snow_trees', 'reindeer', 'igloo', 'snow_tree'];
   const BIG = { tree: 2.6, house: 3, stall: 2.6, tree_house: 2.8, sleigh_gifts: 2, igloo: 2, fireplace: 2, snow_trees: 2, snow_tree: 1.6, sign: 1.6, fence: 1.6, sleigh: 1.8 };
   function build(m) {
     const key = m.key || m.id;
     if (decoCache.has(key)) return decoCache.get(key);
-    const T = 48, R = rng(key), out = [];
+    const T = 64, R = rng(key), out = [];
     const town = !!(m.safe || m.town || m.sect);
     if (!m.instance && m.tiles) {
       const solid = G.solid || new Set(), tall = (window.Sprites && Sprites.TALL) || new Set();
       const block = (x, y) => x < 1 || y < 1 || x >= m.w - 1 || y >= m.h - 1 || solid.has(m.tiles[y * m.w + x]) || tall.has(m.tiles[y * m.w + x]) || (window.WorldArt && WorldArt.buildingAt && WorldArt.buildingAt(x, y));
-      const avoid = [...(m.npcs || []).map(n => [n.x, n.y, 2.4]), ...(m.portals || []).map(p => [p.x, p.y, 3.2])];
+      const avoid = [...(m.npcs || []).map(n => [n.x, n.y, n.id && n.id.startsWith('hv_may') ? 3.6 : 2.4, n.id && n.id.startsWith('hv_may')]), ...(m.portals || []).map(p => [p.x, p.y, 3.2])];
       let cx = m.w / 2, cy = m.h / 2;
       if (town && m.npcs && m.npcs.length) { cx = m.npcs.reduce((a, n) => a + n.x, 0) / m.npcs.length; cy = m.npcs.reduce((a, n) => a + n.y, 0) / m.npcs.length; }
       const cand = [];
@@ -69,7 +68,7 @@
         cand.push([x, y, town ? Math.hypot(x - cx, y - cy) + R() * 6 : R()]);
       }
       cand.sort((a, b) => a[2] - b[2]);
-      const names = town ? (m.sect ? TOWN.slice(0, 30) : TOWN) : FIELD.slice(0, Math.max(8, Math.min(FIELD.length, Math.round(m.w * m.h / 260))));
+      const names = town ? (m.sect ? TOWN.slice(0, 24) : TOWN) : FIELD.slice(0, Math.max(8, Math.min(FIELD.length, Math.round(m.w * m.h / 260))));
       let ci = 0;
       for (const n of names) {
         const need = BIG[n] || 1.25;
@@ -77,6 +76,7 @@
           const [x, y] = cand[ci];
           if (out.some(d => Math.hypot(d.tx - x, d.ty - y) < Math.max(need, d.need))) continue;
           if (need >= 2 && (block(x - 1, y) || block(x + 1, y))) continue;   // đồ to: cần chỗ rộng
+          if (need >= 1.6 && avoid.some(([ax, ay, r, hv]) => hv && Math.hypot(ax - x, ay - y) < r + need * 1.4)) continue;   // đồ to không che máy quay
           out.push({ n, tx: x, ty: y, need, x: (x + 0.5) * T + (R() - 0.5) * 12, y: (y + 0.85) * T, ph: R() * 6, fl: R() < 0.5 });
           ci++; break;
         }
@@ -145,5 +145,5 @@
     return (icons[name] = c);
   }
   function iconUrl(name) { const c = icon(name); return c ? c.toDataURL() : ''; }
-  window.Xmas = { sync, collect, draw, drawMon, icon, iconUrl, ready: () => !!img, get on() { return on; } };
+  window.Xmas = { sync, build, collect, draw, drawMon, icon, iconUrl, ready: () => !!img, get on() { return on; } };
 })();

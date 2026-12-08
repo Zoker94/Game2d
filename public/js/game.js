@@ -535,7 +535,7 @@
     s.on('potCd', d => { G.potCd[d.kind] = performance.now() + d.ms; G.potCdTot[d.kind] = d.ms; });
     s.on('noPot', d => { const now = performance.now(); if (!G.noPot[d.kind] || G.noPot[d.kind] < now) UI.toast(d.kind === 'mp' ? '⚠️ Hết bình nội lực! Hãy mua thêm ở Hiệu Thuốc.' : '⚠️ Hết bình máu! Hãy mua thêm ở Hiệu Thuốc.', 'error'); G.noPot[d.kind] = now + 20000; });
     s.on('dropDel', id => G.drops.delete(id));
-    s.on('npc', d => { if (d.action === 'channel') return showChannels(d.channels); if (d.action === 'guide') return Guide.open(d); UI.openNpc(d); });   // Bia Chuyển Khu: mở thẳng bảng chọn khu
+    s.on('npc', d => { if (d.action === 'channel') return showChannels(d.channels); if (d.action === 'guide') return Guide.open(d); if (d.action === 'gacha' && window.Gacha) return Gacha.open(d.gk); UI.openNpc(d); });   // Bia Chuyển Khu: mở thẳng bảng chọn khu
     s.on('renameFreeUsed', () => UI.renameFreeUsed());
     s.on('guild', d => UI.onGuild(d));
     s.on('lb', d => UI.onLeaderboard(d));
@@ -1775,9 +1775,12 @@
         const n = it.n, nx = (n.x + 0.5) * TILE, ny = (n.y + 0.5) * TILE;
         const dxp = G.self.x - nx, dyp = G.self.y - (ny + 20);
         const near = Math.hypot(dxp, dyp) < TILE * 3.5, side = near && Math.abs(dxp) > Math.abs(dyp) * 1.2;
-        const nf = n.id === 'khu_bia' || n.id === 'chi_dan' ? null : Assets.npcFrame(n.id, Math.floor(now / 320 + n.x) % 4, side);
+        const hvm = n.id.startsWith('hv_may_') && window.Gacha;
+        const nf = n.id === 'khu_bia' || n.id === 'chi_dan' || hvm ? null : Assets.npcFrame(n.id, Math.floor(now / 320 + n.x) % 4, side);
         let ntop = ny - 50;
-        if (n.id === 'chi_dan') {   // Bia Chỉ Dẫn Giang Hồ: bia đá đội trên lưng rùa, ánh vàng nhấp nháy cho người mới để ý
+        if (hvm) {   // máy quay Huyền Vũ Bảo Hạp (public/js/gacha.js)
+          const t = Gacha.drawMachine(ctx, n, nx, ny, now); if (t != null) ntop = t;
+        } else if (n.id === 'chi_dan') {   // Bia Chỉ Dẫn Giang Hồ: bia đá đội trên lưng rùa, ánh vàng nhấp nháy cho người mới để ý
           const st = guideStele(), w = st.width / 2, h = st.height / 2, by = ny + 26 - h;
           const pl = 0.5 + 0.5 * Math.sin(now / 600);
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.18 + pl * 0.14;
@@ -1804,7 +1807,7 @@
           ctx.restore();
           ntop = fy - 76;
         } else ctx.drawImage(Sprites.npcSprite(n.sprite, n.color, 0), nx - 32, ny - 44);
-        label(nx, ntop, n.id === 'khu_bia' ? `Chuyển Khu (đang Khu ${G.map.ch || 1})` : n.name, n.id === 'khu_bia' ? '#9fe3ff' : n.id === 'chi_dan' ? '#ffd76a' : '#7fffd4', 12, true);
+        label(nx, ntop, n.id === 'khu_bia' ? `Chuyển Khu (đang Khu ${G.map.ch || 1})` : n.name, n.id === 'khu_bia' ? '#9fe3ff' : n.id === 'chi_dan' ? '#ffd76a' : hvm ? '#ffb070' : '#7fffd4', 12, true);
         const tut = G.me && G.me.tutorial;
         if (Story.wantsNpc(n.id) || (tut && !tut.done && ((tut.type === 'talk' && tut.npc === n.id) || (tut.type === 'buy' && n.action === 'shop') || (tut.type === 'daily' && n.id === 'su_gia')))) {
           const by = Math.sin(now / 200) * 4;
