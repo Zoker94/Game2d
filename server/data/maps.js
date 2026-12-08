@@ -53,7 +53,7 @@ const MAP_DEFS = {
       { id: 'ct_thanh_quan', x: 24, y: 21 },
       { id: 'dau_bep', x: 29, y: 19 },
       { id: 'chu_truong_ga', x: 31, y: 21 },
-      { id: 'chi_dan', x: 17, y: 13 }, { id: 'hv_may_wp', x: 14, y: 16 }, { id: 'hv_may_amulet', x: 18, y: 16 }, { id: 'hv_may_ring', x: 22, y: 16 },   // máy quay Huyền Vũ
+      { id: 'chi_dan', x: 17, y: 13 }, { id: 'hv_may_wp', x: 4, y: 16 }, { id: 'hv_may_amulet', x: 19, y: 5 }, { id: 'hv_may_ring', x: 31, y: 16 },   // 3 máy quay Huyền Vũ: cổng Tây · phía Bắc · cổng Đông
       { id: 'pho_ban',    x: 26, y: 15 }
     ],
     spawns: []

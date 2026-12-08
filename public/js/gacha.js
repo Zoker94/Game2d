@@ -96,8 +96,21 @@
   function drawMachine(ctx, n, nx, ny, now) {
     const k = n.id.replace('hv_may_', '');
     if (!MC[k]) return null;
-    paint(ctx, k, nx, ny + 22, 1.3, now, fx[k]);
-    return ny + 22 - 132;
+    const st = fx[k], top = ny + 22 - 132;
+    paint(ctx, k, nx, ny + 22, 1.3, now, st);
+    ctx.save(); ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+    const ms = d && d.ms && d.ms[k];   // số lần mình đã quay máy này (sau lần mở bảng gần nhất)
+    ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ffd76a';
+    const t1 = ms ? `Bạn: ${ms.n}/${d.pity} · bấm để quay 5💎` : 'Bấm để quay · 5💎 / lượt';
+    ctx.strokeText(t1, nx, ny + 40); ctx.fillText(t1, nx, ny + 40);
+    if (st && st.name && now - st.t0 < 2600) {   // ai vừa quay: chữ bay lên
+      const a = (now - st.t0) / 2600;
+      ctx.globalAlpha = 1 - a; ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = st.big ? '#ff6a4a' : '#bff8ea';
+      const t2 = st.big ? `🎉 ${st.name} trúng Thần Khí!` : `${st.name} quay x${st.n || 1}`;
+      ctx.strokeText(t2, nx, top - 18 - a * 26); ctx.fillText(t2, nx, top - 18 - a * 26);
+    }
+    ctx.restore();
+    return top;
   }
 
   // ---------- bảng quay ----------
@@ -121,14 +134,16 @@
     const H = G.data.hvSet, hs = (G.me && G.me.stats && G.me.stats.hvSet) || { lv: 0 }, items = G.data.items;
     b.querySelector('.hv-tabs').innerHTML = KS.map(k => { const p = d.pieces.find(x => x.k === k); return `<button class="hv-tab ${k === cur ? 'on' : ''}" data-hvk="${k}" style="--mc:${MC[k].a}">${icon(p.id)}<span>${esc(MC[k].name)}${p.has ? ' ✅' : ''}</span></button>`; }).join('');
     b.querySelectorAll('[data-hvk]').forEach(x => x.onclick = () => { if (busy) return; cur = x.dataset.hvk; render(); });
-    const p = d.pieces.find(x => x.k === cur);
+    const p = d.pieces.find(x => x.k === cur), ms = (d.ms && d.ms[cur]) || { n: 0, t: 0, g: 0, left: d.pity };
     b.querySelector('.hv-body').innerHTML = `
-      <div class="hv-stat">Máy này ra: <b class="r-divine-t">${esc(items[p.id] ? items[p.id].name : p.id)}</b> · tỉ lệ <b>${d.rate}%</b> / lượt · bảo hiểm còn <b style="color:#ffd76a">${d.left}</b> lượt chắc chắn ra Thần Khí</div>
+      <div class="hv-stat">Máy này ra: <b class="r-divine-t">${esc(items[p.id] ? items[p.id].name : p.id)}</b> · tỉ lệ trúng <b>${d.rate}%</b> / lượt</div>
+      <div class="hv-count"><div class="hv-cn"><span>🎰 Đã quay</span><b>${fmt(ms.t)}</b><small>lần</small></div><div class="hv-cn"><span>🏆 Đã trúng</span><b>${fmt(ms.g)}</b><small>Thần Khí</small></div><div class="hv-cn hot"><span>🛡 Còn</span><b>${ms.left}</b><small>lần chắc chắn trúng</small></div></div>
+      <div class="hv-pity"><i style="width:${Math.min(100, ms.n / d.pity * 100)}%"></i><span>Bảo hiểm ${ms.n}/${d.pity} – quay đủ ${d.pity} lần chưa trúng thì lần thứ ${d.pity} chắc chắn ra Thần Khí</span></div>
       <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b> · 💠 Tinh Phách: <b>${fmt(d.frags)}</b>/${d.fragEx} <button class="btn small" data-hvex="${cur}" ${d.frags >= d.fragEx ? '' : 'disabled'}>Đổi món này (${d.fragEx} 💠)</button></div>
       <div class="hv-btns"><button class="btn primary" data-hvspin="1" ${busy ? 'disabled' : ''}>Quay x1 · ${d.cost[1]} 💎</button><button class="btn primary" data-hvspin="10" ${busy ? 'disabled' : ''}>Quay x10 · ${d.cost[10]} 💎</button></div>
       <div class="hv-res" id="hv-res"></div>
       <div class="hv-tiers"><b>Kích ẩn khi đeo đủ 3 món</b> (theo mốc cường hoá thấp nhất):${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : ''}">${hs.lv > i ? '✔' : '🔒'} ${esc(t.d)}</div>`).join('')}</div>
-      <div class="small muted">Mỗi lượt kèm ${d.fragPer} Huyền Vũ Tinh Phách. Phần thưởng khác: Rương Thủ Lĩnh, Đá May Mắn, Thiên Tinh Thạch, Bảo Hiểm Phù, Huyền Tinh Thạch, Rương Bí Ẩn, Linh Thú Đan, ngân lượng. Mọi phần thưởng là đồ khoá.</div>`;
+      <div class="small muted">Mỗi lượt kèm ${d.fragPer} Huyền Vũ Tinh Phách. Quà khác: ngân lượng, Huyền Tinh Thạch, Linh Thú Đan, Tinh Phách, Rương Bí Ẩn; hiếm: Thiên Tinh Thạch, Đá May Mắn, Bảo Hiểm Phù, Rương Thủ Lĩnh. Mỗi máy đếm bảo hiểm riêng. Mọi phần thưởng là đồ khoá.</div>`;
     b.querySelectorAll('[data-hvspin]').forEach(x => x.onclick = () => {
       const n = +x.dataset.hvspin;
       if (n === 10 && !confirm(`Quay 10 lượt máy ${MC[cur].name} với ${d.cost[10]} Nguyên Bảo?`)) return;
@@ -182,7 +197,7 @@
   function bigBanner(res) {   // thẻ lớn giữa màn hình
     const it = res.find(r => r.big), items = G.data.items; if (!it) return;
     const o = document.createElement('div'); o.id = 'hv-win';
-    o.innerHTML = `<div class="hv-win-card"><div class="hv-win-t">✨ THẦN KHÍ HUYỀN VŨ ✨</div><img src="${UI.iconUrl(it.id)}" width="96" height="96"><div class="hv-win-n r-divine-t">${esc(items[it.id].name)}</div><div class="small">Chạm để tiếp tục</div></div>`;
+    o.innerHTML = `<div class="hv-win-card"><div class="hv-win-t">✨ THẦN KHÍ HUYỀN VŨ ✨</div><img src="${UI.iconUrl(it.id)}" width="96" height="96"><div class="hv-win-n r-divine-t">${esc(items[it.id].name)}</div>${it.at ? `<div class="small" style="color:#ffd76a">Trúng ở lần quay thứ ${it.at} của máy này</div>` : ''}<div class="small">Chạm để tiếp tục</div></div>`;
     document.body.appendChild(o); o.onclick = () => o.remove(); setTimeout(() => o.isConnected && o.remove(), 6000);
   }
   function onData(x) {
@@ -197,7 +212,7 @@
       }, wait);
     } else { busy = false; render(); if (x.res) showRes(x.res); }
   }
-  function onFx(x) { if (MC[x.k]) fx[x.k] = { t0: performance.now(), big: !!x.big }; }
+  function onFx(x) { if (MC[x.k]) fx[x.k] = { t0: performance.now(), big: !!x.big, name: x.name, n: x.n | 0 }; }
   const bind = () => { if (window.G && G.socket && !G.socket._hvBound) { G.socket._hvBound = 1; G.socket.on('gacha', onData); G.socket.on('gachaFx', onFx); } };
   setInterval(bind, 1000);
   window.Gacha = { open, drawMachine };

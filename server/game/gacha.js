@@ -1,32 +1,38 @@
 // 🐢 Huyền Vũ Bảo Hạp – quay bằng Nguyên Bảo để săn bộ Thần Khí Huyền Vũ (vũ khí theo phái + dây chuyền + nhẫn, data/items.js HV_SET).
-//  - 1 lượt 30 Nguyên Bảo, 10 lượt 270 (tính vào Tích Tiêu). Mọi phần thưởng là đồ khoá.
-//  - Mỗi lượt: rơi 1 món theo bảng POOL (Thần Khí ~0,8%) và luôn kèm 2 Huyền Vũ Tinh Phách.
-//  - Bảo hiểm: quay đủ PITY lượt chưa ra Thần Khí thì lượt tiếp theo chắc chắn ra; Thần Khí ưu tiên món còn thiếu.
+//  - 3 máy (k = wp | amulet | ring) đặt 3 nơi ở Tương Dương, máy nào ra đúng món của máy đó.
+//  - 1 lượt 5 Nguyên Bảo, 10 lượt 50 (tính vào Tích Tiêu). Mọi phần thưởng là đồ khoá.
+//  - Mỗi lượt: rơi 1 món theo bảng POOL (Thần Khí 5%) và luôn kèm FRAG_PER Huyền Vũ Tinh Phách.
+//  - Bảo hiểm riêng từng máy: lượt thứ PITY chưa ra Thần Khí thì chắc chắn ra.
 //  - Đổi Tinh Phách: FRAG_EX Tinh Phách = 1 món Thần Khí tuỳ chọn.
-// Dữ liệu nhân vật: c.hvg = { n: số lượt từ lần ra Thần Khí gần nhất, total, got }
+// Dữ liệu nhân vật: c.hvg = { total, got, m: { wp|amulet|ring: { n: số lượt từ lần ra gần nhất, t: tổng lượt máy đó, g: số lần ra } } }
 const U = require('./util');
 const { ITEMS } = require('../data/items');
 
-const COST = { 1: 30, 10: 270 };
-const PITY = 150, FRAG_PER = 2, FRAG_EX = 250;
-const POOL = [   // trọng số trên 10.000
-  { k: 'piece', w: 80 },
-  { k: 'boss', w: 300, items: [['boss_chest', 1]] },
-  { k: 'luck', w: 150, items: [['lucky_stone', 1]] },
-  { k: 'stone2', w: 400, items: [['stone2', 2]] },
-  { k: 'insure', w: 250, items: [['insure', 1]] },
-  { k: 'frag', w: 1400, items: [['hv_frag', 6]] },
-  { k: 'stone', w: 1200, items: [['stone', 5]] },
-  { k: 'chest', w: 1000, items: [['lucky_chest', 1]] },
-  { k: 'pet', w: 1200, items: [['pet_food', 3]] },
-  { k: 'gold', w: 4020, gold: 30000 }
+const COST = { 1: 5, 10: 50 };
+const PITY = 100, FRAG_PER = 1, FRAG_EX = 200;
+const POOL = [   // trọng số trên 10.000 (1 lượt = 5 Nguyên Bảo nên quà quý để rất hiếm)
+  { k: 'piece', w: 500 },
+  { k: 'boss', w: 50, items: [['boss_chest', 1]] },
+  { k: 'luck', w: 50, items: [['lucky_stone', 1]] },
+  { k: 'insure', w: 50, items: [['insure', 1]] },
+  { k: 'stone2', w: 100, items: [['stone2', 1]] },
+  { k: 'chest', w: 300, items: [['lucky_chest', 1]] },
+  { k: 'frag', w: 1500, items: [['hv_frag', 2]] },
+  { k: 'stone', w: 1500, items: [['stone', 1]] },
+  { k: 'pet', w: 1450, items: [['pet_food', 1]] },
+  { k: 'gold', w: 4500, gold: 5000 }
 ];
+const MNAME = { wp: 'Thần Binh', amulet: 'Hộ Tâm Liên', ring: 'Quy Giáp Giới' };
 const PIECES = ['wp', 'amulet', 'ring'];
 const pieceId = (c, k) => k === 'wp' ? `hv_wp_${c.cls}` : k === 'amulet' ? 'hv_amulet' : 'hv_ring';
 
 class Gacha {
   constructor(world) { this.w = world; world.gacha = this; }
-  st(c) { return c.hvg || (c.hvg = { n: 0, total: 0, got: 0 }); }
+  st(c) {
+    const s = c.hvg || (c.hvg = { total: 0, got: 0 });
+    if (!s.m) { s.m = {}; for (const k of PIECES) s.m[k] = { n: 0, t: 0, g: 0 }; if (s.n) s.m.wp.n = Math.min(PITY - 1, s.n); delete s.n; }   // dữ liệu cũ: lượt bảo hiểm dồn vào máy Thần Binh
+    return s;
+  }
   // đang có món nào (túi, đang mặc, kho)
   owned(c) {
     const has = {};
@@ -36,7 +42,8 @@ class Gacha {
   }
   view(p, res, k) {
     const c = p.c, s = this.st(c), has = this.owned(c);
-    return { k: k || null, big: !!(res && res.some(r => r.big)), cost: COST, pity: PITY, left: Math.max(1, PITY - s.n), total: s.total, frags: U.countItem(c, 'hv_frag'), fragEx: FRAG_EX, fragPer: FRAG_PER, knb: c.knb | 0,
+    const ms = Object.fromEntries(PIECES.map(x => [x, { n: s.m[x].n, t: s.m[x].t, g: s.m[x].g, left: Math.max(1, PITY - s.m[x].n) }]));
+    return { k: k || null, big: !!(res && res.some(r => r.big)), cost: COST, pity: PITY, ms, total: s.total, frags: U.countItem(c, 'hv_frag'), fragEx: FRAG_EX, fragPer: FRAG_PER, knb: c.knb | 0,
       pieces: PIECES.map(k => ({ k, id: pieceId(c, k), has: !!has[k] })), rate: POOL.find(x => x.k === 'piece').w / 100,
       pool: POOL.filter(x => x.k !== 'piece').map(x => ({ items: x.items, gold: x.gold })), res: res || null, hvSet: p.stats && p.stats.hvSet };
   }
@@ -52,32 +59,35 @@ class Gacha {
     return POOL[POOL.length - 1];
   }
   spin(p, n, k) {
-    if (!PIECES.includes(k)) k = null;   // máy nào ra món đó; không chọn máy (nút ở Kỳ Trân) thì ưu tiên món còn thiếu
+    if (!PIECES.includes(k)) k = 'wp';   // máy nào ra món đó
     const c = p.c, w = this.w, cost = COST[n];
     if (!cost) return;
     if (p.trade) return w.toast(p, 'Đang giao dịch', 'error');
     if (c.inv.length + 3 > U.invSize(c)) return w.toast(p, 'Túi đồ sắp đầy – dọn bớt rồi quay', 'error');
     if (!w.payKnb(c, cost)) return w.toast(p, `Cần ${cost} Nguyên Bảo`, 'error');
-    const s = this.st(c), res = [], give = { gold: 0, items: [] };
+    const s = this.st(c), m = s.m[k], res = [], give = { gold: 0, items: [] };
     const add = (id, q) => { const f = give.items.find(x => x[0] === id); if (f) f[1] += q; else give.items.push([id, q]); };
     for (let i = 0; i < n; i++) {
-      s.n++; s.total++;
+      m.n++; m.t++; s.total++;
       let x = this.roll();
-      if (s.n >= PITY) x = POOL[0];   // bảo hiểm
+      const pity = m.n >= PITY;
+      if (pity) x = POOL[0];   // bảo hiểm
       if (x.k === 'piece') {
-        const pk = k || this.pickPiece(c), id = pieceId(c, pk);
-        s.n = 0; s.got++;
-        add(id, 1); res.push({ id, q: 1, big: 1 });
-        w.features.brag(`🐢 ${c.name} quay Huyền Vũ Bảo Hạp nhận được [${ITEMS[id].name}]!`);
-        w.db.log('gacha', `${c.name} ra ${ITEMS[id].name} (lượt ${s.total})`, { user: p.userId });
+        const id = pieceId(c, k), at = m.t, gap = m.n;
+        m.n = 0; m.g++; s.got++;
+        add(id, 1); res.push({ id, q: 1, big: 1, at: m.t });
+        w.features.brag(`🎰 ${c.name} quay Máy ${MNAME[k]} lần thứ ${at}${pity ? ' (bảo hiểm)' : ''} trúng [${ITEMS[id].name}]!`);
+        w.db.log('gacha', `${c.name} ra ${ITEMS[id].name} (máy ${MNAME[k]}, lượt thứ ${at}, ${gap} lượt kể từ lần trúng trước)`, { user: p.userId });
       } else if (x.gold) { give.gold += x.gold; res.push({ gold: x.gold }); }
       else for (const [id, q] of x.items) { add(id, q); res.push({ id, q }); }
       add('hv_frag', FRAG_PER);
     }
-    w.giveReward(p, give, `🐢 Huyền Vũ Bảo Hạp x${n}`, { bind: true });
+    w.giveReward(p, give, `🎰 Máy ${MNAME[k]} x${n}`, { bind: true });
+    const big = res.some(r => r.big);
+    w.toast(p, big ? `🎉 Trúng Thần Khí! Máy ${MNAME[k]} đã quay ${m.t} lần` : `🎰 Máy ${MNAME[k]}: đã quay ${m.t} lần · còn ${PITY - m.n} lần chắc chắn trúng Thần Khí`, big ? 'reward' : 'info');
     // máy quay trên bản đồ sáng lên cho người xung quanh thấy (trúng Thần Khí: ánh đỏ rực)
-    w.io.to('map:' + p.mapId).emit('gachaFx', { k: k || 'wp', big: res.some(r => r.big) ? 1 : 0, name: c.name });
-    w.db.log('gacha', `${c.name} quay Huyền Vũ Bảo Hạp x${n} (−${cost} Nguyên Bảo)`, { user: p.userId });
+    w.io.to('map:' + p.mapId).emit('gachaFx', { k, big: big ? 1 : 0, name: c.name, n });
+    w.db.log('gacha', `${c.name} quay máy ${MNAME[k]} x${n} (−${cost} Nguyên Bảo)`, { user: p.userId });
     p.dirtyMe = true; w.db.markDirty();
     this.send(p, res, k);
   }
