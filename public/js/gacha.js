@@ -101,7 +101,7 @@
     ctx.save(); ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
     const ms = d && d.ms && d.ms[k];   // số lần mình đã quay máy này (sau lần mở bảng gần nhất)
     ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ffd76a';
-    const t1 = ms ? `Bạn: ${ms.n}/${d.pity} · bấm để quay 10💎` : 'Bấm để quay · 10💎 / lượt';
+    const t1 = ms ? `Bạn: ${ms.n}/${d.pity} · bấm để quay 5💎` : 'Bấm để quay · 5💎 / lượt';
     ctx.strokeText(t1, nx, ny + 40); ctx.fillText(t1, nx, ny + 40);
     if (st && st.name && now - st.t0 < 2600) {   // ai vừa quay: chữ bay lên
       const a = (now - st.t0) / 2600;

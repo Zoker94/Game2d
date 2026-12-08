@@ -123,7 +123,7 @@ class Features {
   sysNotices(now) {
     const X = require('./topup').X2EV, left = X.until - now, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
     const L = [{ id: 'up_x2ev_0512', until: X.until, every: 15, text: `🔥 SỰ KIỆN NẠP X2 – CHỈ ĐÊM NAY! Tài khoản ĐÃ TỪNG NẠP nhận GẤP ĐÔI Nguyên Bảo mọi lần nạp tới ${X.label} – còn ${hh ? hh + ' giờ ' : ''}${mm} phút! (Lần nạp đầu vẫn có x2 nạp đầu riêng.) Bấm số 💎 trên cùng để nạp.` },
-      { id: 'up_hvgacha_0812', until: Date.UTC(2026, 11, 11, 16, 59), every: 30, text: '🎰 MÁY QUAY HUYỀN VŨ ĐÃ MỞ! 3 máy ở thành Tương Dương: Thần Binh (cổng Tây) · Hộ Tâm Liên (phía Bắc) · Quy Giáp Giới (cổng Đông). 10 💎 / lượt, tỉ lệ 1% ra Thần Khí, quay đủ 100 lần chắc chắn trúng! Đeo đủ 3 món mở KÍCH ẨN tăng Sinh lực, Phòng thủ.' }];
+      { id: 'up_hvgacha2_0812', until: Date.UTC(2026, 11, 11, 16, 59), every: 30, text: '🎰 MÁY QUAY HUYỀN VŨ GIẢM GIÁ: chỉ còn 5 💎 / lượt (10 lượt 50 💎)! Tỉ lệ ra Thần Khí 1%, mỗi máy quay đủ 100 lần chắc chắn trúng. 3 máy ở Tương Dương: Thần Binh (cổng Tây) · Hộ Tâm Liên (phía Bắc) · Quy Giáp Giới (cổng Đông).' }];
     if (this.pins.some(x => /^up_/.test(x.id) && !L.some(n => n.id === x.id))) { this.cfg.pins = this.pins.filter(x => !/^up_/.test(x.id) || L.some(n => n.id === x.id)); this.db.markDirty(); }   // ghim hẹn giờ cũ đã bỏ khỏi mã nguồn: gỡ
     for (const n of L) {
       const has = this.pins.find(x => x.id === n.id);
