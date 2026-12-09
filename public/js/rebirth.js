@@ -15,6 +15,7 @@
         <div class="small">Đại hiệp tu luyện tới cấp ${st.lv} có thể "chết đi sống lại": trở về <b>cấp 1</b>, bắt đầu một kiếp giang hồ mới.</div></div></div>
       <div class="card"><h4>Được giữ lại</h4><ul class="small rb-list">
         <li>✅ <b>1/2 điểm tiềm năng</b> đã cộng (được cộng sẵn vào nhân vật)</li>
+        <li>⭐ <b>Thưởng +${st.rbAttr || 30} điểm tiềm năng vĩnh viễn</b> mỗi lần trùng sinh (không bị chia đôi ở lần sau)</li>
         <li>✅ <b>Toàn bộ võ công</b> đã cộng điểm (chiêu nào yêu cầu cấp cao thì lên lại cấp đó mới dùng được)</li>
         <li>✅ Túi đồ, Tiền Trang, ngân lượng, Nguyên Bảo, thú cưỡi, danh hiệu, bang hội</li>
         <li>⚠️ <b>Giang hồ khắc nghiệt hơn:</b> mỗi lần trùng sinh, quái thường / tinh anh trâu hơn (+60% máu) với riêng bạn (sát thương quái không tăng)</li>
@@ -30,7 +31,7 @@
         <button class="btn primary rb-go" id="rb-do" ${ok && st.near && !st.equipped && (!needStone || haveStone) ? '' : 'disabled'}>🔥 Chết Đi Sống Lại</button></div></div>`;
     const u = body.querySelector('#rb-unequip'); if (u) u.onclick = () => emit({ op: 'unequip' });
     const g = body.querySelector('#rb-go'); if (g) g.onclick = () => { UI.closePanel(); if (window.QuestNav) QuestNav.go({ map: st.npcMap, npc: st.npc }); UI.toast('🧭 Đang tìm đường tới Thạch Lão Nhân (Lan Châu Thành)…', 'info'); };
-    body.querySelector('#rb-do').onclick = () => G.modal(`Chết đi sống lại lần ${(st.count || 0) + 1}?\n\nNhân vật sẽ về CẤP 1, giữ 1/2 điểm tiềm năng và toàn bộ võ công.${needStone ? '\nTiêu hao 1 Đá Hồi Sinh.' : '\nLần đầu miễn phí.'}`,
+    body.querySelector('#rb-do').onclick = () => G.modal(`Chết đi sống lại lần ${(st.count || 0) + 1}?\n\nNhân vật sẽ về CẤP 1, giữ 1/2 điểm tiềm năng (+${st.rbAttr || 30} điểm thưởng) và toàn bộ võ công.${needStone ? '\nTiêu hao 1 Đá Hồi Sinh.' : '\nLần đầu miễn phí.'}`,
       [{ t: '🔥 Chết đi sống lại', cls: 'primary', fn: () => emit({ op: 'do' }) }, { t: 'Để sau' }]);
   });
 
@@ -39,7 +40,7 @@
     s.on('rebirth', d => {
       st = d;
       if (d.ask) {   // vừa đạt cấp 120
-        G.modal(`🔥 Chúc mừng đại hiệp đạt cấp ${d.lv}!\n\nĐại hiệp có muốn "Chết Đi Sống Lại" (trùng sinh) không?\nVề cấp 1, giữ 1/2 điểm tiềm năng và toàn bộ võ công, bảng xếp hạng vẫn tính.${d.free ? '\nLần đầu MIỄN PHÍ.' : ''}\n\nTrùng sinh tại Thạch Lão Nhân ở Lan Châu Thành. Để sau thì vào bảng Nhân vật → 🔥 Chết Đi Sống Lại để xem đường đi.`,
+        G.modal(`🔥 Chúc mừng đại hiệp đạt cấp ${d.lv}!\n\nĐại hiệp có muốn "Chết Đi Sống Lại" (trùng sinh) không?\nVề cấp 1, giữ 1/2 điểm tiềm năng (+${d.rbAttr || 30} điểm thưởng vĩnh viễn) và toàn bộ võ công, bảng xếp hạng vẫn tính.${d.free ? '\nLần đầu MIỄN PHÍ.' : ''}\n\nTrùng sinh tại Thạch Lão Nhân ở Lan Châu Thành. Để sau thì vào bảng Nhân vật → 🔥 Chết Đi Sống Lại để xem đường đi.`,
           [{ t: '🔥 Đồng ý', cls: 'primary', fn: () => open() }, { t: 'Để sau' }]);
         return;
       }

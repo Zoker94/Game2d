@@ -39,9 +39,9 @@ const { isOwner } = require('../owner');
 const SOLID_SET = new Set(require('../data/maps').SOLID);
 const { SOCKETS: GEM_SOCKETS, parseGem, SAME_MAX } = require('../data/gems');
 // tổng điểm tiềm năng / võ học: theo cấp + điểm quản trị viên tặng thêm (c.attrBonus, c.spBonus)
-const attrTotalOf = c => attrTotal(c.level) + Math.max(0, c.attrBonus | 0) + (c.rbAttr | 0);   // rbAttr: điểm giữ lại qua trùng sinh (trừ phần điểm tặng – có thể âm)
+const attrTotalOf = c => attrTotal(c.level) + Math.max(0, c.attrBonus | 0) + (c.rbAttr | 0) + RB_ATTR * (c.rebirth | 0);   // + điểm thưởng trùng sinh (vĩnh viễn)   // rbAttr: điểm giữ lại qua trùng sinh (trừ phần điểm tặng – có thể âm)
 const spTotalOf = c => skillPointsTotal(c.level) + Math.max(0, c.spBonus | 0) + (c.rbSp | 0);   // rbSp: võ công giữ lại qua trùng sinh (có thể âm)
-const { ATTRS, attrTotal, attrUsed, attrResetCost } = require('../data/attrs');
+const { ATTRS, RB_ATTR, attrTotal, attrUsed, attrResetCost } = require('../data/attrs');
 const { SECT_MAP } = require('../data/sect');
 
 const HOTBAR_N = 8;          // số ô gán phím (phím 2..9)
@@ -244,7 +244,7 @@ class World {
     this.syncTester(user); this.syncStreamer(user);
     if ((c.rebirth | 0) > 0 && !c.rbFix1) {   // trùng sinh bằng công thức cũ (điểm tặng bị tính dư thành điểm trống): bớt phần dư
       c.rbFix1 = 1;
-      const fa = attrTotalOf(c) - attrUsed(c.attr), ca = attrTotal(c.level);
+      const fa = attrTotalOf(c) - RB_ATTR * (c.rebirth | 0) - attrUsed(c.attr), ca = attrTotal(c.level);
       if (fa > ca) c.rbAttr = (c.rbAttr | 0) - (fa - ca);
       const fs = spTotalOf(c) - (c.spSpent | 0), cs = skillPointsTotal(c.level);
       if (fs > cs) c.rbSp = (c.rbSp | 0) - (fs - cs);

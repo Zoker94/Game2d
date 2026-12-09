@@ -1,10 +1,11 @@
 // Trùng sinh – "Chết Đi Sống Lại": đạt cấp 120 thì được hỏi (đồng ý / để sau; để sau thì làm ở bảng Nhân vật).
 // - Bắt buộc cởi hết trang bị trước (tránh mất đồ: đồ cởi ra vào túi, túi đầy thì vào Tiền Trang).
 // - Lần đầu miễn phí; từ lần 2 cần 1 "Đá Hồi Sinh" (quái rơi ~1/20.000).
-// - Về cấp 1, giữ 1/2 điểm tiềm năng đã cộng, giữ nguyên võ công đã cộng (điểm giữ lại cộng vào tổng: c.rbAttr / c.rbSp).
+// - Về cấp 1, giữ 1/2 điểm tiềm năng đã cộng + thưởng RB_ATTR điểm vĩnh viễn mỗi lần (world.attrTotalOf), giữ nguyên võ công đã cộng (điểm giữ lại cộng vào tổng: c.rbAttr / c.rbSp).
 // - Bảng xếp hạng cấp độ: xếp theo số lần trùng sinh trước, rồi mới tới cấp (người trùng sinh cấp 1 vẫn đứng trên).
 const U = require('./util');
 const { MAPS, TILE } = require('../data/maps');
+const { RB_ATTR } = require('../data/attrs');
 
 const REBIRTH_LV = 120, STONE = 'rebirth_stone', NPC = 'thach_lao', NPC_MAP = 'lan_chau';   // Thạch Lão Nhân ở Lan Châu Thành
 
@@ -13,7 +14,7 @@ class Rebirth {
   equippedCount(c) { return Object.values(c.equip || {}).filter(Boolean).length; }
   view(p) {
     const c = p.c, n = c.rebirth | 0;
-    return { lv: REBIRTH_LV, count: n, free: n === 0, stones: U.countItem(c, STONE), equipped: this.equippedCount(c), level: c.level, near: !!this.w.nearNpc(p, NPC), npcMap: NPC_MAP, npc: NPC };
+    return { rbAttr: RB_ATTR, lv: REBIRTH_LV, count: n, free: n === 0, stones: U.countItem(c, STONE), equipped: this.equippedCount(c), level: c.level, near: !!this.w.nearNpc(p, NPC), npcMap: NPC_MAP, npc: NPC };
   }
   // vừa lên cấp: đạt 120 lần đầu (mỗi vòng trùng sinh) thì hỏi
   onLevel(p) {
@@ -73,6 +74,7 @@ class Rebirth {
     const t = MAPS.tuong_duong;
     w.enterMap(p, 'tuong_duong', (t.center.x + 0.5) * TILE, (t.center.y + 2.5) * TILE);
     p.dirtyMe = true; w.db.markDirty();
+    w.toast(p, `⭐ Trùng sinh lần ${c.rebirth}: giữ 1/2 điểm tiềm năng + thưởng ${RB_ATTR} điểm tiềm năng vĩnh viễn (tổng thưởng ${RB_ATTR * c.rebirth} điểm) – mở bảng Nhân vật (phím C) để cộng.`, 'reward');
     w.db.log('rebirth', `${c.name} Chết Đi Sống Lại lần ${c.rebirth} (từ cấp ${from})${n > 0 ? ' – dùng 1 Đá Hồi Sinh' : ' – miễn phí'}`);
     if (w.features) w.features.announce(`🔥 ${c.name} vừa CHẾT ĐI SỐNG LẠI lần thứ ${c.rebirth}! Một đời cao thủ… lại bắt đầu từ cấp 1.`);
     p.socket.emit('rebirth', Object.assign({ done: 1 }, this.view(p)));

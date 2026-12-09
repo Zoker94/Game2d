@@ -2,6 +2,12 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '09/12/2026',
+    items: [
+      '🔥 Trùng sinh: mỗi lần Chết Đi Sống Lại thưởng thêm +30 điểm tiềm năng VĨNH VIỄN (không bị chia đôi ở lần sau), ngoài phần giữ 1/2 điểm như cũ. Trước đây từ Trùng Sinh 7–8 trở đi gần như không tăng thêm điểm. Ai đã trùng sinh được bù ngay 30 điểm × số lần đã trùng sinh – mở bảng Nhân vật (phím C) để cộng.'
+    ]
+  },
+  {
     date: '08/12/2026',
     items: [
       '📱 Có app cho iPhone / iPad (file IPA): trang chủ → Tải Game → iPhone / iPad → "Tải file IPA", cài bằng Sideloadly / AltStore / eSign. Chạy toàn màn hình, màn hình không tự tắt khi đang chơi.',

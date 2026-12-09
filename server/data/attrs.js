@@ -10,7 +10,10 @@ const ATTRS = {
 const ATTR_SUGGEST = { ngoai: { str: 0.6, vit: 0.3, dex: 0.1 }, noi: { ene: 0.6, vit: 0.3, dex: 0.1 } };
 const ATTR_PER_LEVEL = 5;
 const attrTotal = lv => Math.max(0, (lv - 1) * ATTR_PER_LEVEL);
+// mỗi lần trùng sinh tặng thêm RB_ATTR điểm tiềm năng VĨNH VIỄN (không bị chia đôi ở lần trùng sinh sau) –
+// chỉ giữ 1/2 thì tổng điểm tiến dần tới giới hạn (TS8 → TS9 gần như không tăng), trong khi quái mỗi lần trâu thêm 60%
+const RB_ATTR = 30;
 const attrUsed = a => Object.keys(ATTRS).reduce((s, k) => s + ((a && a[k]) | 0), 0);
 // tẩy điểm: miễn phí dưới cấp 30, sau đó tốn lượng theo cấp
 const attrResetCost = lv => lv < 30 ? 0 : lv * 300;
-module.exports = { ATTRS, ATTR_SUGGEST, ATTR_PER_LEVEL, attrTotal, attrUsed, attrResetCost };
+module.exports = { RB_ATTR, ATTRS, ATTR_SUGGEST, ATTR_PER_LEVEL, attrTotal, attrUsed, attrResetCost };

@@ -1267,7 +1267,7 @@
       ${titlePanel(me)}
       ${outfitPanel(me)}
       ${gemSummary(me.equip)}
-      ${me.level >= 120 || me.rebirth > 0 ? `<div class="card rb-card"><h4>🔥 Chết Đi Sống Lại ${me.rebirth > 0 ? `<span class="rb-n">Trùng sinh ${me.rebirth}</span>` : ''}</h4><div class="small muted">Đạt cấp 120 có thể trùng sinh về cấp 1 tại <b>Thạch Lão Nhân (Lan Châu Thành)</b>: giữ 1/2 điểm tiềm năng, giữ nguyên võ công, bảng xếp hạng vẫn tính${me.level >= 120 ? '' : ' (đạt lại cấp 120 để trùng sinh tiếp)'}.</div>${me.level >= 120 ? '<button class="btn primary" id="rb-open" style="margin-top:6px">🔥 Chết Đi Sống Lại…</button>' : ''}</div>` : ''}
+      ${me.level >= 120 || me.rebirth > 0 ? `<div class="card rb-card"><h4>🔥 Chết Đi Sống Lại ${me.rebirth > 0 ? `<span class="rb-n">Trùng sinh ${me.rebirth}</span>` : ''}</h4><div class="small muted">Đạt cấp 120 có thể trùng sinh về cấp 1 tại <b>Thạch Lão Nhân (Lan Châu Thành)</b>: giữ 1/2 điểm tiềm năng + thưởng 30 điểm vĩnh viễn mỗi lần, giữ nguyên võ công, bảng xếp hạng vẫn tính${me.level >= 120 ? '' : ' (đạt lại cấp 120 để trùng sinh tiếp)'}.</div>${me.level >= 120 ? '<button class="btn primary" id="rb-open" style="margin-top:6px">🔥 Chết Đi Sống Lại…</button>' : ''}</div>` : ''}
       ${attrPanel(me)}
       ${elemPanel(st)}
       <h4 style="color:#ffd76a">Võ công</h4>
