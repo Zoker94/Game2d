@@ -249,6 +249,12 @@ class World {
       const fs = spTotalOf(c) - (c.spSpent | 0), cs = skillPointsTotal(c.level);
       if (fs > cs) c.rbSp = (c.rbSp | 0) - (fs - cs);
     }
+    if (isOwner(user) && !c.cvGift1) {   // tặng chủ server 1 Vé Cổ Mộ VIP
+      c.cvGift1 = 1;
+      if (!U.addItem(c, 'comu_vip', 1)) this.stash(c, 'comu_vip', 1);
+      setTimeout(() => { const q = this.players.get(user.id); if (q) this.toast(q, '🪦 Đã nhận 1 Vé Cổ Mộ VIP (xem Túi đồ / Hòm Đồ).', 'reward'); }, 5000);
+      this.db.markDirty();
+    }
     if (c.ftopNote) { delete c.ftopNote; setTimeout(() => { const q = this.players.get(user.id); if (q) this.toast(q, '🎁 Cảm ơn bạn đã ủng hộ! Quà nạp đầu (100 Rương Thủ Lĩnh + 10 Ngọc khảm cấp 5) đã gửi vào Hòm Đồ – mở Túi đồ để nhận.', 'reward'); }, 5000); }
     this.dropHacLong(c);
     if (c.mailbox && c.mailbox.length) setTimeout(() => { if (this.players.get(user.id) && c.mailbox && c.mailbox.length) this.toast(this.players.get(user.id), `📦 Hòm Đồ có ${c.mailbox.reduce((a, e) => a + e.qty, 0)} vật phẩm đang chờ (phần thưởng lúc túi đầy) – mở Túi đồ để nhận.`, 'reward'); }, 4000);
@@ -1767,7 +1773,7 @@ class World {
   }
   batchable(it) {
     const e = it.effect || {};
-    return it.type === 'use' && !(e.hp || e.mp || e.hpPct || e.mpPct || e.town || e.mine || e.title || e.dvFrag || e.dvSummon || e.tbFrag || e.tbMap || e.pardon || e.rename || e.petAdd || e.petEgg || e.learn || e.dragon || e.jianghu || e.resetSkill || e.resetAttr || e.fish || e.bait || e.egg || e.thoc || e.food);
+    return it.type === 'use' && !(e.hp || e.mp || e.hpPct || e.mpPct || e.town || e.mine || e.title || e.dvFrag || e.dvSummon || e.tbFrag || e.tbMap || e.pardon || e.rename || e.petAdd || e.petEgg || e.learn || e.dragon || e.jianghu || e.resetSkill || e.resetAttr || e.fish || e.bait || e.egg || e.thoc || e.food || e.comuVip);
   }
   useOne(p, uid) {
     const s = p.c.inv.find(x => x.uid === uid);
@@ -1803,6 +1809,7 @@ class World {
       this.features.questProgress(p, 'potion', 1);
     }
     if (e.town) { this.startRecall(p); return; }   // niệm phép, xong mới trừ phù
+    if (e.comuVip) return this.comu.useVip(p, uid);   // Vé Cổ Mộ VIP: hiện bảng vào Cổ Mộ ngay
     if (e.mine) return this.mining.useTicket(p, uid);   // Vé Vào Khoáng Động
     if (e.fish) return this.fishing && this.fishing.cast(p, e.rod);   // Cần câu: chọn cần đó rồi thả câu (không mất cần)
     if (e.bait) return this.fishing && this.fishing.selectBait(p, e.bait);   // Mồi: chọn làm mồi đang dùng

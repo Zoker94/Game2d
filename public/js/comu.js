@@ -10,8 +10,9 @@
     if (!d) return;
     const end = performance.now() + Math.max(0, d.until - d.now);
     const el = document.createElement('div'); el.id = 'comu-offer';
-    el.innerHTML = `<div class="cm-card"><div class="cm-ico">🪦</div><div class="cm-t">Phát hiện lối vào ${UI.esc(d.name)}!</div>
-      <div class="cm-x">Giữa lúc luyện công, bạn thấy một khe đá tỏa âm khí dẫn xuống cổ mộ bị lãng quên. Bên trong quái <b>yếu hơn</b> nhưng cho <b>nhiều kinh nghiệm và ngân lượng</b>.<br>Cổ Mộ chỉ mở <b>${d.life} phút</b>, mỗi ngày gặp <b>1 lần</b>.</div>
+    const v = d.vip, hrs = v ? Math.max(1, Math.ceil((v.until - d.now) / 3600e3)) : 0;
+    el.innerHTML = `<div class="cm-card"><div class="cm-ico">🪦</div><div class="cm-t">${v ? `🎫 Vé Cổ Mộ VIP – ${UI.esc(d.name)}` : `Phát hiện lối vào ${UI.esc(d.name)}!`}</div>
+      <div class="cm-x">${v ? `Vé còn <b>${v.n} lượt</b>, hết hạn sau khoảng <b>${hrs} giờ</b>. Bên trong quái <b>yếu hơn</b> nhưng cho <b>nhiều kinh nghiệm và ngân lượng</b>.<br>Mỗi lần vào <b>${d.life} phút</b>. Bỏ qua không mất lượt.` : `Giữa lúc luyện công, bạn thấy một khe đá tỏa âm khí dẫn xuống cổ mộ bị lãng quên. Bên trong quái <b>yếu hơn</b> nhưng cho <b>nhiều kinh nghiệm và ngân lượng</b>.<br>Cổ Mộ chỉ mở <b>${d.life} phút</b>, mỗi ngày gặp <b>1 lần</b>.`}</div>
       <div class="cm-bar"><i></i></div>
       <div class="cm-row"><button class="btn primary" data-cm="enter">🪦 Vào Cổ Mộ <b class="cm-n">${Math.ceil(Math.max(0, d.until - d.now) / 1000)}</b></button><button class="btn" data-cm="skip">Bỏ qua</button></div></div>`;
     document.body.appendChild(el);

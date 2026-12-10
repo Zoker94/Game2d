@@ -13,7 +13,8 @@ const LIFE = 30 * 60000, OFFER_MS = 3 * 60000;   // bảng hỏi chờ 3 phút (
 const TRAIN_MIN = process.env.COMU_TEST ? [1, 1] : [60, 60];   // đúng 60 phút luyện / treo là chắc chắn gặp             // phút luyện công (có hạ quái) trong ngày trước khi gặp Cổ Mộ: ngẫu nhiên trong khoảng này
 const MOD = { hp: 0.35, atk: 0.4, def: 0.6, exp: 2.5, gold: 2.5 };   // ngân lượng: con nào cũng rơi, mỗi đống x2 (world.js) -> 5 lần lượng gốc mỗi con   // quái Cổ Mộ: yếu hơn, thưởng nhiều hơn
 const NAME = 'Cổ Mộ Bí Cảnh';
-const LOG_DAYS = 14;   // nhật ký vào Cổ Mộ (trang quản trị): giữ 14 ngày
+const LOG_DAYS = 14;
+const VIP_ID = 'comu_vip', VIP_N = 10, VIP_MS = 24 * 3600e3;   // Vé Cổ Mộ VIP: 24 giờ, 10 lượt vào   // nhật ký vào Cổ Mộ (trang quản trị): giữ 14 ngày
 let seq = 1;
 const cache = new Map();
 const weak = tpl => {
@@ -63,25 +64,67 @@ class Comu {
     p.socket.emit('comuOffer', { until: p.comuOffer, now, life: LIFE / 60000, name: NAME });
     this.w.db.markDirty();
   }
+  // Vé Cổ Mộ VIP: lần đầu dùng kích hoạt 24 giờ / 10 lượt (c.comuVip); mỗi lần dùng hiện ngay bảng vào. Hết lượt / hết giờ: mất 1 vé.
+  vipState(c) {
+    const v = c.comuVip;
+    if (v && (v.n <= 0 || Date.now() >= v.until)) { c.comuVip = null; U.removeItemById(c, VIP_ID, 1); this.w.db.markDirty(); return { expired: 1 }; }
+    return v ? { v } : {};
+  }
+  useVip(p, uid) {
+    const w = this.w, c = p.c, err = t => w.toast(p, t, 'error');
+    if (c.level < 10) return err('Cần đạt cấp 10 để vào Cổ Mộ');
+    if (this.isComu(p.mapId)) return err('Bạn đang ở trong Cổ Mộ rồi');
+    if (p.comuOffer) return err('Bảng vào Cổ Mộ đang mở');
+    const d = MAPS[p.mapId];
+    if (!d || d.instance || d.tongkim || d.hoason || d.siege || d.duelArena || d.pvp || d.id === 'dai_hoi') return err('Không dùng vé được ở đây (phó bản / sự kiện / đấu trường)');
+    if (p.dead || p.duel || p.trade || w.escort.carts.has(p.userId)) return err('Không dùng vé được lúc này');
+    let st = this.vipState(c);
+    if (st.expired) w.toast(p, '🪦 Vé Cổ Mộ VIP cũ đã hết hạn.', 'info');
+    if (!st.v) {
+      if (U.countItem(c, VIP_ID) < 1) return;
+      c.comuVip = { until: Date.now() + VIP_MS, n: VIP_N };
+      w.toast(p, `🪦 Đã kích hoạt Vé Cổ Mộ VIP: ${VIP_N} lượt vào Cổ Mộ trong 24 giờ.`, 'reward');
+    }
+    const v = c.comuVip, now = Date.now();
+    p.comuGiftOffer = 0; p.comuVipOffer = 1;
+    p.comuOffer = now + OFFER_MS;
+    p.socket.emit('comuOffer', { until: p.comuOffer, now, life: LIFE / 60000, name: NAME, vip: { n: v.n, until: v.until } });
+    p.dirtyMe = true; w.db.markDirty();
+  }
   action(p, d) {
     if (d && d.op === 'leave') return this.leave(p, 'recall');
     if (!d || !p.comuOffer) return;
     const ok = d.op === 'enter' && Date.now() <= p.comuOffer;
     p.comuOffer = 0;
     p.socket.emit('comuOffer', null);
+    if (p.comuVipOffer) {   // vào bằng Vé Cổ Mộ VIP: bỏ qua không mất lượt
+      p.comuVipOffer = 0;
+      if (d.op !== 'enter') return this.w.toast(p, 'Đã đóng bảng – Vé Cổ Mộ VIP không bị trừ lượt.', 'info');
+      if (!ok) return;
+      const st = this.vipState(p.c);
+      if (!st.v) return this.w.toast(p, 'Vé Cổ Mộ VIP đã hết hạn.', 'error');
+      if (!this.open(p, true)) return;
+      st.v.n--;
+      const left = st.v.n;
+      if (left <= 0) { p.c.comuVip = null; U.removeItemById(p.c, VIP_ID, 1); }
+      setTimeout(() => this.w.toast(p, left > 0 ? `🎫 Vé Cổ Mộ VIP còn ${left} lượt (hết hạn sau ${Math.ceil((st.v.until - Date.now()) / 3600e3)} giờ).` : '🎫 Vé Cổ Mộ VIP đã dùng hết 10 lượt.', 'info'), 1500);
+      p.dirtyMe = true; this.w.db.markDirty();
+      return;
+    }
     if (d.op !== 'enter') { this.addLog(p, { skip: 1 }); p.comuGiftOffer = 0; }
     if (d.op !== 'enter') return this.w.toast(p, 'Bạn đã bỏ qua lối vào Cổ Mộ. Ngày mai có thể gặp lại.', 'info');
     if (!ok) return this.w.toast(p, 'Lối vào Cổ Mộ đã khép lại…', 'error');
     this.open(p);
   }
-  open(p) {
+  open(p, vip) {
     const w = this.w, c = p.c;
-    if (p.dead || p.duel || p.trade || !this.trainingMap(p.mapId) || w.escort.carts.has(p.userId)) return w.toast(p, 'Lối vào Cổ Mộ đã khép lại (bạn đã rời bãi luyện công)', 'error');
+    if (p.dead || p.duel || p.trade || (!vip && !this.trainingMap(p.mapId)) || w.escort.carts.has(p.userId) || this.isComu(p.mapId)) { w.toast(p, vip ? 'Không vào Cổ Mộ được lúc này' : 'Lối vào Cổ Mộ đã khép lại (bạn đã rời bãi luyện công)', 'error'); return false; }
     const uniq = this.pickMons(c.level);   // quái theo đúng cấp nhân vật (không theo bãi đang đứng)
-    if (!uniq.length) return w.toast(p, 'Lối vào Cổ Mộ đã khép lại…', 'error');
+    if (!uniq.length) { w.toast(p, 'Lối vào Cổ Mộ đã khép lại…', 'error'); return false; }
     const ret = { map: p.mapId, x: p.x, y: p.y };
     this.create(p, ret, Date.now() + LIFE, this.addLog(p, { map: MAPS[ret.map] ? MAPS[ret.map].name : ret.map }), uniq);
     w.toast(p, `🪦 Bước vào ${NAME}! Quái ở đây yếu hơn nhưng cho nhiều kinh nghiệm và ngân lượng. Lối ra sẽ khép sau 30 phút.`, 'reward');
+    return true;
   }
   // dựng phòng Cổ Mộ riêng (mới vào, hoặc dựng lại khi người chơi vào lại game mà máy chủ đã khởi động lại)
   create(p, ret, endAt, log, uniq) {
@@ -175,6 +218,7 @@ class Comu {
   tick(now) {
     const min = Math.floor(now / 60000);
     if (this.lastMin !== min) { this.lastMin = min; try { this.onMinute(now); } catch (e) { console.error('[comu]', e); } }
+    for (const p of this.w.players.values()) if (p.comuOffer && p.comuVipOffer && now > p.comuOffer + 2000) { p.comuOffer = 0; p.comuVipOffer = 0; p.socket.emit('comuOffer', null); }   // vé VIP: hết giờ không mất lượt
     for (const p of this.w.players.values()) if (p.comuOffer && now > p.comuOffer + 2000) {
       // hết giờ mà chưa bấm Vào: MẤT LƯỢT hôm đó (như bấm Bỏ qua; lượt quản trị viên tặng cũng mất)
       p.comuOffer = 0; p.socket.emit('comuOffer', null);
@@ -220,7 +264,7 @@ class Comu {
   // nhật ký Cổ Mộ cho trang quản trị: db.data.comuLog = [{ t (giờ vào), out (giờ ra), day, uid, name, lv, gift, skip, map }]
   addLog(p, extra) {
     const db = this.w.db, L = db.data.comuLog || (db.data.comuLog = []), now = Date.now();
-    const e = Object.assign({ t: now, out: 0, day: this.today(), uid: p.userId, name: p.c.name, lv: p.c.level, gift: p.comuGiftOffer ? 1 : 0, k0: p.c.kills | 0 }, extra || {});
+    const e = Object.assign({ t: now, out: 0, day: this.today(), uid: p.userId, name: p.c.name, lv: p.c.level, gift: p.comuGiftOffer ? 1 : 0, vip: p.comuVipOffer ? 1 : 0, k0: p.c.kills | 0 }, extra || {});
     L.push(e);
     const cut = now - LOG_DAYS * 86400000;
     while (L.length && (L[0].t < cut || L.length > 20000)) L.shift();
