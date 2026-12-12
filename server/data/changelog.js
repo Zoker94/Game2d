@@ -2,6 +2,12 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '12/12/2026',
+    items: [
+      '⛰️ Hoa Sơn Luận Kiếm: sửa lỗi bảng "chờ đối thủ xác nhận" che màn hình khi trận đã bắt đầu. Giờ cả hai bấm xác nhận là bảng đóng ngay, hiện đếm ngược 5 giây giữa màn hình; hết đếm ngược mới được đánh (đánh gần hay đánh xa đều như nhau, giống Tỷ Võ).'
+    ]
+  },
+  {
     date: '09/12/2026',
     items: [
       '🔥 Trùng sinh: mỗi lần Chết Đi Sống Lại thưởng thêm +30 điểm tiềm năng VĨNH VIỄN (không bị chia đôi ở lần sau), ngoài phần giữ 1/2 điểm như cũ. Trước đây từ Trùng Sinh 7–8 trở đi gần như không tăng thêm điểm. Ai đã trùng sinh được bù ngay 30 điểm × số lần đã trùng sinh – mở bảng Nhân vật (phím C) để cộng.'

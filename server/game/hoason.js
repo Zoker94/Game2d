@@ -257,7 +257,11 @@ class HoaSon {
       if (m.ok[p.userId]) return;
       m.ok[p.userId] = 1;
       p.socket.emit('hsConfirm', { done: 1, wait: !(m.ok[m.a] && m.ok[m.b]) });
-      if (m.ok[m.a] && m.ok[m.b]) { t.pend.delete(key); this.begin(m.a, m.b, m.slot); }
+      if (m.ok[m.a] && m.ok[m.b]) {   // cả hai đã xác nhận: đóng bảng xác nhận của CẢ HAI (người bấm trước đang bị bảng "chờ đối thủ" che màn hình) rồi mới vào trận
+        t.pend.delete(key);
+        for (const uid of [m.a, m.b]) { const q = this.w.players.get(uid); if (q && !q.offline) q.socket.emit('hsConfirm', { close: 1 }); }
+        this.begin(m.a, m.b, m.slot);
+      }
       return;
     }
   }
@@ -279,7 +283,7 @@ class HoaSon {
     const m = { a, b, slot, ai: pa.id, bi: pb.id, start: Date.now() };
     t.live.set(a + '|' + b, m);
     this.clearRing(slot, [pa, pb]);
-    this.w.duel.start(pa, pb, { map: MAP, cx: R.cx, cy: R.cy, r: R.r, ry: RY, stay: true, quiet: true,
+    this.w.duel.start(pa, pb, { map: MAP, cx: R.cx, cy: R.cy, r: R.r, ry: RY, stay: true, quiet: true, count: 5000,
       onEnd: (winner, loser, reason) => this.onMatchEnd(m, winner, reason) });
     this.announce(`⚔️ [${this.roundLabel()}] ${pa.c.name} ⚔ ${pb.c.name} lên ${slot ? 'đài ' + slot : 'ĐÀI CHÍNH'}!`, 'map:' + MAP);
   }

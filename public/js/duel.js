@@ -30,7 +30,7 @@
     const now = Date.now() + skew;
     const left = Math.max(0, Math.ceil((st.until - now) / 1000));
     const t = `⚔️ Tỷ võ với <b>${UI.esc(st.name)}</b>`;
-    const tm = st.st === 'count' ? 'Chuẩn bị...' : `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    const tm = st.st === 'count' ? `Chuẩn bị… ${Math.max(0, Math.ceil((st.at - now) / 1000))}s – chưa đánh được` : `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
     const q = h.querySelector('.dh-t'); if (q.innerHTML !== t) q.innerHTML = t;
     const w = h.querySelector('.dh-time'); if (w.textContent !== tm) w.textContent = tm;
     h.classList.toggle('warn', st.st === 'fight' && left <= 15);
@@ -70,7 +70,7 @@
     const was = st && st.st;
     st = d;
     G._duelWith = d.with;
-    if (d.st === 'count' && was !== 'count') { lastCount = 0; G.target = d.with; }
+    if (d.st === 'count' && was !== 'count') { lastCount = 0; G.target = d.with; if (window.HoaSon) HoaSon.onConfirm({ close: 1 }); }   // Hoa Sơn: bảng xác nhận còn mở thì đóng, để thấy đếm ngược
     if (d.st === 'fight' && was !== 'fight') { banner('⚔️ GIAO ĐẤU!', 'go', 1000); G.target = d.with; G.sfx && G.sfx('crit'); }
     hud();
   }

@@ -74,10 +74,10 @@ class Duel {
       else this.w.enterMap(p, arena, s.x, s.y);
     };
     place(a, spot(-off)); place(b, spot(off));
-    const d = { a, b, mapId: arena, cx, cy, r, ry: opts.ry || 1, state: 'count', at: now + COUNT, until: now + COUNT + FIGHT, stay: !!opts.stay, onEnd: opts.onEnd || null };
+    const d = { a, b, mapId: arena, cx, cy, r, ry: opts.ry || 1, state: 'count', at: now + (opts.count || COUNT), until: now + (opts.count || COUNT) + FIGHT, stay: !!opts.stay, onEnd: opts.onEnd || null };
     a.duel = b.duel = d;
     this.list.add(d);
-    for (const p of [a, b]) { p.st = {}; p.dots = []; p.c.hp = p.stats.maxHp; p.c.mp = p.stats.maxMp; p.dirtyMe = true; this.sync(p); }
+    for (const p of [a, b]) { p.castLock = 0; p.target = null; p.st = {}; p.dots = []; p.c.hp = p.stats.maxHp; p.c.mp = p.stats.maxMp; p.dirtyMe = true; this.sync(p); }
     if (!opts.quiet) this.w.features.announce(`⚔️ ${a.c.name} và ${b.c.name} lên Lôi Đài Tỷ Võ (từ ${from})!`);
     this.w.io.to('map:' + arena).emit('duelRing', { a: a.id, b: b.id, cx: d.cx, cy: d.cy, r: d.r, ry: d.ry, on: 1 });
   }

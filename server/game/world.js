@@ -993,6 +993,7 @@ class World {
     if (!b || a === b || !b.c || b.dead || a.dead || a.mapId !== b.mapId) return false;
     if (this.gmOn(b, 'hide') || this.gmOn(b, 'safe')) return false;
     if (this.duel.fighting(a, b)) return true;         // đang thách đấu với nhau: đánh được ở mọi nơi
+    if (a.duel && a.duel === b.duel) return false;     // cùng trận nhưng còn đếm ngược: chưa được đánh (cả đánh gần lẫn đánh xa)
     const def = this.maps[a.mapId].def;
     if (def.tongkim) return !!(this.tongkim && this.tongkim.canHarm(a, b));   // Tống Kim: chỉ đánh phe địch, ngoài hậu doanh
     if (def.safe) return false;
