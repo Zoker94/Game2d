@@ -422,6 +422,14 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
   // ----- Gift code -----
   // ----- Nạp tiền (chỉ chủ server được duyệt / sửa tài khoản nhận tiền) -----
   // ----- Sự kiện nạp x2 (chỉ tài khoản đã từng nạp): bật / tắt ở server chính, tự áp cho mọi server -----
+  // ----- Boss nói chuyện ở kênh Thế giới (bật / tắt, AI Claude) -----
+  app.get('/api/admin/bosschat', auth, (req, res) => res.json(world.bossChat ? world.bossChat.adminView() : { error: 'Không có' }));
+  app.post('/api/admin/bosschat', auth, (req, res) => {
+    if (!world.bossChat) return res.json({ error: 'Không có' });
+    const b = req.body || {}, v = world.bossChat.adminSet(b);
+    act(req, `Boss chat: ${'on' in b ? (b.on ? 'bật' : 'tắt') : ''}${'ai' in b ? (b.ai ? ' bật AI' : ' tắt AI') : ''}${typeof b.key === 'string' ? ' đổi khoá AI' : ''}${b.now ? ' cho boss nói ngay' : ''}`);
+    res.json(v);
+  });
   app.get('/api/admin/x2ev', auth, (req, res) => { const T = require('./game/topup'), e = T.x2ev(); res.json({ on: T.x2evOn(), until: e.until, label: e.label, by: e.by || '', main: !!REALM.IS_MAIN }); });
   app.post('/api/admin/x2ev', auth, (req, res) => {
     if (!REALM.IS_MAIN) return res.json({ error: 'Bật / tắt sự kiện ở trang quản trị server chính (áp cho mọi server)' });

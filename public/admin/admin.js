@@ -108,7 +108,17 @@
       const wx = `<div class="card"><h3>❄️ Thời tiết toàn server</h3><p class="small muted">Bật tuyết cho mọi bản đồ (trừ hang động, phó bản). Tuyết rơi càng lâu mặt đất càng phủ trắng (khoảng 20 phút phủ kín, Bão tuyết nhanh gấp đôi); tắt thì tuyết tan dần trong ~10 phút và thời tiết trở lại tự nhiên.</p>
         <div class="row" style="gap:6px">${wbtn('', '☀️ Tự nhiên (tắt)')}${wbtn('snow', '🌨️ Tuyết rơi')}${wbtn('blizzard', '❄️ Bão tuyết')}</div></div>`;
       const nz = d.noel || {};
-      el.innerHTML = warn + wx + `<div class="card"><h3>🎄 Lễ Hội Giáng Sinh</h3>
+      const bc = await api('/bosschat').catch(() => null);
+      const bcCard = bc && !bc.error ? `<div class="card"><h3>👹 Boss nói chuyện ở kênh Thế giới</h3>
+        <p class="small muted">Khoảng 30 phút một boss lên kênh Thế giới nói một câu (sắp xuất hiện, đang ở đâu, thù người vừa hạ mình, trêu boss khác…). Người chơi gọi tên boss thì boss trả lời sau vài giây. Không bao giờ lặp lại câu đã nói (đã nói ${bc.used} câu). Lần nói tới sau khoảng ${bc.nextIn} phút.</p>
+        <div class="row" style="gap:6px;flex-wrap:wrap">${bc.on ? '<span class="tag on">Đang bật</span> <button class="btn small danger" data-bc=\'{"on":0}\'>Tắt</button>' : '<span class="tag off">Tắt</span> <button class="btn small ok" data-bc=\'{"on":1}\'>Bật</button>'}
+          <button class="btn small" data-bc='{"now":1}'>Cho 1 boss nói ngay</button></div>
+        <h4 style="margin:10px 0 4px">🤖 Trả lời bằng AI (Claude) – tuỳ chọn</h4>
+        <p class="small muted">Có khoá API của Anthropic thì boss trả lời tự nhiên như người thật, hiểu được người chơi nói gì (tốn phí API theo số tin). Không có khoá / AI lỗi thì boss dùng câu ghép sẵn.${bc.sdk ? '' : ' <b style="color:#e06050">Máy chủ chưa cài thư viện AI – cập nhật lại máy chủ.</b>'}</p>
+        <div class="row" style="gap:6px;flex-wrap:wrap">${bc.ai ? '<span class="tag on">AI đang bật</span> <button class="btn small danger" data-bc=\'{"ai":0}\'>Tắt AI</button>' : '<span class="tag off">AI tắt</span> <button class="btn small ok" data-bc=\'{"ai":1}\'>Bật AI</button>'}
+          <span class="small">${bc.hasKey ? '🔑 Đã có khoá' + (bc.envKey ? ' (biến môi trường)' : '') : '⚠️ Chưa có khoá'}</span>
+          <input id="bc-key" type="password" placeholder="Dán khoá API (sk-ant-...)" style="min-width:220px"> <button class="btn small" id="bc-save">Lưu khoá</button></div></div>` : '';
+      el.innerHTML = warn + wx + bcCard + `<div class="card"><h3>🎄 Lễ Hội Giáng Sinh</h3>
         <p class="small muted">Bật thì sự kiện chạy liên tục tới khi tắt (khởi động lại máy chủ vẫn giữ). Khi bật: quái rơi Kẹo Giáng Sinh, Hộp Quà xuất hiện mỗi 30 phút ở các bãi luyện, Quà Noel mỗi ngày, đổi quà (có ngoại trang Áo Giáng Sinh), tuyết rơi khắp bản đồ. Tắt thì ngừng rơi Kẹo, dọn Hộp Quà; Kẹo người chơi đang có vẫn giữ (bật lại mùa sau dùng tiếp). Mỗi lần bật lại, giới hạn đổi quà "cả sự kiện" được làm mới.</p>
         <div>${nz.on ? `<span class="tag on">Đang diễn ra</span> từ ${new Date(nz.at).toLocaleString('vi-VN')} <button class="btn small danger" id="noel-off">Tắt sự kiện</button>` : `<span class="tag off">Tắt</span> <button class="btn small ok" id="noel-on">🎄 Bật Lễ Hội Giáng Sinh</button>`}</div></div>
         <div class="card"><h3>Sự kiện</h3><table><tr><th>Sự kiện</th><th>Trạng thái</th><th>Thời lượng (phút)</th><th></th></tr>
@@ -121,6 +131,8 @@
         <td>${b.alive ? `<button class="btn small danger" data-bkill="${b.id}">Xóa</button>` : `<button class="btn small ok" data-bspawn="${b.id}">Triệu hồi ngay</button>`}</td></tr>`; }).join('')}</table></div>`;
       { const b = $('noel-on'); if (b) b.onclick = async () => { await run(() => api('/noel', { on: true }), 'Đã bật Lễ Hội Giáng Sinh'); show('events'); }; }
       { const b = $('noel-off'); if (b) b.onclick = async () => { if (!confirm('Tắt Lễ Hội Giáng Sinh?')) return; await run(() => api('/noel', { on: false }), 'Đã tắt Lễ Hội Giáng Sinh'); show('events'); }; }
+      el.querySelectorAll('[data-bc]').forEach(b => b.onclick = async () => { await run(() => api('/bosschat', JSON.parse(b.dataset.bc)), 'Đã lưu'); show('events'); });
+      { const s = el.querySelector('#bc-save'); if (s) s.onclick = async () => { const k = el.querySelector('#bc-key').value.trim(); if (!k && !confirm('Xoá khoá AI đã lưu?')) return; await run(() => api('/bosschat', { key: k }), k ? 'Đã lưu khoá' : 'Đã xoá khoá'); show('events'); }; }
       el.querySelectorAll('[data-wx]').forEach(b => b.onclick = async () => { await run(() => api('/weather', { k: b.dataset.wx }), 'Đã đổi thời tiết'); show('events'); });
       el.querySelectorAll('[data-start]').forEach(b => b.onclick = async () => { await run(() => api('/event/start', { key: b.dataset.start, minutes: +$('dur-' + b.dataset.start).value }), 'Đã bắt đầu sự kiện'); show('events'); });
       el.querySelectorAll('[data-stop]').forEach(b => b.onclick = async () => { await run(() => api('/event/stop', { key: b.dataset.stop }), 'Đã dừng sự kiện'); show('events'); });

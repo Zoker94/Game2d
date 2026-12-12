@@ -1600,6 +1600,7 @@ class World {
       const top = ranking[0] && this.players.get(ranking[0][0]);
       this.features.announce(`👑 Boss ${tpl.name} đã bị tiêu diệt! ${top ? top.c.name + ' gây sát thương cao nhất.' : ''}`);
       this.features.onBossKilled(mon);
+      if (this.bossChat) this.bossChat.onBossKilled(mon, top ? top.c.name : (killer && killer.c ? killer.c.name : null));
       map.monsters.delete(mon.id);
     } else {
       const r = Math.random;
@@ -2839,6 +2840,7 @@ class World {
     if (this.party) this.party.tick(now);
     if (this.dungeon && sec) this.dungeon.tick(now);
     if (this.comu && sec) this.comu.tick(now);
+    if (this.bossChat && sec) try { this.bossChat.tick(now); } catch (e) { console.error('[bosschat]', e); }
     if (this.hc && sec) this.hc.tick(now);
     if (this.tickN % 5 === 0 && this.pets) for (const p of this.players.values()) if (p.c.petOn) this.pets.tick(p, now);   // thú cưng đánh quái
   }

@@ -81,6 +81,7 @@ require('./data/enhance').applyRates(db.data.config.enhanceRate);   // tỉ lệ
 world.divine = new (require('./game/divine').Divine)(world);
 world.mining = new (require('./game/mining').Mining)(world);
 world.comu = new (require('./game/comu').Comu)(world);
+new (require('./game/bosschat').BossChat)(world);   // boss nói chuyện ở kênh Thế giới
 world.hc = new (require('./game/huyetchien').HuyetChien)(world);
 world.referral = new (require('./game/referral').Referral)(world);
 new (require('./game/extra').Extra)(world);

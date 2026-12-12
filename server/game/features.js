@@ -762,6 +762,7 @@ class Features {
       msg = { ...base, ch: 'world', text };
       this.io.emit('chat', msg);
       this.questProgress(p, 'chat', 1);
+      if (this.w.bossChat) try { this.w.bossChat.onChat(p, text); } catch (e) { console.error('[bosschat]', e); }
       const q = this.events.quiz;
       const c = p.c, today = U.vnDay();
       if (c.quizDay !== today) { c.quizDay = today; c.quizN = 0; }
