@@ -1,7 +1,7 @@
 const { CLASSES, branchOf } = require('../data/classes');
 const { BRANCH_BONUS } = require('../data/branches');
 const { scaleSkill } = require('../data/skillbooks');
-const { ITEMS, BR_ATTR, brPoints, brStats, DIVINE_SETS, HV_SET, BEAST_SETS } = require('../data/items');
+const { ITEMS, BR_ATTR, brPoints, brStats, DIVINE_SETS, HV_SET, BEAST_SETS, SPECIAL_SETS } = require('../data/items');
 const { mountStats, mountPerk, MOUNTS } = require('../data/mounts');
 const MGEAR = require('../data/mountgear');
 const { rollAffixes, elementBonus, CAP, GEAR_CAP, rescaleFx } = require('../data/affixes');
@@ -233,7 +233,7 @@ function calcStats(c, buffs = [], guildLevel = 0, riding = false) {
   for (const slot in c.equip) { const it = c.equip[slot] && ITEMS[c.equip[slot].id]; if (it && it.set) dvCount[it.set] = (dvCount[it.set] || 0) + 1; }
   const dvSets = [];
   for (const sk in dvCount) {
-    const S = DIVINE_SETS[sk], n = dvCount[sk];
+    const S = DIVINE_SETS[sk] || SPECIAL_SETS[sk], n = dvCount[sk];   // + Set Apple (Hoàn Mỹ)
     if (!S || n < 3) continue;
     dvSets.push({ set: sk, n });
     for (const b of n >= 5 ? [S.b3, S.b5] : [S.b3]) {

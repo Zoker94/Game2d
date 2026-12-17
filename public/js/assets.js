@@ -128,7 +128,7 @@
   function frameCount(cls, state) { const m = META[cls], a = m && m.anims[STATE_ANIM[state]]; return a ? a.n : 1; }
   function frameMs(cls, state) { const m = META[cls], a = m && m.anims[STATE_ANIM[state]]; return a ? a.ms : [100]; }
   // ----- trang bị -> kiểu hình -----
-  const METAL = ['#a8b0bc', '#4fa3ff', '#b060ff', '#ffb02a', '#ff3030'];   // Thường / Hiếm / VIP / Truyền Kỳ / Thần Binh
+  const METAL = ['#a8b0bc', '#4fa3ff', '#b060ff', '#ffb02a', '#ff3030', '#ffe6a0'];   // Thường / Hiếm / VIP / Truyền Kỳ / Thần Binh / Hoàn Mỹ (vàng sáng)
   // ap = [bậc vũ khí, độ hiếm vũ khí, +vũ khí, bậc áo, độ hiếm áo, +áo, bậc nón, thú cưỡi, độ hiếm nón]
   function lookOf(ap) {
     ap = ap || [];
@@ -151,9 +151,10 @@
   const BEAST_DYE = {
     _s_hv: { colors: { robe: '#1f8a70', robe2: '#5adcb8', trim: '#e8c050', pants: '#0e5a4a', belt: '#e8c050', bootcuff: '#5adcb8', sleevecol: '#0e5a4a' } },
     _s_tl: { colors: { robe: '#1a5cc8', robe2: '#6ab8ff', trim: '#e8c050', pants: '#0c2f72', belt: '#e8c050', bootcuff: '#6ab8ff', sleevecol: '#0c2f72' } },
+    _s_ap: { colors: { robe: '#e8283a', robe2: '#ff7a7a', trim: '#ffd24a', pants: '#2a8a3a', belt: '#ffd24a', bootcuff: '#ff7a7a', sleevecol: '#a8101c' } },
     _s_ct: { colors: { robe: '#d03a10', robe2: '#ff9a3a', trim: '#ffd24a', pants: '#6a1408', belt: '#ffd24a', bootcuff: '#ff9a3a', sleevecol: '#6a1408' } }
   };
-  const METAL_SET = { hv: '#3ad0a8', tl: '#4aa8ff', ct: '#ff7a2a' };
+  const METAL_SET = { hv: '#3ad0a8', tl: '#4aa8ff', ct: '#ff7a2a', ap: '#ffd24a' };
   const SH = [44, 26, 72], LI = [255, 244, 214];
   const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   const dyeRules = {};

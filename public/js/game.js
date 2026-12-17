@@ -2334,7 +2334,7 @@
           }
         }
         if (!dead && ent && ent.k) Overhead.drawPkAura(ctx, x, y, ent.k, now);
-        const bfx = !dead && window.BeastFx && ap[15] && !(ent && ent.lod);   // linh thú theo vũ khí Tứ Linh
+        const bfx = !dead && window.BeastFx && (ap[15] || ap[17] >= 3) && !(ent && ent.lod);   // linh thú theo vũ khí Tứ Linh
         if (bfx) BeastFx.back(ctx, x, y, ap, now, seed);
         ctx.drawImage(Assets.charFrame(cls, dir, state, fi, ap), x - 48, y - 86, 96, 96);
         if (bfx) BeastFx.front(ctx, x, y, ap, now, seed);

@@ -112,6 +112,7 @@ const fullSet = c => {
   for (const k of new Set([e.ring, e.ring2].map(x => x && ITEMS[x.id] && ITEMS[x.id].s5).filter(Boolean))) n[k] = (n[k] || 0) + 1;
   return Object.keys(n).find(k => n[k] >= 5) || '';
 };
+const appleCount = c => Object.values(c.equip || {}).filter(e => e && ITEMS[e.id] && ITEMS[e.id].set === 'ap').length;
 class World {
   constructor(io, db) {
     this.io = io;
@@ -3164,7 +3165,8 @@ class World {
       this.pets ? this.pets.appear(c) : '',   // thú cưng đang theo (loài, '*' = Hiếm)
       k ? k.tier : -1, k ? RARITY_IDX[k.rarity] : 0,   // áo choàng: vẽ phi phong trên nhân vật
       c.outfit && OUTFITS[c.outfit] ? c.outfit : '',   // ngoại trang: đổi màu áo
-      a && a.s5 ? a.s5 : '', w && w.s5 ? w.s5 : '', fullSet(c)];   // Thần Khí Tứ Linh: áo nhuộm màu bộ, vũ khí có linh thú bay quanh, bộ đang mặc đủ 5 món
+      a && (a.s5 || a.look) ? a.s5 || a.look : '', w && w.s5 ? w.s5 : '', fullSet(c),   // Thần Khí Tứ Linh / Set Apple: áo nhuộm màu bộ, vũ khí có linh thú bay quanh, bộ đang mặc đủ 5 món
+      appleCount(c)];   // số món Set Apple đang mặc: 3+ táo xoay quanh người + chữ SET APPLE   // Thần Khí Tứ Linh: áo nhuộm màu bộ, vũ khí có linh thú bay quanh, bộ đang mặc đủ 5 món
   }
 
   fx(mapId, data) { this.io.to('map:' + mapId).emit('fx', data); }

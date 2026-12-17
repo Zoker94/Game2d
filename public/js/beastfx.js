@@ -95,9 +95,38 @@
     for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 15, Math.sin(a) * 15); ctx.lineTo(Math.cos(a) * 28, Math.sin(a) * 28); ctx.stroke(); }
     ctx.restore(); ctx.globalAlpha = 1;
   }
+  // ---------- Set Apple: táo xoay quanh người + chữ SET APPLE nhấp nháy dưới chân ----------
+  function appleAt(ctx, x, y, r, gold) {
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.3, r * 0.1, x, y, r * 1.1);
+    g.addColorStop(0, gold ? '#fff6c0' : '#ffd0d0'); g.addColorStop(0.35, gold ? '#ffd24a' : '#ff3a4a'); g.addColorStop(1, gold ? '#9a6a08' : '#7a0a12');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x - r * 0.33, y, r * 0.75, 0, TAU); ctx.arc(x + r * 0.33, y, r * 0.75, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#5a2a0a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y - r * 0.5); ctx.lineTo(x + r * 0.2, y - r * 1.15); ctx.stroke();
+    ctx.fillStyle = '#3ac040'; ctx.beginPath(); ctx.ellipse(x + r * 0.55, y - r * 0.95, r * 0.5, r * 0.22, -0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x - r * 0.6, y - r * 0.4, 2, 2);
+  }
+  function apples(ctx, x, y, now, seed, n, front) {
+    const N = n >= 5 ? 5 : 3, sp = now / 1300 + seed, R = n >= 5 ? 38 : 32;
+    for (let i = 0; i < N; i++) {
+      const a = sp + i * TAU / N, dz = Math.sin(a);
+      if ((dz > 0) !== front) continue;
+      const px = x + Math.cos(a) * R, py = y - 36 + dz * R * 0.32 + Math.sin(now / 380 + i * 2) * 3;
+      appleAt(ctx, px, py, 5.2 + dz * 1.2, n >= 5 && i === 0);
+    }
+  }
+  function appleText(ctx, x, y, now, seed, n) {
+    const blink = 0.55 + 0.45 * Math.abs(Math.sin(now / 260 + seed));
+    ctx.save(); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+    const t = n >= 5 ? '🍎 SET APPLE 🍎' : '🍎 SET APPLE', w = ctx.measureText(t).width;
+    const gr = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0), h0 = (now / 12) % 360;
+    for (let i = 0; i <= 4; i++) gr.addColorStop(i / 4, `hsl(${(h0 + i * 70) % 360},100%,62%)`);
+    ctx.globalAlpha = blink; ctx.strokeText(t, x, y + 16); ctx.fillStyle = gr; ctx.fillText(t, x, y + 16);
+    ctx.restore();
+  }
   // gọi trước khi vẽ nhân vật (phía sau lưng)
   function back(ctx, x, y, ap, now, seed, lod) {
-    const k = ap && ap[15]; if (!k || lod) return;
+    if (lod) return;
+    if (ap && ap[17] >= 3) apples(ctx, x, y, now, seed || 0, ap[17], false);
+    const k = ap && ap[15]; if (!k) return;
     const big = ap[16] === k;
     if (k === 'tl') drawDragon(ctx, dragonPts(x, y, now, seed || 0, big), big, false);
     else if (k === 'ct') drawWings(ctx, x, y, now, seed || 0, big);
@@ -105,7 +134,9 @@
   }
   // gọi sau khi vẽ nhân vật (phía trước)
   function front(ctx, x, y, ap, now, seed, lod) {
-    const k = ap && ap[15]; if (!k || lod) return;
+    if (lod) return;
+    if (ap && ap[17] >= 3) { apples(ctx, x, y, now, seed || 0, ap[17], true); appleText(ctx, x, y, now, seed || 0, ap[17]); }
+    const k = ap && ap[15]; if (!k) return;
     const big = ap[16] === k;
     if (k === 'tl') drawDragon(ctx, dragonPts(x, y, now, seed || 0, big), big, true);
     else if (k === 'ct') embers(ctx, x, y, now, seed || 0, low() ? 4 : big ? 12 : 8);

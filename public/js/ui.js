@@ -90,7 +90,7 @@
     const S = it && it.set && G.data.divineSets && G.data.divineSets[it.set];
     if (!S) return '';
     let n = 0; for (const k in G.me.equip || {}) { const e = G.me.equip[k], x = e && G.data.items[e.id]; if (x && x.set === it.set) n++; }
-    return `<div class="dv-set"><b>🔴 Bộ Thần Binh ${esc(S.name)} (${n}/5)</b><div class="${n >= 3 ? 'on' : 'off'}">(3 món) Dòng ẩn: ${n >= 3 ? esc(S.d3) : '??? – mặc đủ 3 món cùng bộ để mở'}</div><div class="${n >= 5 ? 'on' : 'off'}">(5 món) ${n >= 5 ? esc(S.d5) : '??? – mặc đủ 5 món cùng bộ để mở'}</div></div>`;
+    return `<div class="dv-set"><b${S.emoji ? ' class="r-perfect-t"' : ''}>${S.emoji ? S.emoji + ' SET ' + esc(S.name).toUpperCase() : '🔴 Bộ Thần Binh ' + esc(S.name)} (${n}/5)</b><div class="${n >= 3 ? 'on' : 'off'}">(3 món) Dòng ẩn: ${n >= 3 ? esc(S.d3) : '??? – mặc đủ 3 món cùng bộ để mở'}</div><div class="${n >= 5 ? 'on' : 'off'}">(5 món) ${n >= 5 ? esc(S.d5) : '??? – mặc đủ 5 món cùng bộ để mở'}</div></div>`;
   }
   function statsHtml(it, plus, br) {
     const st = brSt(it, br);

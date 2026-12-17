@@ -239,6 +239,23 @@ for (const [sk, S] of Object.entries(BEAST_SETS)) {
   ITEMS[`${sk}_pants`] = { id: `${sk}_pants`, type: 'equip', slot: 'pants', tier: TIER_MAX, rarity: 'divine', name: `Thần Khí · ${S.name} ${S.pants[0]}`, lv: 60, stats: S.pants[1], price: 5000000, icon: sk + ':pants', beast: sk, s5: sk, hvk: sk + 'pants', desc: DESC };
   ITEMS[S.frag] = { id: S.frag, type: 'material', name: S.fragName, desc: 'Đã ngừng dùng – khi đăng nhập tự đổi thành 2.000 lượng mỗi viên.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 }
+// ---- SET APPLE (phẩm Hoàn Mỹ, 5 món như bộ Thần Binh: mũ, áo, quần, giày, găng) – chỉ quản trị viên tặng.
+// Chỉ số ~ Thần Binh × (3,6 / 3,3), 6 lỗ khảm, cấp 1 đã mặc được. Kích ẩn như Thần Binh: 3 món / 5 món cùng bộ (SPECIAL_SETS -> util.calcStats).
+// Mặc lên người: áo nhuộm đỏ táo (look 'ap'), táo xoay quanh người + chữ SET APPLE nhấp nháy (public/js/beastfx.js, world.appearance ap[17]).
+const SPECIAL_SETS = {
+  ap: { name: 'Apple', color: '#ff3a4a', emoji: '🍎', b3: { atk: 0.12, hp: 0.12, fx: [['lifesteal', 5]] }, b5: { def: 0.12, fx: [['critdmg', 20], ['dmgred', 8], ['regen', 0.5]] },
+    d3: 'Tấn công +12%, Sinh lực +12%, Hấp huyết +5%', d5: 'Phòng thủ +12%, Bạo kích +20%, Giảm sát thương +8%, Hồi 0,5% sinh lực / giây' }
+};
+{
+  const A = SPECIAL_SETS.ap, DESC = `🍎 SET APPLE – phẩm HOÀN MỸ (chữ cầu vồng nhấp nháy), cấp 1 đã mặc được, 6 lỗ khảm. Mặc lên người: áo đỏ táo, táo xoay quanh người và chữ SET APPLE nhấp nháy. Kích ẩn (3 món): ${A.d3}. Đủ 5 món: ${A.d5}.`;
+  const AP = {
+    helmet: ['Apple Kim Quan', { def: 146, hp: 2890, crit: 2.9, atk: 84 }], armor: ['Apple Hồng Bào', { def: 236, hp: 4636, crit: 2.9, atk: 84 }],
+    pants: ['Apple Lục Khố', { def: 175, hp: 3764, crit: 2.9, atk: 84 }], boots: ['Apple Phong Ngoa', { def: 116, spd: 135, crit: 2.9, hp: 1144, atk: 84 }],
+    gloves: ['Apple Thần Thủ', { atk: 231, crit: 5, hp: 1144 }]
+  };
+  for (const [slot, [nm, stats]] of Object.entries(AP))
+    ITEMS[`ap_${slot}`] = { id: `ap_${slot}`, type: 'equip', slot, tier: TIER_MAX, rarity: 'perfect', set: 'ap', name: `Hoàn Mỹ · ${nm}`, lv: 1, stats, price: 8000000, icon: 'ap:' + slot, noSell: true, look: slot === 'armor' ? 'ap' : undefined, desc: DESC };
+}
 ITEMS.hv_frag = { id: 'hv_frag', type: 'material', name: 'Huyền Vũ Tinh Phách', desc: 'Đã ngừng dùng – khi đăng nhập tự đổi thành 2.000 lượng mỗi viên.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 ITEMS.tb_frag = { id: 'tb_frag', type: 'use', name: 'Mảnh Tàng Bảo Đồ', desc: 'Một góc tấm bản đồ kho báu cũ nát. Rơi từ Boss bang (5%). Gom đủ 4 mảnh rồi Sử dụng để ghép thành Tàng Bảo Đồ hoàn chỉnh.',
   effect: { tbFrag: 1 }, price: 2000, icon: 'tb_frag', rarity: 'epic', stack: true };
@@ -423,4 +440,4 @@ function equipId(slot, t, rarity) { return `${slot}_${t}_${rarity}`; }
   ITEMS.pet_food = { id: 'pet_food', type: 'material', name: 'Linh Thú Đan', desc: 'Cho thú cưng ăn ở bảng 🐾 Thú cưng: +300 kinh nghiệm thú cưng mỗi viên.', price: 0, icon: 'food', rarity: 'rare', stack: true, material: true, noSell: true };
   ITEMS.pet_stone = { id: 'pet_stone', type: 'material', name: 'Linh Thú Thạch', desc: 'Nâng sao thú cưng ở bảng 🐾 Thú cưng (tối đa 5 sao, mỗi sao +15% thuộc tính và +10% sát thương). Rơi từ Boss, mua ở Kỳ Trân Các.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 }
-module.exports = { BEAST_SETS, DIVINE_SETS, HV_SET, ITEMS, RARITY, SLOTS, TIERS, TIER_MAX, tierOfLv, DROP_SLOTS, EQUIP_SLOTS, SLOT_TYPE, equipId, CLASS_WEAPON, BR_ATTR, brPoints, BR_STAT, BR_OFF_K, brStats };
+module.exports = { SPECIAL_SETS, BEAST_SETS, DIVINE_SETS, HV_SET, ITEMS, RARITY, SLOTS, TIERS, TIER_MAX, tierOfLv, DROP_SLOTS, EQUIP_SLOTS, SLOT_TYPE, equipId, CLASS_WEAPON, BR_ATTR, brPoints, BR_STAT, BR_OFF_K, brStats };

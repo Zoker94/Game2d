@@ -6,8 +6,40 @@
   const cache = {};
   const PAL = {
     tl: { c: ['#06163a', '#0c2f72', '#1a5cc8', '#3a9bff', '#a8e4ff'], glow: 'rgba(70,160,255,.5)', orb: ['#ffffff', '#a8e4ff', '#3a9bff', '#1a5cc8'], halo: 'rgba(160,230,255,.75)', halo0: 'rgba(60,150,255,0)', paper: '#eaf4ff' },
-    ct: { c: ['#3a0806', '#7a1408', '#d03a10', '#ff8a2a', '#ffe08a'], glow: 'rgba(255,110,40,.5)', orb: ['#ffffff', '#fff0a0', '#ffa030', '#e0401a'], halo: 'rgba(255,200,120,.8)', halo0: 'rgba(255,90,20,0)', paper: '#fff4e0' }
+    ct: { c: ['#3a0806', '#7a1408', '#d03a10', '#ff8a2a', '#ffe08a'], glow: 'rgba(255,110,40,.5)', orb: ['#ffffff', '#fff0a0', '#ffa030', '#e0401a'], halo: 'rgba(255,200,120,.8)', halo0: 'rgba(255,90,20,0)', paper: '#fff4e0' },
+    ap: { c: ['#3a0408', '#a8101c', '#e8283a', '#ff6a6a', '#ffd0d0'], glow: 'rgba(255,60,80,.5)', orb: ['#ffffff', '#ff9a9a', '#e8283a', '#8a0a14'], halo: 'rgba(255,140,150,.7)', halo0: 'rgba(255,40,60,0)', paper: '#fff0f0' }
   };
+  // Set Apple: quả táo đỏ bóng, cuống nâu, lá xanh (dùng làm ngọc giữa áo / mũ / giày / găng)
+  function apple(g, x, y, r) {
+    const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.3, r * 0.1, x, y, r * 1.1);
+    gr.addColorStop(0, '#ffd0d0'); gr.addColorStop(0.3, '#ff4a5a'); gr.addColorStop(1, '#8a0a14');
+    g.fillStyle = gr; g.beginPath(); g.arc(x - r * 0.35, y, r * 0.75, 0, Math.PI * 2); g.arc(x + r * 0.35, y, r * 0.75, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#5a2a0a'; g.lineWidth = Math.max(0.8, r * 0.18); g.beginPath(); g.moveTo(x, y - r * 0.55); g.lineTo(x + r * 0.15, y - r * 1.1); g.stroke();
+    g.fillStyle = '#3ac040'; g.beginPath(); g.ellipse(x + r * 0.5, y - r * 0.95, r * 0.45, r * 0.2, -0.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(x - r * 0.6, y - r * 0.35, Math.max(1, r * 0.25), Math.max(1, r * 0.25));
+  }
+  // mũ / giày / găng (dùng cho Set Apple; bảng màu pal, ngọc giữa deco)
+  function gear(g, kind, pal, deco) {
+    const [d0, d1, d2, d3] = pal; g.lineJoin = 'round'; g.strokeStyle = d0; g.lineWidth = 1.2;
+    if (kind === 'helmet') {
+      g.fillStyle = d1; g.beginPath(); g.moveTo(10, 36); g.quadraticCurveTo(10, 12, 24, 10); g.quadraticCurveTo(38, 12, 38, 36); g.closePath(); g.fill(); g.stroke();
+      { const gr = g.createLinearGradient(10, 0, 38, 0); gr.addColorStop(0, d1); gr.addColorStop(0.5, d3); gr.addColorStop(1, d1); g.fillStyle = gr; g.beginPath(); g.moveTo(13, 34); g.quadraticCurveTo(13, 15, 24, 13); g.quadraticCurveTo(35, 15, 35, 34); g.closePath(); g.fill(); }
+      g.fillStyle = GOLD[1]; g.fillRect(9, 33, 30, 5); g.fillStyle = GOLD[3]; g.fillRect(9, 33, 30, 1.5);
+      for (const x of [16, 24, 32]) { g.fillStyle = GOLD[2]; g.beginPath(); g.moveTo(x - 3, 14); g.lineTo(x, 4 + (x === 24 ? -2 : 2)); g.lineTo(x + 3, 14); g.fill(); }   // vương miện
+      deco(g, 24, 24, 5.5);
+    } else if (kind === 'boots') {
+      for (const ox of [0, 18]) {
+        g.fillStyle = d1; g.beginPath(); g.moveTo(8 + ox, 8); g.lineTo(20 + ox, 8); g.lineTo(20 + ox, 34); g.lineTo(26 + ox, 38); g.lineTo(26 + ox, 44); g.lineTo(6 + ox, 44); g.lineTo(8 + ox, 30); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = d2; g.fillRect(10 + ox, 10, 8, 22);
+        g.fillStyle = GOLD[2]; g.fillRect(7 + ox, 8, 14, 4); g.fillRect(6 + ox, 41, 20, 3);
+        deco(g, 14 + ox, 22, 3.2);
+      }
+    } else {   // gloves
+      g.fillStyle = d1; g.beginPath(); g.moveTo(12, 44); g.lineTo(12, 18); g.lineTo(36, 18); g.lineTo(38, 44); g.closePath(); g.fill(); g.stroke();
+      for (let i = 0; i < 4; i++) { const sh = i === 0 || i === 3 ? 4 : 0; g.fillStyle = i % 2 ? d2 : d3; g.fillRect(12 + i * 6.3, 8 + sh, 5, 12 - sh); g.fillStyle = GOLD[2]; g.fillRect(12 + i * 6.3, 8 + sh, 5, 2); }
+      g.fillStyle = GOLD[1]; g.fillRect(11, 38, 28, 5); deco(g, 25, 29, 6);
+    }
+  }
   let T = 'tl', AZ = PAL.tl.c;
   const GOLD = ['#7a4a10', '#b8860b', '#e8c050', '#fff0a0'];
   // long châu: ngọc tròn phát sáng, có xoáy mây bên trong
@@ -176,7 +208,8 @@
   // hoạ tiết vải: Thanh Long – vảy rồng hình vòng cung; Chu Tước – lông vũ nhọn
   function motif(g, x, y, w, h) {
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-    if (T === 'ct') { for (let r = 0; r < h / 5; r++) for (let c = 0; c < w / 4 + 1; c++) { const fx = x + c * 4 + (r % 2) * 2, fy = y + r * 5; g.fillStyle = r % 2 ? AZ[3] : AZ[2]; g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx + 2, fy + 2, fx, fy + 5); g.quadraticCurveTo(fx - 2, fy + 2, fx, fy); g.fill(); } }
+    if (T === 'ap') { for (let r = 0; r < h / 6 + 1; r++) for (let c = 0; c < w / 6 + 1; c++) { g.fillStyle = (r + c) % 2 ? AZ[3] : '#ffd24a'; g.beginPath(); g.arc(x + c * 6 + (r % 2) * 3, y + r * 6, 1.1, 0, Math.PI * 2); g.fill(); } }
+    else if (T === 'ct') { for (let r = 0; r < h / 5; r++) for (let c = 0; c < w / 4 + 1; c++) { const fx = x + c * 4 + (r % 2) * 2, fy = y + r * 5; g.fillStyle = r % 2 ? AZ[3] : AZ[2]; g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx + 2, fy + 2, fx, fy + 5); g.quadraticCurveTo(fx - 2, fy + 2, fx, fy); g.fill(); } }
     else { g.strokeStyle = AZ[3]; g.lineWidth = 0.8; for (let r = 0; r < h / 3.5; r++) for (let c = 0; c < w / 4 + 1; c++) { g.beginPath(); g.arc(x + c * 4 + (r % 2) * 2, y + r * 3.5, 2.2, 0, Math.PI); g.stroke(); } }
     g.restore();
   }
@@ -202,7 +235,8 @@
       g.fillStyle = GOLD[1]; g.fillRect(18, 21, 12, 4);
       claws(g, 24, 14, 7); pearl(g, 24, 14, 7);
       g.fillStyle = '#fff'; for (const [x, y, s] of [[8, 8, 2], [40, 6, 2]]) { g.fillRect(x - s, y, s * 2 + 1, 1); g.fillRect(x, y - s, 1, s * 2 + 1); }
-    } else if (kind === 'armor' || kind === 'pants') garment(g, kind, AZ, pearl, motif);
+    } else if (kind === 'armor' || kind === 'pants') garment(g, kind, AZ, T === 'ap' ? apple : pearl, motif);
+    else if (kind === 'helmet' || kind === 'boots' || kind === 'gloves') gear(g, kind, AZ, T === 'ap' ? apple : pearl);
     else weapon(g, kind);
     const o = document.createElement('canvas'); o.width = o.height = 96; const og = o.getContext('2d');
     og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, 96, 96);
@@ -211,7 +245,7 @@
   function beastIcon(theme, kind) { const k = theme + ':' + kind; return cache[k] || (cache[k] = draw(theme, kind)); }
   const prev = window.Sprites && Sprites.itemIcon;
   if (prev) Sprites.itemIcon = function (icon) {
-    const m = typeof icon === 'string' && /^(tl|ct):(.+)$/.exec(icon);
+    const m = typeof icon === 'string' && /^(tl|ct|ap):(.+)$/.exec(icon);
     if (m) return beastIcon(m[1], m[2]);
     return prev.apply(this, arguments);
   };
