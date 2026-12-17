@@ -1434,9 +1434,19 @@ def armor_tier(L, B, J, pr, view, tier, front, tdp, panel_dp, legdp, arm_dp, CH)
 
 WSCALE2 = (1.0, 1.12, 1.25)     # độ dài binh khí theo cấp: thường / tinh luyện / thần binh
 
-def weapon_parts(L, J, pr, CH, wt=0):
-    """binh khí theo cấp (tag 'weapon'), trả về danh sách bộ phận"""
+# Thần Khí Tứ Linh (tools/beast_weapons.py): vũ khí cấp cao nhất nhuộm màu bộ + hoạ tiết riêng
+#   tl Thanh Long: thân lam, vảy rồng dọc lưỡi, núm chuôi đầu rồng · ct Chu Tước: thân đỏ lửa, viền lửa, lông vũ · hv Huyền Vũ: ngọc bích, vân lục giác
+THEMES = {
+    'tl': dict(blade='#8ccfff', glow='#4aa8ff', hilt='#0c2f72', tassel='#e8c050', twood='#0c2f72', metal='#2a7aff', wood='#0c2f72', steel='#8ccfff', dots='#e8f6ff', accent='#e8c050'),
+    'ct': dict(blade='#ffb070', glow='#ff6a1a', hilt='#5a0e06', tassel='#ffd24a', twood='#6a1408', metal='#ff6a1a', wood='#6a1408', steel='#ffb070', dots='#ffe08a', accent='#ffd24a'),
+    'hv': dict(blade='#9ff5dc', glow='#3ad0a8', hilt='#0a3a30', tassel='#e8c050', twood='#0e5a4a', metal='#2a9a7a', wood='#0e5a4a', steel='#9ff5dc', dots='#e8fff6', accent='#e8c050'),
+}
+
+def weapon_parts(L, J, pr, CH, wt=0, theme=None):
+    """binh khí theo cấp (tag 'weapon'), trả về danh sách bộ phận; theme: bộ Thần Khí Tứ Linh (THEMES) – luôn dáng cấp cao nhất"""
     out = []
+    TH = THEMES.get(theme)
+    if TH: L = dict(L, **{k: v for k, v in TH.items() if k not in ('dots', 'accent')}); wt = 2
     w = L['weapon']
     D = lambda v: pr(v)[2]
     sc = WSCALE2[wt]; glow = L['glow']
@@ -1490,7 +1500,32 @@ def weapon_parts(L, J, pr, CH, wt=0):
             bp.mark(lambda d_, r=ridge: d_.line(r, 1, 0.5))
             if wt == 1: bp.mark(lambda d_, B_=Bq, ux=ux, uy=uy: d_.line([(B_[0] + ux * 1.8, B_[1] + uy * 1.8), (B_[0] + ux * 7, B_[1] + uy * 7)], GOLD, 0.5))
             if wt == 2: bp.mark(lambda d_, p=pts: (d_.line([p[0], p[1]], light(glow, 0.55), 0.6), d_.line([p[4], p[3]], light(glow, 0.55), 0.6)))
+        if TH:   # hoạ tiết bộ dọc lưỡi
+            cen = [(Bq[0] + vx * u, Bq[1] + vy * u) for u in (0.18, 0.32, 0.46, 0.6, 0.74)]
+            if theme == 'tl':   # vảy rồng: chấm sáng + vạch vàng xen kẽ
+                bp.mark(lambda d_, cen=cen, nx=nx, ny=ny: [d_.line([(x + nx * 0.9, y + ny * 0.9), (x - nx * 0.9, y - ny * 0.9)], TH['accent'] if i % 2 else TH['dots'], 0.5) for i, (x, y) in enumerate(cen)])
+            elif theme == 'ct':   # viền lửa răng cưa dọc sống lưỡi
+                fl = []
+                for i in range(9):
+                    u = 0.1 + i * 0.09; o = (1.4 if i % 2 else 0.3) * wid * 0.5
+                    fl.append((Bq[0] + vx * u + nx * o, Bq[1] + vy * u + ny * o))
+                bp.mark(lambda d_, fl=fl: (d_.line(fl, '#ffe08a', 0.6), d_.line(fl[1::2], '#ff4a1a', 0.4)))
+            else:   # vân lục giác
+                bp.mark(lambda d_, cen=cen: [d_.ell((x, y), 0.7, 0.7, TH['dots']) for x, y in cen[::2]])
         out.append(bp)
+        if TH:   # núm chuôi: đầu rồng (sừng vàng) / chùm lông phượng / mai rùa
+            if theme == 'tl':
+                hd_ = WP(hdp - 0.02, TH['blade'], sig=0.6, spec=0.8, ol=2).ell(A[:2], 2.1, 1.9)
+                hd_.mark(lambda d_, A=A: (d_.line([(A[0] - 0.8, A[1] - 1.2), (A[0] - 2.4, A[1] - 3.4)], GOLD, 0.6), d_.line([(A[0] + 0.8, A[1] - 1.2), (A[0] + 2.4, A[1] - 3.4)], GOLD, 0.6), d_.ell((A[0] + 0.6, A[1] - 0.2), 0.5, 0.5, '#ff3a2a')))
+                out.append(hd_)
+            elif theme == 'ct':
+                fe = WP(hdp - 0.02, '#ff8a2a', sig=0.5, spec=0.6, ol=1)
+                for a_ in (-0.7, 0, 0.7):
+                    ex, ey = A[0] - ux * 3 + nx * a_ * 3, A[1] - uy * 3 + ny * a_ * 3
+                    fe.poly([(A[0] + nx * 0.6, A[1] + ny * 0.6), (ex, ey), (A[0] - nx * 0.6, A[1] - ny * 0.6)])
+                out.append(fe)
+            else:
+                out.append(WP(hdp - 0.02, TH['metal'], sig=0.6, spec=0.8, ol=2).ell(A[:2], 2.0, 1.7))
     if w == 'cane':     # gậy chống của trưởng lão: gỗ mấu, đầu uốn
         g, d = J['palmR'], J['wdR']
         e0, e1 = g - d * 47, g + d * 7
@@ -1524,7 +1559,7 @@ def weapon_parts(L, J, pr, CH, wt=0):
         dp = (D(e0) + D(e1)) / 2 + 0.1
         hdp = (D(J['shR']) + D(J['elR']) + D(J['haR'])) / 3 + 1.2
         if abs(dp - hdp) < 6: dp = hdp - 0.05
-        sp = WP(dp, L['wood'] if wt < 2 else '#5a2a18', sig=0.9, spec=0.35, ol=2).cap(pr(e0)[:2], pr(e1)[:2], 1.5 + 0.15 * wt)
+        sp = WP(dp, L['wood'] if wt < 2 else L.get('twood', '#5a2a18'), sig=0.9, spec=0.35, ol=2).cap(pr(e0)[:2], pr(e1)[:2], 1.5 + 0.15 * wt)
         bands = [0.35, 0.65] if wt else []
         sp.mark(lambda d_, a=pr(e0), b=pr(e1), bands=bands: [d_.line([(a[0] + (b[0] - a[0]) * u - 1.6, a[1] + (b[1] - a[1]) * u), (a[0] + (b[0] - a[0]) * u + 1.6, a[1] + (b[1] - a[1]) * u)], GOLD, 0.8) for u in bands])
         out.append(sp)
@@ -1537,7 +1572,13 @@ def weapon_parts(L, J, pr, CH, wt=0):
             a = (i / max(1, [0, 2, 4][wt]) - 0.5) * 2.4
             q = (rc[0] + math.sin(a) * (3.6 + 0.6 * wt), rc[1] + math.cos(a) * 2.4 + 1)
             out.append(WP(dp + 0.04, L['metal'], sig=0.5, spec=0.9, ol=0).ell(q, 1.3, 1.3).ell(q, 0.6, 0.6, fill=0))
-        if wt == 2: out.append(WP(dp + 0.05, glow, sig=0.5, spec=0.9, ol=0).ell(rc[:2], 1.2, 1.2))
+        if wt == 2: out.append(WP(dp + 0.05, glow, sig=0.5, spec=0.9, ol=0).ell(rc[:2], 1.2 if not TH else 2.0, 1.2 if not TH else 2.0))
+        if TH:   # rồng / phượng / rùa quấn đầu trượng: vòng xoắn màu bộ + điểm sáng
+            sw = WP(dp + 0.06, TH['metal'], sig=0.6, spec=0.8, ol=1)
+            q0 = pr(e1 - d * 3); q1 = pr(e1 - d * 14)
+            pts = [(q0[0] + (q1[0] - q0[0]) * u + math.sin(u * 9) * 2.2, q0[1] + (q1[1] - q0[1]) * u) for u in np.linspace(0, 1, 10)]
+            sw.line(pts, 1.1); sw.mark(lambda d_, pts=pts: [d_.ell(p, 0.5, 0.5, TH['accent']) for p in pts[1::3]])
+            out.append(sw)
     elif w == 'hammer':
         g, d = J['palmR'], J['wdR']
         hdp = (D(J['shR']) + D(J['elR']) + D(J['haR'])) / 3 + 1.2
@@ -1554,9 +1595,18 @@ def weapon_parts(L, J, pr, CH, wt=0):
                 hp.poly([(bx + math.cos(a) * (2 + wt), by + math.sin(a) * (2 + wt)), (bx - math.sin(a) * 1.3, by + math.cos(a) * 1.3), (bx + math.sin(a) * 1.3, by - math.cos(a) * 1.3)])
         a_ = pr(hc - d * (R_ - 0.3)); b_ = pr(hc + d * (R_ - 0.3))
         rib = light(glow, 0.3) if wt == 2 else 1
+        if TH: hp.mark(lambda d_, H=H_, R_=R_: [d_.ell((H[0] + math.cos(a) * R_ * 0.55, H[1] + math.sin(a) * R_ * 0.5), 0.8, 0.8, TH['accent']) for a in np.linspace(0, TAU, 5, endpoint=False)])
         hp.mark(lambda d_, a=a_, b=b_, H=H_, rib=rib: [d_.line([(a[0] + o, a[1]), (H[0] + o * 1.6, H[1]), (b[0] + o, b[1])], rib, 0.6) for o in (-2.6, 0, 2.6)])
         out.append(hp)
         out.append(WP(D(s1) + 0.1, L['metal'], sig=0.8, spec=0.85, ol=2).ell(pr(s1)[:2], 2.4 + 0.3 * wt, 2.0 + 0.3 * wt))
+    if w == 'palm' and TH:   # Cái Bang: găng tay móng vuốt theo bộ (2 tay)
+        for k in ('R', 'L'):
+            g = J['palm' + k]; dp_ = D(J['ha' + k]) + 0.3; c_ = pr(g)
+            gp = WP(dp_, TH['metal'], sig=0.8, spec=0.9, ol=2).ell(c_[:2], 2.6, 2.3)
+            for a_ in (-0.6, 0, 0.6):
+                gp.poly([(c_[0] + math.sin(a_) * 2.0 - 0.6, c_[1] - 1.5), (c_[0] + math.sin(a_) * 4.2, c_[1] - 4.6), (c_[0] + math.sin(a_) * 2.0 + 0.6, c_[1] - 1.5)])
+            gp.mark(lambda d_, c_=c_: d_.ell(c_[:2], 0.9, 0.9, TH['accent']))
+            out.append(gp)
     return out
 
 

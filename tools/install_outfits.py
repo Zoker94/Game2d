@@ -31,8 +31,8 @@ def split(im, D, cls, layer, meta):
     if empty: meta['empty'][layer] = empty
     else: meta['empty'].pop(layer, None)
 
-for f in sorted(glob.glob(src + '/*_o_*.png')):
-    m = re.match(r'(.+?)_(o_.+)\.png$', os.path.basename(f)); cls, layer = m.group(1), m.group(2)
+for f in sorted(glob.glob(src + '/*_o_*.png') + glob.glob(src + '/*_w[a-z][a-z].png')):   # ngoại trang o_<mã> và vũ khí Tứ Linh w<bộ> (tools/beast_weapons.py)
+    m = re.match(r'(.+?)_(o_.+|w[a-z]{2})\.png$', os.path.basename(f)); cls, layer = m.group(1), m.group(2)
     hd = Image.open(f); hd.load()
     for D, im in ((HD, hd), (SD, sd_of(hd))):
         jf = f'{D}/{cls}.json'; meta = json.load(open(jf))

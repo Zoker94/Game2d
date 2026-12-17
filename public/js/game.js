@@ -2325,7 +2325,7 @@
       if (art) {
         const wr = ap[1] || 0;   // phẩm chất vũ khí: 1 Hiếm (xanh), 2 VIP (tím), 3 Truyền Kỳ (cam)
         if (!dead && wr >= 1 && ap[0] >= 0 && !(ent && ent.lod)) {   // người ở xa chỗ đông: bỏ quầng sáng vũ khí
-          const g = Assets.weaponGlow(cls, dir, state, fi, ['', '#4fa3ff', '#c060ff', '#ff9b2f'][wr], ap);
+          const g = Assets.weaponGlow(cls, dir, state, fi, ({ tl: '#4aa8ff', ct: '#ff6a1a', hv: '#3ad0a8' })[ap[15]] || ['', '#4fa3ff', '#c060ff', '#ff9b2f'][wr], ap);
           if (g) {
             ctx.save(); ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = (wr === 3 ? 0.75 : 0.6) + Math.sin(now / (wr === 3 ? 140 : 320) + seed) * 0.25;

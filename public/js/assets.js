@@ -139,7 +139,8 @@
       w: wt < 3 ? 0 : wt < 5 ? 1 : 2,
       c: ap[11] == null ? -1 : ap[11], cr: ap[12] || 0,   // áo choàng: bậc (-1 = không mặc), độ hiếm
       o: ap[13] || (ap[14] ? '_s_' + ap[14] : ''),   // ngoại trang (server/data/outfits.js): nhuộm lại màu áo; không mặc ngoại trang mà mặc áo Tứ Linh: nhuộm màu bộ
-      s: ap[13] ? '' : ap[14] || ''
+      s: ap[13] ? '' : ap[14] || '',
+      ws: ap[15] || ''   // vũ khí Thần Khí Tứ Linh: lớp vũ khí riêng 'w<bộ>' (tools/beast_weapons.py)
     };
   }
   // ----- ngoại trang: nhuộm bộ áo của phái sang bảng màu mới, giữ nguyên nếp vải / bóng -----
@@ -297,7 +298,7 @@
   // quầng sáng vũ khí theo phẩm chất (tô màu lớp vũ khí của khung hình rồi loang ra xung quanh)
   function weaponGlow(cls, dir, state, i, color, ap) {
     if (state === 'dead' || !has(cls)) return null;
-    const w = lookOf(ap).w;
+    const LK = lookOf(ap), w = LK.ws && !layerEmpty(cls, 'w' + LK.ws, 'idle') ? LK.ws : LK.w;   // vũ khí Tứ Linh: quầng sáng theo đúng hình vũ khí mới
     const [row, col] = cellOf(cls, dir, state, i), [part, r0] = partOf(cls, row);
     const im = layerOf(cls, 'w' + w, part) || imgs[cls + '_w0-' + part];
     if (!im) return null;
@@ -327,7 +328,8 @@
       qcx.setTransform(1, 0, 0, 1, 0, 0); qcx.clearRect(0, 0, SRC, SRC); return qcv;
     }
     const w0 = layerEmpty(cls, 'w0', part) ? null : need(cls + '_w0-' + part);
-    const wpn = layerOf(cls, 'w' + L.w, part) || w0 || null;
+    const wsl = L.ws && !layerEmpty(cls, 'w' + L.ws, part) ? layerOf(cls, 'w' + L.ws, part) : null;   // chưa tải xong: tạm vũ khí thường (không lưu đệm)
+    const wpn = wsl || layerOf(cls, 'w' + L.w, part) || w0 || null;
     // ngoại trang thiết kế riêng (sheet): lớp thân riêng 'o_<mã>' thay áo + mũ của trang bị; dải chưa có (vd lái xe) thì dùng thân thường
     const OD = L.o && window.G && G.data && G.data.outfits && G.data.outfits[L.o];
     const osheet = !!(OD && OD.sheet && !layerEmpty(cls, 'o_' + L.o, part));
@@ -335,7 +337,7 @@
     const helm = L.h && !osheet ? layerOf(cls, 'h' + L.h, part) : null;
     const metal = L.a && L.ar && !osheet ? layerOf(cls, 'am' + L.a, part) : null, hmetal = L.h && L.hr && !osheet ? layerOf(cls, 'hm' + L.h, part) : null;
     const fxu = layerOf(cls, 'fxu', part), fxo = layerOf(cls, 'fxo', part);
-    const key = cls + ':' + dir + ':' + state + ':' + i + ':' + (body ? L.a + '.' + L.ar + (metal ? 'm' : '') : 'x') + ':' + (wpn ? L.w : 'x') + ':' + (helm ? L.h + '.' + L.hr + (hmetal ? 'm' : '') : 0) + (fxo ? 'f' : '') + (L.c >= 0 ? ':c' + L.c + '.' + L.cr : '') + (L.o ? ':o' + L.o + (osheet ? 's' : '') : '');
+    const key = cls + ':' + dir + ':' + state + ':' + i + ':' + (body ? L.a + '.' + L.ar + (metal ? 'm' : '') : 'x') + ':' + (wsl ? 's' + L.ws : wpn ? L.w : 'x') + ':' + (helm ? L.h + '.' + L.hr + (hmetal ? 'm' : '') : 0) + (fxo ? 'f' : '') + (L.c >= 0 ? ':c' + L.c + '.' + L.cr : '') + (L.o ? ':o' + L.o + (osheet ? 's' : '') : '');
     { const hit = hitOf(key); if (hit) return hit; }
     if (overBudget() && (body || base) && !L.o) {   // bản nhanh, không lưu: thân + vũ khí (ngoại trang luôn vẽ đủ để không nháy màu gốc)
       qcx.setTransform(1, 0, 0, 1, 0, 0); qcx.clearRect(0, 0, SRC, SRC);
@@ -363,7 +365,7 @@
     put2(fxo);
     // ảnh chưa tải xong thì không lưu bộ nhớ đệm để lần sau vẽ đúng
     const miss = n => !layerEmpty(cls, n, part) && !imgs[cls + '_' + n + '-' + part];   // lớp có hình ở dải này mà chưa tải xong
-    if (!body || (osheet && !oimg) || (L.w && miss('w' + L.w)) || (!L.w && miss('w0')) || (L.h && miss('h' + L.h)) || (L.a && L.ar && miss('am' + L.a)) || (L.h && L.hr && miss('hm' + L.h)) || miss('fxo') || miss('fxu')) return c;
+    if (!body || (osheet && !oimg) || (L.ws && miss('w' + L.ws)) || (L.w && miss('w' + L.w)) || (!L.w && miss('w0')) || (L.h && miss('h' + L.h)) || (L.a && L.ar && miss('am' + L.a)) || (L.h && L.hr && miss('hm' + L.h)) || miss('fxo') || miss('fxu')) return c;
     return put(key, c);
   }
   // ----- người cưỡi: sheet có sẵn động tác ngồi yên (cưỡi, đánh, ra chiêu, trúng đòn khi cưỡi); hông ở y = 66 (ô 96) -----
