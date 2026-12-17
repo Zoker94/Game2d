@@ -75,7 +75,17 @@
     if (it && it.hv && G.data.hvSet) {   // Thần Khí Huyền Vũ: kích ẩn theo mốc cường hoá thấp nhất của 3 món
       const H = G.data.hvSet, hs = (G.me.stats && G.me.stats.hvSet) || { lv: 0 };
       const full = hs.min >= 0;
-      return `<div class="dv-set"><b style="color:${H.color}">🐢 Kích ẩn Huyền Vũ</b> <span class="small">${full ? `đủ 3 món · cường hoá thấp nhất +${hs.min}` : `đang đeo ${hs.n || 0}/3 món (vũ khí + dây chuyền + nhẫn)`}</span>${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : 'off'}">${hs.lv > i ? '✔ ' : '🔒 '}${esc(t.d)}</div>`).join('')}</div>`;
+      return `<div class="dv-set"><b style="color:${H.color}">🐢 Kích ẩn Huyền Vũ</b> <span class="small">${full ? `đủ 3 món · cường hoá thấp nhất +${hs.min}` : `đang đeo ${hs.n || 0}/3 món (vũ khí + dây chuyền + nhẫn)`}</span>${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : 'off'}">${hs.lv > i ? '✔ ' : '🔒 '}${esc(t.d)}</div>`).join('')}${H.full ? (n5 => `<div class="${n5 >= 5 ? 'on' : 'off'}">${n5 >= 5 ? '✔ ' : '🔒 '}${esc(H.full.d)} (${n5}/5)</div>`)((G.me.stats && G.me.stats.s5 && G.me.stats.s5.hv) || 0) : ''}</div>`;
+    }
+    const B = it && it.beast && G.data.beastSets && G.data.beastSets[it.beast];
+    if (B) {   // Thần Khí Thanh Long / Chu Tước: kích ẩn 3 món theo mốc cường hoá + dòng đủ 5 món
+      const bs = (G.me.stats && G.me.stats[it.beast + 'Set']) || { lv: 0 }, n5 = (G.me.stats && G.me.stats.s5 && G.me.stats.s5[it.beast]) || 0;
+      const fixed = (it.fxFix || []).map(([k, v]) => `<div class="on">⭐ Dòng cố định: ${fxText(k, v)}</div>`).join('');
+      return `${fixed}<div class="dv-set"><b style="color:${B.color}">${B.emoji} Kích ẩn ${esc(B.name)}</b> <span class="small">${bs.min >= 0 ? `đủ 3 món · cường hoá thấp nhất +${bs.min}` : `đang đeo ${bs.n || 0}/3 món (vũ khí + dây chuyền + nhẫn)`}</span>${B.tiers.map((t, i) => `<div class="${bs.lv > i ? 'on' : 'off'}">${bs.lv > i ? '✔ ' : '🔒 '}${esc(t.d)}</div>`).join('')}<div class="${n5 >= 5 ? 'on' : 'off'}">${n5 >= 5 ? '✔ ' : '🔒 '}${esc(B.full.d)} (${n5}/5)</div></div>`;
+    }
+    if (it && it.s5 === 'hv' && !it.hv && G.data.hvSet) {   // Áo / Quần Huyền Vũ
+      const n5 = (G.me.stats && G.me.stats.s5 && G.me.stats.s5.hv) || 0, H = G.data.hvSet;
+      return `<div class="dv-set"><b style="color:${H.color}">🐢 Bộ Huyền Vũ</b><div class="${n5 >= 5 ? 'on' : 'off'}">${n5 >= 5 ? '✔ ' : '🔒 '}${esc(H.full.d)} (${n5}/5)</div></div>`;
     }
     const S = it && it.set && G.data.divineSets && G.data.divineSets[it.set];
     if (!S) return '';

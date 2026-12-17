@@ -1,16 +1,22 @@
-// Icon vẽ riêng cho đồ Thanh Long (icon 'tl:<loại>' trong server/data/items.js): vũ khí theo kiểu (w_sword, w_staff…),
-// 'amulet' (Long Châu Liên), 'ring' (Long Trảo Giới – nhẫn trái).
-// Vẽ trên lưới 48x48 rồi phóng 2 lần (96x96). Chủ đề: rồng xanh phương Đông – vảy lam ngọc, long châu phát sáng, viền vàng, tia sét.
+// Icon vẽ riêng cho đồ Tứ Linh (server/data/items.js BEAST_SETS): 'tl:<loại>' Thanh Long, 'ct:<loại>' Chu Tước.
+// Loại: kiểu vũ khí (w_sword, w_staff…), 'amulet' (dây chuyền), 'ring' (nhẫn trái). Vẽ trên lưới 48x48 rồi phóng 2 lần (96x96).
+//  - Thanh Long: rồng xanh phương Đông – vảy lam ngọc, long châu phát sáng, viền vàng, tia sét.
+//  - Chu Tước: chim lửa phương Nam – lông vũ đỏ cam, hoả châu rực, viền vàng, tàn lửa.
 (function () {
   const cache = {};
-  const AZ = ['#06163a', '#0c2f72', '#1a5cc8', '#3a9bff', '#a8e4ff'], GOLD = ['#7a4a10', '#b8860b', '#e8c050', '#fff0a0'];
+  const PAL = {
+    tl: { c: ['#06163a', '#0c2f72', '#1a5cc8', '#3a9bff', '#a8e4ff'], glow: 'rgba(70,160,255,.5)', orb: ['#ffffff', '#a8e4ff', '#3a9bff', '#1a5cc8'], halo: 'rgba(160,230,255,.75)', halo0: 'rgba(60,150,255,0)', paper: '#eaf4ff' },
+    ct: { c: ['#3a0806', '#7a1408', '#d03a10', '#ff8a2a', '#ffe08a'], glow: 'rgba(255,110,40,.5)', orb: ['#ffffff', '#fff0a0', '#ffa030', '#e0401a'], halo: 'rgba(255,200,120,.8)', halo0: 'rgba(255,90,20,0)', paper: '#fff4e0' }
+  };
+  let T = 'tl', AZ = PAL.tl.c;
+  const GOLD = ['#7a4a10', '#b8860b', '#e8c050', '#fff0a0'];
   // long châu: ngọc tròn phát sáng, có xoáy mây bên trong
   function pearl(g, x, y, r) {
     const gl = g.createRadialGradient(x, y, 0, x, y, r * 2.2);
-    gl.addColorStop(0, 'rgba(160,230,255,.75)'); gl.addColorStop(1, 'rgba(60,150,255,0)');
+    gl.addColorStop(0, PAL[T].halo); gl.addColorStop(1, PAL[T].halo0);
     g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 2.2, 0, Math.PI * 2); g.fill();
     const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, AZ[4]); gr.addColorStop(0.8, AZ[3]); gr.addColorStop(1, AZ[2]);
+    const O = PAL[T].orb; gr.addColorStop(0, O[0]); gr.addColorStop(0.35, O[1]); gr.addColorStop(0.8, O[2]); gr.addColorStop(1, O[3]);
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 0.8; g.beginPath(); g.arc(x, y, r * 0.55, Math.PI * 0.2, Math.PI * 1.3); g.stroke();
     g.strokeStyle = AZ[1]; g.lineWidth = 0.8; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
@@ -27,7 +33,32 @@
     }
   }
   // thân rồng uốn lượn dọc một đường cong, có vảy và vây lưng
-  function dragon(g, pts, w) {
+  function dragon(g, pts, w) { if (T === 'ct') return phoenix(g, pts, w); return dragonBody(g, pts, w); }
+  // Chu Tước: thân lửa uốn theo đường cong, lông vũ toả ra hai bên, đầu chim có mào
+  function phoenix(g, pts, w) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } const l = pts[pts.length - 1]; g.lineTo(l[0], l[1]); };
+    // lông vũ: tại mỗi điểm giữa, một chiếc lông nhọn hướng ra ngoài
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i], [x0, y0] = pts[i - 1], a = Math.atan2(y - y0, x - x0) + (i % 2 ? Math.PI / 2 : -Math.PI / 2), L = w * 2.6;
+      g.fillStyle = i % 2 ? AZ[3] : AZ[2]; g.strokeStyle = AZ[0]; g.lineWidth = 0.6;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.5) * L * 0.6, y + Math.sin(a + 0.5) * L * 0.6, x + Math.cos(a) * L, y + Math.sin(a) * L);
+      g.quadraticCurveTo(x + Math.cos(a - 0.5) * L * 0.6, y + Math.sin(a - 0.5) * L * 0.6, x, y); g.fill(); g.stroke();
+      g.fillStyle = AZ[4]; g.fillRect(x + Math.cos(a) * L * 0.7 - 0.5, y + Math.sin(a) * L * 0.7 - 0.5, 1.2, 1.2);
+    }
+    g.strokeStyle = AZ[0]; g.lineWidth = w + 2; path(); g.stroke();
+    g.strokeStyle = AZ[2]; g.lineWidth = w; path(); g.stroke();
+    g.strokeStyle = AZ[4]; g.lineWidth = w * 0.4; path(); g.stroke();
+    const [hx, hy] = pts[pts.length - 1], [px, py] = pts[pts.length - 2], a = Math.atan2(hy - py, hx - px);
+    g.save(); g.translate(hx, hy); g.rotate(a);
+    g.fillStyle = AZ[3]; g.strokeStyle = AZ[0]; g.lineWidth = 1;
+    g.beginPath(); g.arc(0, 0, w * 0.9, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = GOLD[2]; g.beginPath(); g.moveTo(w * 0.7, -1); g.lineTo(w * 0.7 + 4, 0.5); g.lineTo(w * 0.7, 1.5); g.fill();   // mỏ vàng
+    g.fillStyle = AZ[4]; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-1 + i, -w * 0.8); g.lineTo(-4 + i * 2, -w * 0.8 - 4 - i); g.lineTo(i + 0.5, -w * 0.7); g.fill(); }   // mào lửa
+    g.fillStyle = '#2a0a04'; g.fillRect(0.5, -1, 1.4, 1.4);
+    g.restore();
+  }
+  function dragonBody(g, pts, w) {
     g.lineCap = 'round'; g.lineJoin = 'round';
     const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } const l = pts[pts.length - 1]; g.lineTo(l[0], l[1]); };
     g.strokeStyle = AZ[0]; g.lineWidth = w + 2; path(); g.stroke();
@@ -59,8 +90,40 @@
     g.beginPath(); g.moveTo(-8, -2); g.quadraticCurveTo(0, -6, 8, -2); g.lineTo(6, 3); g.quadraticCurveTo(0, 0, -6, 3); g.closePath(); g.fill(); g.stroke();
     g.restore();
   }
-  function bolt(g, x, y, s) {   // tia sét nhỏ
+  function bolt(g, x, y, s) {   // Thanh Long: tia sét nhỏ · Chu Tước: tàn lửa
+    if (T === 'ct') { for (let i = 0; i < 3; i++) { const fx = x + i * s * 0.25, fy = y + s * (0.9 - i * 0.3); g.fillStyle = i % 2 ? '#ffe08a' : '#ff8a2a'; g.beginPath(); g.moveTo(fx, fy - s * 0.35); g.quadraticCurveTo(fx + s * 0.18, fy, fx, fy + s * 0.12); g.quadraticCurveTo(fx - s * 0.18, fy, fx, fy - s * 0.35); g.fill(); } return; }
     g.strokeStyle = '#e8f6ff'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * 0.5, y + s * 0.5); g.lineTo(x + s * 0.1, y + s * 0.55); g.lineTo(x + s * 0.6, y + s); g.stroke();
+  }
+
+  // Áo (giáp) và Quần: hoạ tiết theo bộ – vảy rồng / lông vũ, ngọc ở giữa, viền vàng. pal: bảng màu 5 sắc, deco(g,x,y,r): vẽ ngọc / mai rùa
+  function garment(g, kind, pal, deco, motif) {
+    const [d0, d1, d2, d3, d4] = pal;
+    g.lineJoin = 'round';
+    if (kind === 'armor') {
+      // thân áo
+      g.fillStyle = d1; g.strokeStyle = d0; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(14, 9); g.lineTo(34, 9); g.lineTo(37, 22); g.lineTo(35, 42); g.lineTo(13, 42); g.lineTo(11, 22); g.closePath(); g.fill(); g.stroke();
+      { const gr = g.createLinearGradient(12, 0, 36, 0); gr.addColorStop(0, d1); gr.addColorStop(0.5, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.beginPath(); g.moveTo(16, 11); g.lineTo(32, 11); g.lineTo(34, 22); g.lineTo(33, 40); g.lineTo(15, 40); g.lineTo(14, 22); g.closePath(); g.fill(); }
+      motif(g, 15, 15, 18, 22);
+      // vai giáp
+      for (const sx of [1, -1]) { const x = sx > 0 ? 9 : 39; g.fillStyle = d2; g.strokeStyle = d0; g.beginPath(); g.ellipse(x, 14, 7, 5, sx * 0.4, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = GOLD[2]; g.beginPath(); g.ellipse(x, 13, 4, 2, sx * 0.4, 0, Math.PI * 2); g.fill(); }
+      // cổ áo chữ V + viền vàng
+      g.strokeStyle = GOLD[2]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(18, 9); g.lineTo(24, 18); g.lineTo(30, 9); g.stroke();
+      g.fillStyle = GOLD[1]; g.fillRect(14, 30, 20, 3); g.fillStyle = GOLD[3]; g.fillRect(14, 30, 20, 1);
+      deco(g, 24, 24, 4.5);
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(16, 13); g.lineTo(15, 28); g.stroke();
+    } else {   // pants
+      g.fillStyle = d1; g.strokeStyle = d0; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(12, 10); g.lineTo(36, 10); g.lineTo(38, 44); g.lineTo(27, 44); g.lineTo(24, 22); g.lineTo(21, 44); g.lineTo(10, 44); g.closePath(); g.fill(); g.stroke();
+      { const gr = g.createLinearGradient(10, 0, 38, 0); gr.addColorStop(0, d1); gr.addColorStop(0.25, d2); gr.addColorStop(0.5, d1); gr.addColorStop(0.75, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.beginPath(); g.moveTo(13, 13); g.lineTo(35, 13); g.lineTo(36.5, 42); g.lineTo(28.5, 42); g.lineTo(24, 20); g.lineTo(19.5, 42); g.lineTo(11.5, 42); g.closePath(); g.fill(); }
+      motif(g, 12, 20, 10, 20); motif(g, 27, 20, 10, 20);
+      // thắt lưng vàng + ngọc
+      g.fillStyle = GOLD[1]; g.fillRect(11, 8, 26, 6); g.fillStyle = GOLD[3]; g.fillRect(11, 8, 26, 1.5);
+      deco(g, 24, 11, 3.2);
+      // ống quần bó viền
+      g.fillStyle = GOLD[2]; g.fillRect(10, 41, 11, 3); g.fillRect(27, 41, 11, 3);
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(14, 16); g.lineTo(13, 38); g.stroke();
+    }
   }
   function weapon(g, t) {
     switch (t) {
@@ -98,7 +161,7 @@
         g.fillStyle = GOLD[1]; g.fillRect(11, 39, 28, 5); pearl(g, 25, 30, 5); break;
       case 'w_talisman':
         g.save(); g.translate(24, 24); g.rotate(-0.25);
-        g.fillStyle = '#eaf4ff'; g.fillRect(-11, -20, 22, 40); g.fillStyle = AZ[2]; g.fillRect(-11, -20, 22, 3); g.fillRect(-11, 17, 22, 3);
+        g.fillStyle = PAL[T].paper; g.fillRect(-11, -20, 22, 40); g.fillStyle = AZ[2]; g.fillRect(-11, -20, 22, 3); g.fillRect(-11, 17, 22, 3);
         g.strokeStyle = '#d0302a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-6, -13); g.lineTo(6, -13); g.moveTo(0, -13); g.lineTo(0, 12); g.moveTo(-6, 12); g.lineTo(6, 12); g.stroke();
         g.restore();
         dragon(g, [[10, 40], [18, 36], [14, 28], [26, 26], [22, 16], [34, 12]], 2.5);
@@ -110,13 +173,21 @@
         guard(g, 12, 36, -0.8); pearl(g, 4, 44, 2.6);
     }
   }
-  function draw(kind) {
+  // hoạ tiết vải: Thanh Long – vảy rồng hình vòng cung; Chu Tước – lông vũ nhọn
+  function motif(g, x, y, w, h) {
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    if (T === 'ct') { for (let r = 0; r < h / 5; r++) for (let c = 0; c < w / 4 + 1; c++) { const fx = x + c * 4 + (r % 2) * 2, fy = y + r * 5; g.fillStyle = r % 2 ? AZ[3] : AZ[2]; g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx + 2, fy + 2, fx, fy + 5); g.quadraticCurveTo(fx - 2, fy + 2, fx, fy); g.fill(); } }
+    else { g.strokeStyle = AZ[3]; g.lineWidth = 0.8; for (let r = 0; r < h / 3.5; r++) for (let c = 0; c < w / 4 + 1; c++) { g.beginPath(); g.arc(x + c * 4 + (r % 2) * 2, y + r * 3.5, 2.2, 0, Math.PI); g.stroke(); } }
+    g.restore();
+  }
+  function draw(theme, kind) {
+    T = theme; AZ = PAL[T].c;
     const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d');
-    // hào quang lam + chút vàng
+    // hào quang theo bộ + chút vàng
     const gr = g.createRadialGradient(24, 24, 2, 24, 24, 26);
-    gr.addColorStop(0, 'rgba(70,160,255,.5)'); gr.addColorStop(0.6, 'rgba(255,200,80,.14)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr.addColorStop(0, PAL[T].glow); gr.addColorStop(0.6, 'rgba(255,200,80,.14)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
-    if (kind === 'amulet') {   // Long Châu Liên: dây vàng, rồng cuộn quanh long châu
+    if (kind === 'amulet') {   // dây chuyền: dây vàng, rồng / chim lửa cuộn quanh ngọc
       g.strokeStyle = GOLD[1]; g.lineWidth = 2; g.setLineDash([2, 1.5]); g.beginPath(); g.moveTo(9, 2); g.quadraticCurveTo(10, 20, 24, 20); g.quadraticCurveTo(38, 20, 39, 2); g.stroke(); g.setLineDash([]);
       g.fillStyle = GOLD[2]; g.fillRect(22, 18, 4, 4);
       dragon(g, [[14, 30], [16, 42], [30, 44], [36, 32], [30, 24], [20, 25]], 3);
@@ -131,16 +202,18 @@
       g.fillStyle = GOLD[1]; g.fillRect(18, 21, 12, 4);
       claws(g, 24, 14, 7); pearl(g, 24, 14, 7);
       g.fillStyle = '#fff'; for (const [x, y, s] of [[8, 8, 2], [40, 6, 2]]) { g.fillRect(x - s, y, s * 2 + 1, 1); g.fillRect(x, y - s, 1, s * 2 + 1); }
-    } else weapon(g, kind);
+    } else if (kind === 'armor' || kind === 'pants') garment(g, kind, AZ, pearl, motif);
+    else weapon(g, kind);
     const o = document.createElement('canvas'); o.width = o.height = 96; const og = o.getContext('2d');
     og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, 96, 96);
     return o;
   }
-  function tlIcon(kind) { return cache[kind] || (cache[kind] = draw(kind)); }
+  function beastIcon(theme, kind) { const k = theme + ':' + kind; return cache[k] || (cache[k] = draw(theme, kind)); }
   const prev = window.Sprites && Sprites.itemIcon;
   if (prev) Sprites.itemIcon = function (icon) {
-    if (typeof icon === 'string' && icon.startsWith('tl:')) return tlIcon(icon.slice(3));
+    const m = typeof icon === 'string' && /^(tl|ct):(.+)$/.exec(icon);
+    if (m) return beastIcon(m[1], m[2]);
     return prev.apply(this, arguments);
   };
-  window.TlIcons = { icon: tlIcon };
+  window.BeastIcons = { icon: beastIcon };
 })();

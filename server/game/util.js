@@ -1,7 +1,7 @@
 const { CLASSES, branchOf } = require('../data/classes');
 const { BRANCH_BONUS } = require('../data/branches');
 const { scaleSkill } = require('../data/skillbooks');
-const { ITEMS, BR_ATTR, brPoints, brStats, DIVINE_SETS, HV_SET } = require('../data/items');
+const { ITEMS, BR_ATTR, brPoints, brStats, DIVINE_SETS, HV_SET, BEAST_SETS } = require('../data/items');
 const { mountStats, mountPerk, MOUNTS } = require('../data/mounts');
 const MGEAR = require('../data/mountgear');
 const { rollAffixes, elementBonus, CAP, GEAR_CAP, rescaleFx } = require('../data/affixes');
@@ -216,6 +216,7 @@ function calcStats(c, buffs = [], guildLevel = 0, riding = false) {
     // ngũ hành: mỗi món cộng chỉ số theo hệ
     if (e.el) { elCount[e.el] = (elCount[e.el] || 0) + 1; const eb = elementBonus(e.el, it.tier); for (const k in eb) addStat(k, eb[k]); }
     for (const [k, v] of e.fx || []) fx[k] = (fx[k] || 0) + v;
+    for (const [k, v] of it.fxFix || []) fx[k] = (fx[k] || 0) + v;   // dòng cố định của món (vũ khí Thanh Long / Chu Tước)
     // hệ trang bị: cộng điểm Sức Mạnh / Nội Công như điểm tiềm năng
     const ba = BR_ATTR[e.br];
     if (ba) { const n = brPoints(it, e.plus); gearAttr[ba] = (gearAttr[ba] || 0) + n; for (const [sk, v] of Object.entries(ATTRS[ba].per)) addStat(sk === 'dodge' ? 'crit' : sk, sk === 'dodge' ? 0 : v * n); }
@@ -240,6 +241,7 @@ function calcStats(c, buffs = [], guildLevel = 0, riding = false) {
       for (const [k, v] of b.fx || []) fx[k] = (fx[k] || 0) + v;
     }
   }
+  const sfx = {};   // hiệu ứng từ kích ẩn bộ Tứ Linh: không tính vào trần trang bị (GEAR_CAP), chỉ theo trần chung CAP
   // Thần Khí Huyền Vũ: vũ khí + dây chuyền + nhẫn đều là Huyền Vũ -> kích ẩn theo mốc cường hoá thấp nhất của 3 món
   {
     const hvOf = e => e && ITEMS[e.id] && ITEMS[e.id].hv ? e : null;
@@ -249,8 +251,35 @@ function calcStats(c, buffs = [], guildLevel = 0, riding = false) {
       let lv = 0; HV_SET.tiers.forEach((t, i) => { if (mn >= t.plus) lv = i + 1; });
       s.hvSet = { lv, min: mn };
       const t = HV_SET.tiers[lv - 1];
-      if (t) { s.maxHp *= 1 + t.hp; s.def *= 1 + t.def; for (const [k, v] of t.fx || []) fx[k] = (fx[k] || 0) + v; }
+      if (t) { s.maxHp *= 1 + t.hp; s.def *= 1 + t.def; for (const [k, v] of t.fx || []) sfx[k] = (sfx[k] || 0) + v; }
     } else s.hvSet = { lv: 0, min: -1, n: [w, a, r].filter(Boolean).length };
+  }
+  // Thần Khí Thanh Long / Chu Tước: giống Huyền Vũ – vũ khí + dây chuyền + nhẫn cùng bộ -> kích ẩn theo mốc cường hoá thấp nhất
+  for (const [sk, S] of Object.entries(BEAST_SETS)) {
+    const of = e => e && ITEMS[e.id] && ITEMS[e.id].beast === sk && ITEMS[e.id].slot !== 'armor' && ITEMS[e.id].slot !== 'pants' ? e : null;
+    const w = of(c.equip.weapon), a = of(c.equip.amulet), r = [of(c.equip.ring), of(c.equip.ring2)].filter(Boolean).sort((x, y) => (y.plus | 0) - (x.plus | 0))[0];
+    const key = sk + 'Set';
+    if (w && a && r) {
+      const mn = Math.min(w.plus | 0, a.plus | 0, r.plus | 0);
+      let lv = 0; S.tiers.forEach((t, i) => { if (mn >= t.plus) lv = i + 1; });
+      s[key] = { lv, min: mn };
+      const t = S.tiers[lv - 1];
+      if (t) { if (t.atk) s.atk *= 1 + t.atk; if (t.hp) s.maxHp *= 1 + t.hp; if (t.def) s.def *= 1 + t.def; if (t.crit) s.crit += t.crit; for (const [k, v] of t.fx || []) sfx[k] = (sfx[k] || 0) + v; }
+    } else s[key] = { lv: 0, min: -1, n: [w, a, r].filter(Boolean).length };
+  }
+  // đủ 5 món cùng bộ Tứ Linh (vũ khí + dây chuyền + nhẫn + áo + quần): thêm dòng ẩn của bộ (không cần cường hoá)
+  {
+    const cnt = {};
+    for (const slot of ['weapon', 'amulet', 'armor', 'pants']) { const e = c.equip[slot], it = e && ITEMS[e.id]; if (it && it.s5) cnt[it.s5] = (cnt[it.s5] || 0) + 1; }
+    const rk = new Set([c.equip.ring, c.equip.ring2].map(e => e && ITEMS[e.id] && ITEMS[e.id].s5).filter(Boolean)); for (const k of rk) cnt[k] = (cnt[k] || 0) + 1;
+    s.s5 = cnt;
+    for (const k in cnt) {
+      if (cnt[k] < 5) continue;
+      const F = (k === 'hv' ? HV_SET : BEAST_SETS[k] || {}).full;
+      if (!F) continue;
+      if (F.atk) s.atk *= 1 + F.atk; if (F.hp) s.maxHp *= 1 + F.hp; if (F.def) s.def *= 1 + F.def;
+      for (const [fk, v] of F.fx || []) sfx[fk] = (sfx[fk] || 0) + v;
+    }
   }
   // bộ ngũ hành: 3 món cùng hệ +6%, 5 món +12% chỉ số chính của hệ đó
   let setEl = null, setN = 0;
@@ -261,6 +290,7 @@ function calcStats(c, buffs = [], guildLevel = 0, riding = false) {
     else if (setEl === 'thuy') { s.maxMp *= 1 + bonus; s.def *= 1 + bonus / 2; } else if (setEl === 'hoa') s.crit += bonus * 50; else if (setEl === 'tho') s.def *= 1 + bonus;
   }
   for (const k in fx) fx[k] = Math.round(Math.min(GEAR_CAP[k] || CAP[k] || 100, fx[k]) * 10) / 10;   // trần riêng cho cả bộ trang bị
+  for (const k in sfx) fx[k] = Math.round(Math.min(CAP[k] || 100, (fx[k] || 0) + sfx[k]) * 10) / 10;   // + kích ẩn bộ Tứ Linh
   s.fx = fx; s.set = setN >= 3 ? { el: setEl, n: setN } : null; s.gearAttr = gearAttr; s.dvSets = dvSets;
   s.el = c.equip.weapon && c.equip.weapon.el || null;      // hệ tấn công
   s.del = c.equip.armor && c.equip.armor.el || null;       // hệ phòng thủ

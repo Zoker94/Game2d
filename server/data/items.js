@@ -184,18 +184,61 @@ const HV_SET = {
     { plus: 15, hp: 0.32, def: 0.28, fx: [['dmgred', 10], ['reflect', 6]], d: 'Cả 3 món +15: Sinh lực +32%, Phòng thủ +28%, Giảm sát thương +10%, Phản đòn +6%' }
   ]
 };
-const HV_DESC = 'Bộ Thần Khí Huyền Vũ (vũ khí + dây chuyền + nhẫn) – chỉ có từ 3 Máy Quay Huyền Vũ ở Tương Dương (cổng Tây · phía Bắc · cổng Đông), 5 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần ở một máy chắc chắn trúng. Đeo đủ 3 món mở KÍCH ẨN theo mốc cường hoá thấp nhất: ' + HV_SET.tiers.map(t => t.d).join(' · ') + '.';
+HV_SET.full = { hp: 0.08, fx: [['dmgred', 5]], d: 'Đủ 5 món (thêm Áo + Quần): Sinh lực +8%, Giảm sát thương +5%' };
+const HV_DESC = 'Bộ Thần Khí Huyền Vũ (vũ khí + dây chuyền + nhẫn trái + áo + quần) – chỉ có từ 5 Máy Quay Huyền Vũ ở Tương Dương, mỗi máy ra 1 món, 5 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần ở một máy chắc chắn trúng. Đeo đủ vũ khí + dây chuyền + nhẫn mở KÍCH ẨN theo mốc cường hoá thấp nhất: ' + HV_SET.tiers.map(t => t.d).join(' · ') + '. ' + HV_SET.full.d + '.';
 for (const [cls, nm] of Object.entries(HV_WEAPON)) {
   const w = CLASS_WEAPON[cls], id = `hv_wp_${cls}`;
-  ITEMS[id] = { id, type: 'equip', slot: 'weapon', tier: TIER_MAX, rarity: 'divine', cls, wtype: w.type, name: `Thần Khí · ${nm}`, lv: 60, stats: { atk: 300, hp: 3600, def: 150, crit: 1.5 }, price: 5000000, icon: 'hv:' + w.icon, hv: 1, hvk: 'wp', desc: HV_DESC };
+  ITEMS[id] = { id, type: 'equip', slot: 'weapon', tier: TIER_MAX, rarity: 'divine', cls, wtype: w.type, name: `Thần Khí · ${nm}`, lv: 60, stats: { atk: 300, hp: 3600, def: 150, crit: 1.5 }, price: 5000000, icon: 'hv:' + w.icon, hv: 1, s5: 'hv', hvk: 'wp', desc: HV_DESC };
 }
-ITEMS.hv_amulet = { id: 'hv_amulet', type: 'equip', slot: 'amulet', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Hộ Tâm Liên', lv: 60, stats: { hp: 5200, def: 160, mp: 500 }, price: 5000000, icon: 'hv:amulet', hv: 1, hvk: 'amulet', desc: HV_DESC };
-ITEMS.hv_ring = { id: 'hv_ring', type: 'equip', slot: 'ring', side: 'ring', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Quy Giáp Giới (Nhẫn Trái)', lv: 60, stats: { hp: 3400, def: 130, atk: 60 }, price: 5000000, icon: 'hv:ring', hv: 1, hvk: 'ring', desc: '💍 NHẪN TRÁI – chỉ đeo được ở ô Nhẫn trái. ' + HV_DESC };
+ITEMS.hv_amulet = { id: 'hv_amulet', type: 'equip', slot: 'amulet', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Hộ Tâm Liên', lv: 60, stats: { hp: 5200, def: 160, mp: 500 }, price: 5000000, icon: 'hv:amulet', hv: 1, s5: 'hv', hvk: 'amulet', desc: HV_DESC };
+ITEMS.hv_armor = { id: 'hv_armor', type: 'equip', slot: 'armor', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Quy Giáp Bào', lv: 60, stats: { hp: 5200, def: 280, atk: 40 }, price: 5000000, icon: 'hv:armor', s5: 'hv', hvk: 'armor', desc: HV_DESC };
+ITEMS.hv_pants = { id: 'hv_pants', type: 'equip', slot: 'pants', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Trấn Hải Khố', lv: 60, stats: { hp: 4200, def: 220, atk: 30 }, price: 5000000, icon: 'hv:pants', s5: 'hv', hvk: 'pants', desc: HV_DESC };
+ITEMS.hv_ring = { id: 'hv_ring', type: 'equip', slot: 'ring', side: 'ring', tier: TIER_MAX, rarity: 'divine', name: 'Thần Khí · Huyền Vũ Quy Giáp Giới (Nhẫn Trái)', lv: 60, stats: { hp: 3400, def: 130, atk: 60 }, price: 5000000, icon: 'hv:ring', hv: 1, s5: 'hv', hvk: 'ring', desc: '💍 NHẪN TRÁI – chỉ đeo được ở ô Nhẫn trái. ' + HV_DESC };
 // ---- NHẪN PHẢI HOÀN MỸ (phẩm 'perfect' – cao hơn Thần Binh): cấp 1 đã đeo được, Sinh lực / Phòng thủ mạnh hơn đồ Thần Khí.
 // Chỉ có từ Máy Quay Thiên Cơ (10 Nguyên Bảo / lượt, server/game/gacha.js). Không tính vào kích ẩn bộ Huyền Vũ.
 RARITY.perfect = { name: 'Hoàn Mỹ', color: '#ffffff', mult: 3.6 };
 ITEMS.hv_ring_r = { id: 'hv_ring_r', type: 'equip', slot: 'ring', side: 'ring2', tier: TIER_MAX, rarity: 'perfect', name: 'Hoàn Mỹ · Thiên Cơ Huyền Vũ Giới (Nhẫn Phải)', lv: 1, stats: { hp: 7200, def: 300, mp: 400 }, price: 8000000, icon: 'hv:ring_r', hvk: 'ringr',
   desc: '💍 NHẪN PHẢI – chỉ đeo được ở ô Nhẫn phải. Phẩm HOÀN MỸ (trên cả Thần Binh): cấp 1 đã đeo được, Sinh lực và Phòng thủ mạnh hơn mọi món Thần Khí. Chỉ có từ Máy Quay Thiên Cơ ở Tương Dương (phía Nam), 10 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần chắc chắn trúng.' };
+// ---- BỘ THẦN KHÍ THANH LONG (bộ CÔNG) và CHU TƯỚC (bộ CÂN BẰNG: máu + thiêu đốt + hồi máu): vũ khí theo phái + dây chuyền + nhẫn trái.
+// Mỗi bộ 3 máy quay riêng (server/game/gacha.js): Thanh Long ở Long Môn Trấn, Chu Tước ở Thành Đô Phủ. Đeo đủ 3 món mở kích ẩn như Huyền Vũ.
+// fxFix: dòng hiệu ứng cố định của món (util.calcStats). Dùng chung ô vũ khí / dây chuyền / nhẫn trái nên mỗi người chỉ mặc được 1 bộ.
+const BEAST_SETS = {
+  tl: { name: 'Thanh Long', color: '#4aa8ff', emoji: '🐉', where: 'Long Môn Trấn', frag: 'tl_frag', fragName: 'Thanh Long Tinh Phách',
+    weapon: { thieulam: 'Hàng Ma Trượng', thienvuong: 'Liệt Thiên Chùy', duongmon: 'Long Lân Tiêu', ngudoc: 'Phệ Hồn Đao', ngamy: 'Phi Vân Kiếm', thuyyen: 'Song Nguyệt Đao', caibang: 'Phá Không Thủ', vodang: 'Thái Cực Kiếm', conlon: 'Lôi Ấn Phù' },
+    wpStats: { atk: 560, crit: 3, hp: 1200 }, wpFx: [['critdmg', 10]],
+    amulet: ['Long Châu Liên', { atk: 200, crit: 2.5, hp: 1800, mp: 300 }], ring: ['Long Trảo Giới', { atk: 180, crit: 2, hp: 1400 }],
+    armor: ['Long Lân Giáp', { hp: 3000, def: 150, atk: 160, crit: 2 }], pants: ['Phi Vân Khố', { hp: 2400, def: 110, atk: 130, crit: 2 }],
+    full: { atk: 0.08, fx: [['critdmg', 10]], d: 'Đủ 5 món (thêm Áo + Quần): Tấn công +8%, Bạo kích +10%' },
+    tiers: [
+      { plus: 9, atk: 0.10, crit: 2, d: 'Cả 3 món từ +9: Tấn công +10%, Chí mạng +2%' },
+      { plus: 12, atk: 0.18, crit: 4, fx: [['critdmg', 15]], d: 'Cả 3 món từ +12: Tấn công +18%, Chí mạng +4%, Bạo kích +15%' },
+      { plus: 15, atk: 0.28, crit: 6, fx: [['critdmg', 25], ['pierce', 10], ['lifesteal', 3]], d: 'Cả 3 món +15: Tấn công +28%, Chí mạng +6%, Bạo kích +25%, Xuyên giáp +10%, Hấp huyết +3%' }
+    ] },
+  ct: { name: 'Chu Tước', color: '#ff7a2a', emoji: '🔥', where: 'Thành Đô Phủ', frag: 'ct_frag', fragName: 'Chu Tước Tinh Phách',
+    weapon: { thieulam: 'Phần Thiên Trượng', thienvuong: 'Viêm Dương Chùy', duongmon: 'Hỏa Vũ Tiêu', ngudoc: 'Liệt Diễm Đao', ngamy: 'Phượng Minh Kiếm', thuyyen: 'Song Dực Đao', caibang: 'Hỏa Vân Thủ', vodang: 'Niết Bàn Kiếm', conlon: 'Thiên Hỏa Phù' },
+    wpStats: { atk: 450, crit: 2, hp: 2000 }, wpFx: [['burn', 10]],
+    amulet: ['Hỏa Linh Liên', { atk: 150, hp: 2600, mp: 500 }], ring: ['Phượng Vũ Giới', { atk: 130, hp: 2200, def: 60 }],
+    armor: ['Hỏa Vũ Bào', { hp: 4400, def: 190, atk: 100, crit: 1 }], pants: ['Niết Bàn Khố', { hp: 3600, def: 150, atk: 80, crit: 1 }],
+    full: { hp: 0.06, fx: [['burn', 5], ['regen', 0.3]], d: 'Đủ 5 món (thêm Áo + Quần): Sinh lực +6%, Thiêu đốt +5%, Hồi 0,3% sinh lực / giây' },
+    tiers: [
+      { plus: 9, atk: 0.06, hp: 0.08, fx: [['burn', 6]], d: 'Cả 3 món từ +9: Tấn công +6%, Sinh lực +8%, Thiêu đốt +6%' },
+      { plus: 12, atk: 0.12, hp: 0.14, fx: [['burn', 10], ['regen', 0.4]], d: 'Cả 3 món từ +12: Tấn công +12%, Sinh lực +14%, Thiêu đốt +10%, Hồi 0,4% sinh lực / giây' },
+      { plus: 15, atk: 0.18, hp: 0.20, fx: [['burn', 15], ['regen', 0.6], ['dodge', 6]], d: 'Cả 3 món +15: Tấn công +18%, Sinh lực +20%, Thiêu đốt +15%, Hồi 0,6% sinh lực / giây, Né tránh +6%' }
+    ] }
+};
+for (const [sk, S] of Object.entries(BEAST_SETS)) {
+  const DESC = `Bộ Thần Khí ${S.name} (vũ khí + dây chuyền + nhẫn trái + áo + quần) – chỉ có từ 5 Máy Quay ${S.name} ở ${S.where}, mỗi máy ra 1 món, 5 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần ở một máy chắc chắn trúng; hoặc gom 200 ${S.fragName} để đổi. Đeo đủ vũ khí + dây chuyền + nhẫn mở KÍCH ẨN theo mốc cường hoá thấp nhất: ` + S.tiers.map(t => t.d).join(' · ') + `. ${S.full.d}. Không mặc chung với bộ Thần Khí khác (cùng ô).`;
+  const fxTxt = S.wpFx.map(([k, v]) => `${k === 'critdmg' ? 'Bạo kích' : k === 'burn' ? 'Thiêu đốt' : k} +${v}%`).join(', ');
+  for (const [cls, nm] of Object.entries(S.weapon)) {
+    const w = CLASS_WEAPON[cls], id = `${sk}_wp_${cls}`;
+    ITEMS[id] = { id, type: 'equip', slot: 'weapon', tier: TIER_MAX, rarity: 'divine', cls, wtype: w.type, name: `Thần Khí · ${S.name} ${nm}`, lv: 60, stats: Object.assign({}, S.wpStats), fxFix: S.wpFx, price: 5000000, icon: sk + ':' + w.icon, beast: sk, s5: sk, hvk: sk + 'wp', desc: `Dòng cố định: ${fxTxt}. ` + DESC };
+  }
+  ITEMS[`${sk}_amulet`] = { id: `${sk}_amulet`, type: 'equip', slot: 'amulet', tier: TIER_MAX, rarity: 'divine', name: `Thần Khí · ${S.name} ${S.amulet[0]}`, lv: 60, stats: S.amulet[1], price: 5000000, icon: sk + ':amulet', beast: sk, s5: sk, hvk: sk + 'amulet', desc: DESC };
+  ITEMS[`${sk}_ring`] = { id: `${sk}_ring`, type: 'equip', slot: 'ring', side: 'ring', tier: TIER_MAX, rarity: 'divine', name: `Thần Khí · ${S.name} ${S.ring[0]} (Nhẫn Trái)`, lv: 60, stats: S.ring[1], price: 5000000, icon: sk + ':ring', beast: sk, s5: sk, hvk: sk + 'ring', desc: '💍 NHẪN TRÁI – chỉ đeo được ở ô Nhẫn trái. ' + DESC };
+  ITEMS[`${sk}_armor`] = { id: `${sk}_armor`, type: 'equip', slot: 'armor', tier: TIER_MAX, rarity: 'divine', name: `Thần Khí · ${S.name} ${S.armor[0]}`, lv: 60, stats: S.armor[1], price: 5000000, icon: sk + ':armor', beast: sk, s5: sk, hvk: sk + 'armor', desc: DESC };
+  ITEMS[`${sk}_pants`] = { id: `${sk}_pants`, type: 'equip', slot: 'pants', tier: TIER_MAX, rarity: 'divine', name: `Thần Khí · ${S.name} ${S.pants[0]}`, lv: 60, stats: S.pants[1], price: 5000000, icon: sk + ':pants', beast: sk, s5: sk, hvk: sk + 'pants', desc: DESC };
+  ITEMS[S.frag] = { id: S.frag, type: 'material', name: S.fragName, desc: `Nhận khi quay Máy Quay ${S.name} (mỗi lượt +1, có lượt rơi thêm). Gom đủ 200 để đổi 1 món Thần Khí ${S.name} tuỳ chọn ở bảng quay.`, price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
+}
 ITEMS.hv_frag = { id: 'hv_frag', type: 'material', name: 'Huyền Vũ Tinh Phách', desc: 'Nhận khi quay Huyền Vũ Bảo Hạp (mỗi lượt +1, có lượt rơi thêm). Gom đủ 200 để đổi 1 món Thần Khí Huyền Vũ tuỳ chọn ở bảng Huyền Vũ Bảo Hạp.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 ITEMS.tb_frag = { id: 'tb_frag', type: 'use', name: 'Mảnh Tàng Bảo Đồ', desc: 'Một góc tấm bản đồ kho báu cũ nát. Rơi từ Boss bang (5%). Gom đủ 4 mảnh rồi Sử dụng để ghép thành Tàng Bảo Đồ hoàn chỉnh.',
   effect: { tbFrag: 1 }, price: 2000, icon: 'tb_frag', rarity: 'epic', stack: true };
@@ -380,4 +423,4 @@ function equipId(slot, t, rarity) { return `${slot}_${t}_${rarity}`; }
   ITEMS.pet_food = { id: 'pet_food', type: 'material', name: 'Linh Thú Đan', desc: 'Cho thú cưng ăn ở bảng 🐾 Thú cưng: +300 kinh nghiệm thú cưng mỗi viên.', price: 0, icon: 'food', rarity: 'rare', stack: true, material: true, noSell: true };
   ITEMS.pet_stone = { id: 'pet_stone', type: 'material', name: 'Linh Thú Thạch', desc: 'Nâng sao thú cưng ở bảng 🐾 Thú cưng (tối đa 5 sao, mỗi sao +15% thuộc tính và +10% sát thương). Rơi từ Boss, mua ở Kỳ Trân Các.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 }
-module.exports = { DIVINE_SETS, HV_SET, ITEMS, RARITY, SLOTS, TIERS, TIER_MAX, tierOfLv, DROP_SLOTS, EQUIP_SLOTS, SLOT_TYPE, equipId, CLASS_WEAPON, BR_ATTR, brPoints, BR_STAT, BR_OFF_K, brStats };
+module.exports = { BEAST_SETS, DIVINE_SETS, HV_SET, ITEMS, RARITY, SLOTS, TIERS, TIER_MAX, tierOfLv, DROP_SLOTS, EQUIP_SLOTS, SLOT_TYPE, equipId, CLASS_WEAPON, BR_ATTR, brPoints, BR_STAT, BR_OFF_K, brStats };

@@ -70,6 +70,39 @@
         shell(g, 13, 36, 5);
     }
   }
+  // Áo / Quần Huyền Vũ: thân vải ngọc bích, hoạ tiết lục giác mai rùa, mai rùa ở giữa
+  function hexMotif(g, x, y, w, h) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let r = 0; r < h / 4 + 1; r++) for (let c = 0; c < w / 5 + 1; c++) hex(g, x + c * 5 + (r % 2) * 2.5, y + r * 4.3, 2.4, null, JADE[3], 0.7); g.restore(); }
+
+  // Áo (giáp) và Quần: hoạ tiết theo bộ – vảy rồng / lông vũ, ngọc ở giữa, viền vàng. pal: bảng màu 5 sắc, deco(g,x,y,r): vẽ ngọc / mai rùa
+  function garment(g, kind, pal, deco, motif) {
+    const [d0, d1, d2, d3, d4] = pal;
+    g.lineJoin = 'round';
+    if (kind === 'armor') {
+      // thân áo
+      g.fillStyle = d1; g.strokeStyle = d0; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(14, 9); g.lineTo(34, 9); g.lineTo(37, 22); g.lineTo(35, 42); g.lineTo(13, 42); g.lineTo(11, 22); g.closePath(); g.fill(); g.stroke();
+      { const gr = g.createLinearGradient(12, 0, 36, 0); gr.addColorStop(0, d1); gr.addColorStop(0.5, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.beginPath(); g.moveTo(16, 11); g.lineTo(32, 11); g.lineTo(34, 22); g.lineTo(33, 40); g.lineTo(15, 40); g.lineTo(14, 22); g.closePath(); g.fill(); }
+      motif(g, 15, 15, 18, 22);
+      // vai giáp
+      for (const sx of [1, -1]) { const x = sx > 0 ? 9 : 39; g.fillStyle = d2; g.strokeStyle = d0; g.beginPath(); g.ellipse(x, 14, 7, 5, sx * 0.4, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = GOLD[2]; g.beginPath(); g.ellipse(x, 13, 4, 2, sx * 0.4, 0, Math.PI * 2); g.fill(); }
+      // cổ áo chữ V + viền vàng
+      g.strokeStyle = GOLD[2]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(18, 9); g.lineTo(24, 18); g.lineTo(30, 9); g.stroke();
+      g.fillStyle = GOLD[1]; g.fillRect(14, 30, 20, 3); g.fillStyle = GOLD[3]; g.fillRect(14, 30, 20, 1);
+      deco(g, 24, 24, 4.5);
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(16, 13); g.lineTo(15, 28); g.stroke();
+    } else {   // pants
+      g.fillStyle = d1; g.strokeStyle = d0; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(12, 10); g.lineTo(36, 10); g.lineTo(38, 44); g.lineTo(27, 44); g.lineTo(24, 22); g.lineTo(21, 44); g.lineTo(10, 44); g.closePath(); g.fill(); g.stroke();
+      { const gr = g.createLinearGradient(10, 0, 38, 0); gr.addColorStop(0, d1); gr.addColorStop(0.25, d2); gr.addColorStop(0.5, d1); gr.addColorStop(0.75, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.beginPath(); g.moveTo(13, 13); g.lineTo(35, 13); g.lineTo(36.5, 42); g.lineTo(28.5, 42); g.lineTo(24, 20); g.lineTo(19.5, 42); g.lineTo(11.5, 42); g.closePath(); g.fill(); }
+      motif(g, 12, 20, 10, 20); motif(g, 27, 20, 10, 20);
+      // thắt lưng vàng + ngọc
+      g.fillStyle = GOLD[1]; g.fillRect(11, 8, 26, 6); g.fillStyle = GOLD[3]; g.fillRect(11, 8, 26, 1.5);
+      deco(g, 24, 11, 3.2);
+      // ống quần bó viền
+      g.fillStyle = GOLD[2]; g.fillRect(10, 41, 11, 3); g.fillRect(27, 41, 11, 3);
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(14, 16); g.lineTo(13, 38); g.stroke();
+    }
+  }
   function draw(kind) {
     const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d');
     const perfect = kind === 'ring_r';
@@ -102,7 +135,8 @@
         g.fillStyle = GOLD[1]; g.fillRect(18, 20, 12, 4);
         shell(g, 24, 15, 9);
       }
-    } else weapon(g, kind);
+    } else if (kind === 'armor' || kind === 'pants') garment(g, kind, JADE, (g, x, y, r) => shell(g, x, y, r * 1.5), hexMotif);
+    else weapon(g, kind);
     // phóng to giữ nét pixel
     const o = document.createElement('canvas'); o.width = o.height = 96; const og = o.getContext('2d');
     og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, 96, 96);

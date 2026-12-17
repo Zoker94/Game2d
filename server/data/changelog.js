@@ -2,6 +2,15 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '17/12/2026',
+    items: [
+      '🐉 Mở bộ Thần Khí THANH LONG (bộ công: tấn công, chí mạng, bạo kích) – 5 máy quay ở Long Môn Trấn.',
+      '🔥 Mở bộ Thần Khí CHU TƯỚC (bộ cân bằng: máu cao, thiêu đốt, hồi máu) – 5 máy quay ở Thành Đô Phủ.',
+      '🐢 Huyền Vũ thêm Áo (Quy Giáp Bào) và Quần (Trấn Hải Khố), 2 máy quay mới ở Tương Dương. Mỗi bộ mặc đủ 5 món (vũ khí + dây chuyền + nhẫn trái + áo + quần) mở thêm 1 dòng ẩn.',
+      '🎰 Tất cả máy quay: 5 💎 / lượt, tỉ lệ 1%, mỗi máy quay đủ 100 lần chắc chắn trúng, gom 200 Tinh Phách của bộ để đổi món tuỳ chọn.'
+    ]
+  },
+  {
     date: '12/12/2026',
     items: [
       '⛰️ Hoa Sơn Luận Kiếm: sửa lỗi bảng "chờ đối thủ xác nhận" che màn hình khi trận đã bắt đầu. Giờ cả hai bấm xác nhận là bảng đóng ngay, hiện đếm ngược 5 giây giữa màn hình; hết đếm ngược mới được đánh (đánh gần hay đánh xa đều như nhau, giống Tỷ Võ).'

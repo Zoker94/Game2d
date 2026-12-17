@@ -53,7 +53,7 @@ const MAP_DEFS = {
       { id: 'ct_thanh_quan', x: 24, y: 21 },
       { id: 'dau_bep', x: 29, y: 19 },
       { id: 'chu_truong_ga', x: 31, y: 21 },
-      { id: 'chi_dan', x: 17, y: 13 }, { id: 'hv_may_wp', x: 4, y: 16 }, { id: 'hv_may_amulet', x: 19, y: 5 }, { id: 'hv_may_ring', x: 31, y: 16 }, { id: 'hv_may_ringr', x: 22, y: 24 },   // 4 máy quay Huyền Vũ: cổng Tây · phía Bắc · cổng Đông · phía Nam
+      { id: 'chi_dan', x: 17, y: 13 }, { id: 'hv_may_wp', x: 4, y: 16 }, { id: 'hv_may_amulet', x: 19, y: 5 }, { id: 'hv_may_ring', x: 31, y: 16 }, { id: 'hv_may_ringr', x: 22, y: 24 }, { id: 'hv_may_armor', x: 16, y: 25 }, { id: 'hv_may_pants', x: 32, y: 11 },   // 6 máy quay Huyền Vũ
       { id: 'pho_ban',    x: 26, y: 15 }
     ],
     spawns: []
@@ -195,6 +195,7 @@ const MAP_DEFS = {
     name: 'Thành Đô Phủ', theme: 'town', w: 36, h: 28, seed: 111, safe: true, lv: '20+', town: true, music: 'town',
     portals: [{ side: 'N', to: 'hoa_son' }],
     npcs: [
+      { id: 'hv_may_ctwp', x: 7, y: 15 }, { id: 'hv_may_ctamulet', x: 12, y: 6 }, { id: 'hv_may_ctring', x: 28, y: 14 }, { id: 'hv_may_ctarmor', x: 10, y: 20 }, { id: 'hv_may_ctpants', x: 24, y: 20 },   // 5 máy quay Chu Tước
       { id: 'thanh_chu_thanh_do', x: 17, y: 8 }, { id: 'chi_dan', x: 17, y: 13 },
       { id: 'tho_ren',    x: 12, y: 13 },
       { id: 'hieu_may',   x: 12, y: 16 },
@@ -232,6 +233,7 @@ const MAP_DEFS = {
     name: 'Long Môn Trấn', theme: 'town', w: 36, h: 28, seed: 117, safe: true, lv: '55+', town: true, music: 'town', minLv: 50,
     portals: [{ side: 'W', to: 'u_minh' }, { side: 'E', to: 'con_lon' }],
     npcs: [
+      { id: 'hv_may_tlwp', x: 5, y: 15 }, { id: 'hv_may_tlamulet', x: 24, y: 7 }, { id: 'hv_may_tlring', x: 30, y: 14 }, { id: 'hv_may_tlarmor', x: 10, y: 20 }, { id: 'hv_may_tlpants', x: 24, y: 20 },   // 5 máy quay Thanh Long
       { id: 'thanh_chu_long_mon', x: 17, y: 8 }, { id: 'chi_dan', x: 17, y: 13 },
       { id: 'tho_ren',    x: 12, y: 13 },
       { id: 'hieu_may',   x: 12, y: 16 },

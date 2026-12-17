@@ -1,5 +1,6 @@
-// 🐢 Huyền Vũ Bảo Hạp – quay bằng Nguyên Bảo để săn bộ Thần Khí Huyền Vũ (vũ khí theo phái + dây chuyền + nhẫn, data/items.js HV_SET).
-//  - 4 máy (k = wp | amulet | ring | ringr) đặt 4 nơi ở Tương Dương, máy nào ra đúng món của máy đó.
+// 🎰 Máy quay Thần Khí Tứ Linh – quay bằng Nguyên Bảo săn bộ Huyền Vũ (Tương Dương), Thanh Long (Long Môn Trấn), Chu Tước (Thành Đô Phủ)
+//  (vũ khí theo phái + dây chuyền + nhẫn trái + áo + quần; data/items.js HV_SET / BEAST_SETS). GROUPS: các máy của từng bộ, máy nào ra đúng món của máy đó.
+//  Huyền Vũ còn máy Thiên Cơ (ringr) ra Nhẫn Phải Hoàn Mỹ. Mỗi bộ có Tinh Phách riêng (hv_frag / tl_frag / ct_frag).
 //  - 1 lượt 5 Nguyên Bảo, 10 lượt 50 (máy Thiên Cơ – Nhẫn Phải Hoàn Mỹ: 10 / 100) (tính vào Tích Tiêu). Mọi phần thưởng là đồ khoá.
 //  - Mỗi lượt: rơi 1 món theo bảng POOL (Thần Khí 1%) và luôn kèm FRAG_PER Huyền Vũ Tinh Phách.
 //  - Bảo hiểm riêng từng máy: lượt thứ PITY chưa ra Thần Khí thì chắc chắn ra.
@@ -23,17 +24,30 @@ const POOL = [   // trọng số trên 10.000 (1 lượt = 5 Nguyên Bảo nên 
   { k: 'pet', w: 1450, items: [['pet_food', 1]] },
   { k: 'gold', w: 4900, gold: 5000 }
 ];
-const MNAME = { wp: 'Thần Binh', amulet: 'Hộ Tâm Liên', ring: 'Quy Giáp Giới', ringr: 'Thiên Cơ' };
-const PIECES = ['wp', 'amulet', 'ring', 'ringr'];
+// 3 bộ, mỗi bộ có các máy riêng (k): Huyền Vũ ở Tương Dương, Thanh Long ở Long Môn Trấn, Chu Tước ở Thành Đô Phủ
+const GROUPS = {
+  hv: { name: 'Huyền Vũ', frag: 'hv_frag', ks: ['wp', 'amulet', 'ring', 'armor', 'pants', 'ringr'] },
+  tl: { name: 'Thanh Long', frag: 'tl_frag', ks: ['tlwp', 'tlamulet', 'tlring', 'tlarmor', 'tlpants'] },
+  ct: { name: 'Chu Tước', frag: 'ct_frag', ks: ['ctwp', 'ctamulet', 'ctring', 'ctarmor', 'ctpants'] }
+};
+const groupOf = k => k.startsWith('tl') ? 'tl' : k.startsWith('ct') ? 'ct' : 'hv';
+const MNAME = { wp: 'Thần Binh', amulet: 'Hộ Tâm Liên', ring: 'Quy Giáp Giới', armor: 'Quy Giáp Bào', pants: 'Trấn Hải Khố', ringr: 'Thiên Cơ',
+  tlwp: 'Thanh Long Thần Binh', tlamulet: 'Long Châu Liên', tlring: 'Long Trảo Giới', tlarmor: 'Long Lân Giáp', tlpants: 'Phi Vân Khố',
+  ctwp: 'Chu Tước Thần Binh', ctamulet: 'Hỏa Linh Liên', ctring: 'Phượng Vũ Giới', ctarmor: 'Hỏa Vũ Bào', ctpants: 'Niết Bàn Khố' };
+const PIECES = Object.values(GROUPS).flatMap(g => g.ks);
 const NO_EX = new Set(['ringr']);   // Nhẫn Phải Hoàn Mỹ không đổi bằng Tinh Phách
-const pieceId = (c, k) => k === 'wp' ? `hv_wp_${c.cls}` : k === 'amulet' ? 'hv_amulet' : k === 'ringr' ? 'hv_ring_r' : 'hv_ring';
+const pieceId = (c, k) => {
+  const g = groupOf(k), s = g === 'hv' ? k : k.slice(2), pre = g === 'hv' ? 'hv' : g;
+  if (k === 'ringr') return 'hv_ring_r';
+  return s === 'wp' ? `${pre}_wp_${c.cls}` : `${pre}_${s}`;
+};
 
 class Gacha {
   constructor(world) { this.w = world; world.gacha = this; }
   st(c) {
     const s = c.hvg || (c.hvg = { total: 0, got: 0 });
     if (!s.m) { s.m = {}; if (s.n) s.m.wp = { n: Math.min(PITY - 1, s.n), t: 0, g: 0 }; delete s.n; }   // dữ liệu cũ: lượt bảo hiểm dồn vào máy Thần Binh
-    for (const k of PIECES) if (!s.m[k]) s.m[k] = { n: 0, t: 0, g: 0 };
+    for (const k of PIECES) if (!s.m[k]) s.m[k] = { n: 0, t: 0, g: 0 };   // máy mới (áo / quần, Thanh Long, Chu Tước) tự thêm
     return s;
   }
   // đang có món nào (túi, đang mặc, kho)
@@ -44,11 +58,12 @@ class Gacha {
     return has;
   }
   view(p, res, k) {
-    const c = p.c, s = this.st(c), has = this.owned(c);
-    const ms = Object.fromEntries(PIECES.map(x => [x, { n: s.m[x].n, t: s.m[x].t, g: s.m[x].g, left: Math.max(1, PITY - s.m[x].n) }]));
-    return { k: k || null, big: !!(res && res.some(r => r.big)), cost: costOf(k), costs: Object.fromEntries(PIECES.map(x => [x, costOf(x)])), noEx: [...NO_EX], pity: PITY, ms, total: s.total, frags: U.countItem(c, 'hv_frag'), fragEx: FRAG_EX, fragPer: FRAG_PER, knb: c.knb | 0,
-      pieces: PIECES.map(k => ({ k, id: pieceId(c, k), has: !!has[k] })), rate: POOL.find(x => x.k === 'piece').w / 100,
-      pool: POOL.filter(x => x.k !== 'piece').map(x => ({ items: x.items, gold: x.gold })), res: res || null, hvSet: p.stats && p.stats.hvSet };
+    if (!PIECES.includes(k)) k = 'wp';
+    const c = p.c, s = this.st(c), has = this.owned(c), gk = groupOf(k), G = GROUPS[gk], KS = G.ks;
+    const ms = Object.fromEntries(KS.map(x => [x, { n: s.m[x].n, t: s.m[x].t, g: s.m[x].g, left: Math.max(1, PITY - s.m[x].n) }]));
+    return { k, g: gk, gname: G.name, fragId: G.frag, ks: KS, big: !!(res && res.some(r => r.big)), cost: costOf(k), costs: Object.fromEntries(KS.map(x => [x, costOf(x)])), noEx: [...NO_EX], pity: PITY, ms, total: s.total, frags: U.countItem(c, G.frag), fragEx: FRAG_EX, fragPer: FRAG_PER, knb: c.knb | 0,
+      pieces: KS.map(k => ({ k, id: pieceId(c, k), has: !!has[k] })), rate: POOL.find(x => x.k === 'piece').w / 100,
+      pool: POOL.filter(x => x.k !== 'piece').map(x => ({ items: x.items, gold: x.gold })), res: res || null, set: p.stats && p.stats[gk + 'Set'], s5: p.stats && p.stats.s5 && p.stats.s5[gk] || 0 };
   }
   send(p, res, k) { p.socket.emit('gacha', this.view(p, res, k)); }
   pickPiece(c) {
@@ -68,7 +83,7 @@ class Gacha {
     if (p.trade) return w.toast(p, 'Đang giao dịch', 'error');
     if (c.inv.length + 3 > U.invSize(c)) return w.toast(p, 'Túi đồ sắp đầy – dọn bớt rồi quay', 'error');
     if (!w.payKnb(c, cost)) return w.toast(p, `Cần ${cost} Nguyên Bảo`, 'error');
-    const s = this.st(c), m = s.m[k], res = [], give = { gold: 0, items: [] };
+    const s = this.st(c), m = s.m[k], res = [], give = { gold: 0, items: [] }, frag = GROUPS[groupOf(k)].frag;
     const add = (id, q) => { const f = give.items.find(x => x[0] === id); if (f) f[1] += q; else give.items.push([id, q]); };
     for (let i = 0; i < n; i++) {
       m.n++; m.t++; s.total++;
@@ -82,8 +97,8 @@ class Gacha {
         w.features.brag(`🎰 ${c.name} quay Máy ${MNAME[k]} lần thứ ${at}${pity ? ' (bảo hiểm)' : ''} trúng [${ITEMS[id].name}]!`);
         w.db.log('gacha', `${c.name} ra ${ITEMS[id].name} (máy ${MNAME[k]}, lượt thứ ${at}, ${gap} lượt kể từ lần trúng trước)`, { user: p.userId });
       } else if (x.gold) { give.gold += x.gold; res.push({ gold: x.gold }); }
-      else for (const [id, q] of x.items) { add(id, q); res.push({ id, q }); }
-      add('hv_frag', FRAG_PER);
+      else for (let [id, q] of x.items) { if (id === 'hv_frag') id = frag; add(id, q); res.push({ id, q }); }   // Tinh Phách theo bộ của máy
+      add(frag, FRAG_PER);
     }
     w.giveReward(p, give, `🎰 Máy ${MNAME[k]} x${n}`, { bind: true });
     const big = res.some(r => r.big);
@@ -97,14 +112,15 @@ class Gacha {
   exchange(p, k) {
     const c = p.c, w = this.w;
     if (!PIECES.includes(k) || NO_EX.has(k)) return;
-    if (U.countItem(c, 'hv_frag') < FRAG_EX) return w.toast(p, `Cần ${FRAG_EX} Huyền Vũ Tinh Phách`, 'error');
+    const frag = GROUPS[groupOf(k)].frag;
+    if (U.countItem(c, frag) < FRAG_EX) return w.toast(p, `Cần ${FRAG_EX} ${ITEMS[frag].name}`, 'error');
     const id = pieceId(c, k);
-    if (!U.removeItemById(c, 'hv_frag', FRAG_EX)) return;
-    w.giveReward(p, { items: [[id, 1]] }, '🐢 Đổi Tinh Phách', { bind: true });
+    if (!U.removeItemById(c, frag, FRAG_EX)) return;
+    w.giveReward(p, { items: [[id, 1]] }, '💠 Đổi Tinh Phách', { bind: true });
     w.features.brag(`🐢 ${c.name} gom đủ Tinh Phách, đổi được [${ITEMS[id].name}]!`);
     w.db.log('gacha', `${c.name} đổi ${FRAG_EX} Tinh Phách lấy ${ITEMS[id].name}`, { user: p.userId });
     p.dirtyMe = true; w.db.markDirty();
-    this.send(p, [{ id, q: 1, big: 1 }]);
+    this.send(p, [{ id, q: 1, big: 1 }], k);
   }
   action(p, d) {
     if (!d) return;
@@ -114,4 +130,4 @@ class Gacha {
   }
 }
 
-module.exports = { Gacha, COST, PITY, FRAG_EX };
+module.exports = { Gacha, COST, PITY, FRAG_EX, GROUPS, pieceId, PIECES };

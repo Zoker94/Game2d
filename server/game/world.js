@@ -102,7 +102,7 @@ const WEATHER_TABLE = {
 // +10 khi mặc đủ 5 món cùng một bộ (máy khách vẽ thêm vụ nổ vàng nứt đất mỗi 5 giây)
 const divineCount = c => {
   let n = 0; const sets = {};
-  for (const k in c.equip) { const it = c.equip[k] && ITEMS[c.equip[k].id]; if (it && it.rarity === 'divine') { n++; sets[it.set] = (sets[it.set] || 0) + 1; } }
+  for (const k in c.equip) { const it = c.equip[k] && ITEMS[c.equip[k].id]; if (it && it.rarity === 'divine') { n++; const sk = it.set || it.s5; if (sk) sets[sk] = (sets[sk] || 0) + 1; } }
   return n + (Object.values(sets).some(v => v >= 5) ? 10 : 0);
 };
 class World {

@@ -1,5 +1,5 @@
-// 🐢 Huyền Vũ Bảo Hạp (server/game/gacha.js): 3 máy quay ở quảng trường Tương Dương, mỗi máy ra 1 món Thần Khí Huyền Vũ
-// (wp: vũ khí theo phái · amulet: Hộ Tâm Liên · ring: Quy Giáp Giới). Mở bằng cách tới gần máy bấm, hoặc nút ở Kỳ Trân Các.
+// 🎰 Máy quay Thần Khí Tứ Linh (server/game/gacha.js): Huyền Vũ (6 máy ở Tương Dương), Thanh Long (5 máy ở Long Môn Trấn),
+// Chu Tước (5 máy ở Thành Đô Phủ); mỗi máy ra 1 món (vũ khí theo phái / dây chuyền / nhẫn / áo / quần). Bảng quay chỉ hiện các máy cùng bộ.
 //  - drawMachine: vẽ máy trên bản đồ (phần tĩnh vẽ sẵn 1 lần, mỗi khung chỉ thêm đèn nhấp nháy / rung khi có người quay).
 //  - Bảng quay: máy to rung + viên nang rơi; trúng nhỏ: viên nang bật mở, quà nảy ra; trúng lớn (Thần Khí): loé sáng, tia sáng xoay, mưa kim tuyến.
 (function () {
@@ -11,10 +11,23 @@
     wp: { a: '#e8403a', b: '#8a1410', c: '#ffd76a', name: 'Thần Binh' },
     amulet: { a: '#3ad0a8', b: '#0e5a4a', c: '#bff8ea', name: 'Hộ Tâm Liên' },
     ring: { a: '#ffc840', b: '#8a5a08', c: '#fff2b0', name: 'Quy Giáp Giới', side: 'Nhẫn Trái' },
-    ringr: { a: '#c8a8ff', b: '#3a2a6a', c: '#ffffff', name: 'Thiên Cơ', side: 'Nhẫn Phải', rainbow: 1 }
+    ringr: { a: '#c8a8ff', b: '#3a2a6a', c: '#ffffff', name: 'Thiên Cơ', side: 'Nhẫn Phải', rainbow: 1 },
+    armor: { a: '#2a9a7a', b: '#0a3a30', c: '#bff8ea', name: 'Quy Giáp Bào', side: 'Áo' },
+    pants: { a: '#1f7a60', b: '#08302a', c: '#9ff5dc', name: 'Trấn Hải Khố', side: 'Quần' },
+    tlwp: { a: '#3a8aff', b: '#0c2f72', c: '#e8c050', name: 'Thần Binh' },
+    tlamulet: { a: '#5ab4ff', b: '#0c2f72', c: '#a8e4ff', name: 'Long Châu Liên' },
+    tlring: { a: '#e8c050', b: '#7a4a10', c: '#a8e4ff', name: 'Long Trảo Giới', side: 'Nhẫn Trái' },
+    tlarmor: { a: '#1a5cc8', b: '#06163a', c: '#a8e4ff', name: 'Long Lân Giáp', side: 'Áo' },
+    tlpants: { a: '#2a6ae0', b: '#06163a', c: '#e8c050', name: 'Phi Vân Khố', side: 'Quần' },
+    ctwp: { a: '#ff5a1a', b: '#7a1408', c: '#ffe08a', name: 'Thần Binh' },
+    ctamulet: { a: '#ff8a2a', b: '#7a1408', c: '#fff0a0', name: 'Hỏa Linh Liên' },
+    ctring: { a: '#ffc840', b: '#8a5a08', c: '#ff8a2a', name: 'Phượng Vũ Giới', side: 'Nhẫn Trái' },
+    ctarmor: { a: '#d03a10', b: '#3a0806', c: '#ffe08a', name: 'Hỏa Vũ Bào', side: 'Áo' },
+    ctpants: { a: '#b02a08', b: '#3a0806', c: '#ff8a2a', name: 'Niết Bàn Khố', side: 'Quần' }
   };
-  const KS = ['wp', 'amulet', 'ring', 'ringr'];
-  const PRICE = { wp: 5, amulet: 5, ring: 5, ringr: 10 };   // giá 1 lượt hiện dưới máy trên bản đồ (bảng quay lấy giá từ máy chủ)
+  const GRP = k => k.startsWith('tl') ? 'tl' : k.startsWith('ct') ? 'ct' : 'hv';
+  const GINFO = { hv: { name: 'Huyền Vũ', title: '🐢 HUYỀN VŨ BẢO HẠP', label: 'HUYỀN VŨ', glow: '58,208,168' }, tl: { name: 'Thanh Long', title: '🐉 THANH LONG BẢO HẠP', label: 'THANH LONG', glow: '70,150,255' }, ct: { name: 'Chu Tước', title: '🔥 CHU TƯỚC BẢO HẠP', label: 'CHU TƯỚC', glow: '255,110,40' } };
+  const PRICE = k => k === 'ringr' ? 10 : 5;   // giá 1 lượt hiện dưới máy trên bản đồ (bảng quay lấy giá từ máy chủ)
   let d = null, cur = 'wp', busy = false, anim = null;
   const fx = {};   // hiệu ứng máy trên bản đồ: k -> { t0, big }
 
@@ -36,7 +49,7 @@
     // cửa nhận quà
     g.fillStyle = '#120c14'; rr(g, 22, 72, 20, 11, 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(23, 73, 18, 2);
     // khe xu + bảng tên
-    g.fillStyle = C.c; rr(g, 14, 48, 36, 9, 2); g.fill(); g.fillStyle = C.b; g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.fillText('HUYỀN VŨ', 32, 55);
+    g.fillStyle = C.c; rr(g, 14, 48, 36, 9, 2); g.fill(); g.fillStyle = C.b; g.textAlign = 'center'; { const L = GINFO[GRP(k)].label; let fs = 7; g.font = 'bold 7px sans-serif'; const w = g.measureText(L).width; if (w > 33) fs = Math.max(4.5, 7 * 33 / w); g.font = `bold ${fs}px sans-serif`; g.fillText(L, 32, 55); }
     g.fillStyle = '#111'; g.fillRect(45, 60, 2, 7);
     // vòm kính
     g.fillStyle = 'rgba(190,235,255,.28)'; g.beginPath(); g.arc(32, 26, 22, 0, Math.PI * 2); g.fill();
@@ -58,7 +71,11 @@
   }
   const iconImgs = {};
   function iconImg(id) { if (iconImgs[id]) return iconImgs[id]; const im = new Image(); im.src = UI.iconUrl(id); return (iconImgs[id] = im); }
-  function pieceOf(k) { return k === 'wp' ? `hv_wp_${(G.me && G.me.cls) || 'vodang'}` : k === 'amulet' ? 'hv_amulet' : k === 'ringr' ? 'hv_ring_r' : 'hv_ring'; }
+  function pieceOf(k) {   // trùng server/game/gacha.js pieceId
+    if (k === 'ringr') return 'hv_ring_r';
+    const g = GRP(k), s = g === 'hv' ? k : k.slice(2);
+    return s === 'wp' ? `${g}_wp_${(G.me && G.me.cls) || 'vodang'}` : `${g}_${s}`;
+  }
   // vẽ máy tại (x, y = chân máy). t: thời gian; st: { t0, big } hiệu ứng đang chạy
   function paint(ctx, k, x, y, sc, now, st) {
     const C = MC[k], age = st ? now - st.t0 : 1e9, act = age < 1600, big = st && st.big && age < 3200;
@@ -105,7 +122,7 @@
     ctx.save(); ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
     const ms = d && d.ms && d.ms[k];   // số lần mình đã quay máy này (sau lần mở bảng gần nhất)
     ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ffd76a';
-    const t1 = ms ? `Bạn: ${ms.n}/${d.pity} · bấm để quay ${PRICE[k]}💎` : `Bấm để quay · ${PRICE[k]}💎 / lượt`;
+    const t1 = ms ? `Bạn: ${ms.n}/${d.pity} · bấm để quay ${PRICE(k)}💎` : `Bấm để quay · ${PRICE(k)}💎 / lượt`;
     ctx.strokeText(t1, nx, ny + 40); ctx.fillText(t1, nx, ny + 40);
     if (st && st.name && now - st.t0 < 2600) {   // ai vừa quay: chữ bay lên
       const a = (now - st.t0) / 2600;
@@ -119,23 +136,26 @@
 
   // ---------- bảng quay ----------
   function open(k) {
-    if (KS.includes(k)) cur = k;
+    if (MC[k]) cur = k;
     let b = $('hv-box');
     if (!b) {
       b = document.createElement('div'); b.id = 'hv-box';
-      b.innerHTML = '<div class="hv-card"><div class="hv-head"><b>🐢 HUYỀN VŨ BẢO HẠP</b><button class="hv-x">✕</button></div><div class="hv-tabs"></div><div class="hv-stage"><canvas id="hv-cv" width="440" height="300"></canvas></div><div class="hv-body"><p class="muted">Đang tải…</p></div></div>';
+      b.innerHTML = '<div class="hv-card"><div class="hv-head"><b class="hv-title"></b><button class="hv-x">✕</button></div><div class="hv-tabs"></div><div class="hv-stage"><canvas id="hv-cv" width="440" height="300"></canvas></div><div class="hv-body"><p class="muted">Đang tải…</p></div></div>';
       (document.getElementById('screen-game') || document.body).appendChild(b);
       b.querySelector('.hv-x').onclick = close;
       b.onclick = e => { if (e.target === b) close(); };
       loop();
     }
+    b.querySelector('.hv-title').textContent = GINFO[GRP(cur)].title;
     emit('gacha', { op: 'view', k: cur });
   }
   function close() { const b = $('hv-box'); if (b) b.remove(); anim = null; }
   const icon = id => `<img src="${UI.iconUrl(id)}" width="40" height="40" alt="">`;
   function render() {
     const b = $('hv-box'); if (!b || !d) return;
-    const H = G.data.hvSet, hs = (G.me && G.me.stats && G.me.stats.hvSet) || { lv: 0 }, items = G.data.items;
+    const gk = d.g || 'hv', GI = GINFO[gk], H = gk === 'hv' ? G.data.hvSet : (G.data.beastSets || {})[gk], hs = d.set || { lv: 0 }, items = G.data.items, KS = d.ks || ['wp', 'amulet', 'ring', 'ringr'];
+    b.querySelector('.hv-title').textContent = GI.title;
+    b.querySelector('.hv-tabs').style.gridTemplateColumns = `repeat(${KS.length > 4 ? 3 : 4}, 1fr)`;
     b.querySelector('.hv-tabs').innerHTML = KS.map(k => { const p = d.pieces.find(x => x.k === k); return `<button class="hv-tab ${k === cur ? 'on' : ''}" data-hvk="${k}" style="--mc:${MC[k].a}">${icon(p.id)}<span>${esc(MC[k].name)}${MC[k].side ? ` <i class="hv-side">${MC[k].side}</i>` : ''}${p.has ? ' ✅' : ''}</span></button>`; }).join('');
     b.querySelectorAll('[data-hvk]').forEach(x => x.onclick = () => { if (busy) return; cur = x.dataset.hvk; render(); });
     const cost = (d.costs && d.costs[cur]) || d.cost;
@@ -144,12 +164,12 @@
       <div class="hv-stat">Máy này ra: <b class="r-${(items[p.id] || {}).rarity || 'divine'}-t">${esc(items[p.id] ? items[p.id].name : p.id)}</b> · tỉ lệ trúng <b>${d.rate}%</b> / lượt</div>
       <div class="hv-count"><div class="hv-cn"><span>🎰 Đã quay</span><b>${fmt(ms.t)}</b><small>lần</small></div><div class="hv-cn"><span>🏆 Đã trúng</span><b>${fmt(ms.g)}</b><small>${cur === 'ringr' ? 'Nhẫn Hoàn Mỹ' : 'Thần Khí'}</small></div><div class="hv-cn hot"><span>🛡 Còn</span><b>${ms.left}</b><small>lần chắc chắn trúng</small></div></div>
       <div class="hv-pity"><i style="width:${Math.min(100, ms.n / d.pity * 100)}%"></i><span>Bảo hiểm ${ms.n}/${d.pity} – quay đủ ${d.pity} lần chưa trúng thì lần thứ ${d.pity} chắc chắn ra ${cur === 'ringr' ? 'Nhẫn Hoàn Mỹ' : 'Thần Khí'}</span></div>
-      <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b> · 💠 Tinh Phách: <b>${fmt(d.frags)}</b>/${d.fragEx} ${(d.noEx || []).includes(cur) ? '<small class="muted">(máy này không đổi bằng Tinh Phách)</small>' : `<button class="btn small" data-hvex="${cur}" ${d.frags >= d.fragEx ? '' : 'disabled'}>Đổi món này (${d.fragEx} 💠)</button>`}</div>
+      <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b> · 💠 ${esc(GI.name)} Tinh Phách: <b>${fmt(d.frags)}</b>/${d.fragEx} ${(d.noEx || []).includes(cur) ? '<small class="muted">(máy này không đổi bằng Tinh Phách)</small>' : `<button class="btn small" data-hvex="${cur}" ${d.frags >= d.fragEx ? '' : 'disabled'}>Đổi món này (${d.fragEx} 💠)</button>`}</div>
       <div class="hv-btns"><button class="btn primary" data-hvspin="1" ${busy ? 'disabled' : ''}>Quay x1 · ${cost[1]} 💎</button><button class="btn primary" data-hvspin="10" ${busy ? 'disabled' : ''}>Quay x10 · ${cost[10]} 💎</button></div>
       <div class="hv-res" id="hv-res"></div>
       ${cur === 'ringr' ? '<div class="hv-stat" style="color:#e8dcff">🌈 Nhẫn Phải phẩm <b class="r-perfect-t">Hoàn Mỹ</b>: cấp 1 đã đeo được, Sinh lực và Phòng thủ mạnh hơn mọi món Thần Khí. Chỉ đeo ở ô Nhẫn phải, không tính vào kích ẩn bộ Huyền Vũ.</div>' : ''}
-      <div class="hv-tiers"><b>Kích ẩn khi đeo đủ 3 món</b> (vũ khí + Hộ Tâm Liên + Quy Giáp Giới ở tay trái), theo mốc cường hoá thấp nhất:${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : ''}">${hs.lv > i ? '✔' : '🔒'} ${esc(t.d)}</div>`).join('')}</div>
-      <div class="small muted">Mỗi lượt kèm ${d.fragPer} Huyền Vũ Tinh Phách. Quà khác: ngân lượng, Huyền Tinh Thạch, Linh Thú Đan, Tinh Phách, Rương Bí Ẩn; hiếm: Thiên Tinh Thạch, Đá May Mắn, Bảo Hiểm Phù, Rương Thủ Lĩnh. Mỗi máy đếm bảo hiểm riêng. Mọi phần thưởng là đồ khoá.</div>`;
+      ${H ? `<div class="hv-tiers"><b>Kích ẩn khi đeo đủ 3 món</b> (vũ khí + dây chuyền + nhẫn trái cùng bộ ${esc(GI.name)}), theo mốc cường hoá thấp nhất:${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : ''}">${hs.lv > i ? '✔' : '🔒'} ${esc(t.d)}</div>`).join('')}${H.full ? `<div class="${d.s5 >= 5 ? 'on' : ''}">${d.s5 >= 5 ? '✔' : '🔒'} ${esc(H.full.d)} <small>(đang mặc ${d.s5 || 0}/5)</small></div>` : ''}</div>` : ''}
+      <div class="small muted">Mỗi lượt kèm ${d.fragPer} ${esc(GI.name)} Tinh Phách. Quà khác: ngân lượng, Huyền Tinh Thạch, Linh Thú Đan, Tinh Phách, Rương Bí Ẩn; hiếm: Thiên Tinh Thạch, Đá May Mắn, Bảo Hiểm Phù, Rương Thủ Lĩnh. Mỗi máy đếm bảo hiểm riêng. Mọi phần thưởng là đồ khoá.</div>`;
     b.querySelectorAll('[data-hvspin]').forEach(x => x.onclick = () => {
       const n = +x.dataset.hvspin;
       if ((d.knb | 0) < cost[n]) return UI.toast(`Cần ${cost[n]} Nguyên Bảo`, 'error');
@@ -184,7 +204,7 @@
     const cv = $('hv-cv'); if (!cv) return;
     const g = cv.getContext('2d'), now = performance.now(), W = cv.width, H = cv.height;
     g.clearRect(0, 0, W, H);
-    const gr = g.createRadialGradient(W / 2, H * 0.55, 10, W / 2, H * 0.55, W * 0.6); gr.addColorStop(0, 'rgba(58,208,168,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const gr = g.createRadialGradient(W / 2, H * 0.55, 10, W / 2, H * 0.55, W * 0.6); gr.addColorStop(0, `rgba(${GINFO[GRP(cur)].glow},.18)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     const k = (anim && anim.k) || cur;
     const st = anim ? { t0: anim.t0, big: anim.big && anim.phase !== 'spin' } : null;
     if (anim && anim.big && anim.phase === 'reveal') bigFx(g, W, H, now - anim.t1);
@@ -214,7 +234,7 @@
   function bigBanner(res) {   // thẻ lớn giữa màn hình
     const it = res.find(r => r.big), items = G.data.items; if (!it) return;
     const o = document.createElement('div'); o.id = 'hv-win';
-    o.innerHTML = `<div class="hv-win-card"><div class="hv-win-t">${items[it.id].rarity === 'perfect' ? '🌈 HOÀN MỸ · NHẪN PHẢI 🌈' : '✨ THẦN KHÍ HUYỀN VŨ ✨'}</div><img src="${UI.iconUrl(it.id)}" width="96" height="96"><div class="hv-win-n r-${items[it.id].rarity}-t">${esc(items[it.id].name)}</div>${it.at ? `<div class="small" style="color:#ffd76a">Trúng ở lần quay thứ ${it.at} của máy này</div>` : ''}<div class="small">Chạm để tiếp tục</div></div>`;
+    o.innerHTML = `<div class="hv-win-card"><div class="hv-win-t">${items[it.id].rarity === 'perfect' ? '🌈 HOÀN MỸ · NHẪN PHẢI 🌈' : `✨ THẦN KHÍ ${GINFO[GRP(cur)].label} ✨`}</div><img src="${UI.iconUrl(it.id)}" width="96" height="96"><div class="hv-win-n r-${items[it.id].rarity}-t">${esc(items[it.id].name)}</div>${it.at ? `<div class="small" style="color:#ffd76a">Trúng ở lần quay thứ ${it.at} của máy này</div>` : ''}<div class="small">Chạm để tiếp tục</div></div>`;
     document.body.appendChild(o); o.onclick = () => o.remove(); setTimeout(() => o.isConnected && o.remove(), 6000);
   }
   function onData(x) {
