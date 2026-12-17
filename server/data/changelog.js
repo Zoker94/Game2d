@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '17/12/2026',
     items: [
+      '⚔️ Vũ khí Thần Khí Tứ Linh được vẽ lại trên tay nhân vật cả 9 phái: Thanh Long thân lam vảy rồng, núm chuôi đầu rồng; Chu Tước thân đỏ lửa viền lửa, chuôi lông phượng; Huyền Vũ màu ngọc bích. Cái Bang đeo găng móng vuốt theo bộ.',
       '✨ Mặc đồ Thần Khí Tứ Linh trông khác hẳn: áo đổi màu theo bộ; cầm vũ khí Thanh Long có rồng xanh bay quanh người, Chu Tước có đôi cánh phượng lửa sau lưng, Huyền Vũ có mai rùa ngọc dưới chân; mặc đủ 5 món cùng bộ thì linh thú to và rực hơn.',
       '🐉 Mở bộ Thần Khí THANH LONG (bộ công: tấn công, chí mạng, bạo kích) – 5 máy quay ở Long Môn Trấn.',
       '🔥 Mở bộ Thần Khí CHU TƯỚC (bộ cân bằng: máu cao, thiêu đốt, hồi máu) – 5 máy quay ở Thành Đô Phủ.',
