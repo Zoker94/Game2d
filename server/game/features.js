@@ -121,6 +121,19 @@ class Features {
   showPin(x, to) { (to || this.io).emit('pin', { id: x.id, text: x.text }); }
   // thông báo hẹn giờ (theo mã nguồn, chạy ở mọi server): ghim chạy chữ + nhắc kênh hệ thống mỗi 30 phút, hết hạn tự gỡ
   sysNotices(now) {
+    // thông báo lớn 1 lần (chạy chữ loa + kênh hệ thống) sau khi cập nhật: phát 3 lần cách nhau ~10 phút, nhớ trong dữ liệu để khởi động lại không phát lại
+    {
+      const ONCE = [{ id: 'tutinh_1712', until: Date.UTC(2026, 11, 18, 16, 59), text: '🐉🔥 MÁY QUAY THANH LONG & CHU TƯỚC ĐÃ MỞ! Thanh Long (bộ công) ở Long Môn Trấn · Chu Tước (máu + thiêu đốt + hồi máu) ở Thành Đô Phủ – 5 💎 / lượt, 100 lần chắc chắn trúng!' }];
+      const D = this.db.data.annOnce || (this.db.data.annOnce = {});
+      this._bootAt = this._bootAt || now;
+      for (const o of ONCE) {
+        const st = D[o.id] || (D[o.id] = { n: 0, at: 0 });
+        if (st.n >= 3 || now > o.until || now - this._bootAt < 90000 || now - st.at < 10 * 60000) continue;
+        st.n++; st.at = now; this.db.markDirty();
+        this.announce(o.text);
+        this.io.emit('loa', { from: 'Hệ Thống', text: o.text });
+      }
+    }
     const X = require('./topup').x2ev(), left = X.until - now, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
     const L = [{ id: 'up_x2ev_' + X.until, until: X.until, every: 15, text: `🔥 SỰ KIỆN NẠP X2! Tài khoản ĐÃ TỪNG NẠP nhận GẤP ĐÔI Nguyên Bảo mọi lần nạp tới ${X.label} – còn ${hh ? hh + ' giờ ' : ''}${mm} phút! (Lần nạp đầu vẫn có x2 nạp đầu riêng.) Bấm số 💎 trên cùng để nạp.` },
       { id: 'up_hvgacha2_0812', until: Date.UTC(2026, 11, 11, 16, 59), every: 30, text: '🎰 MÁY QUAY HUYỀN VŨ GIẢM GIÁ: chỉ còn 5 💎 / lượt (10 lượt 50 💎)! Tỉ lệ ra Thần Khí 1%, mỗi máy quay đủ 100 lần chắc chắn trúng. Máy ở Tương Dương: Thần Binh (cổng Tây) · Hộ Tâm Liên (phía Bắc) · Quy Giáp Giới – Nhẫn Trái (cổng Đông). MỚI: Máy Thiên Cơ (phía Nam, 10 💎 / lượt) ra Nhẫn Phải phẩm HOÀN MỸ – cấp 1 đeo được, máu & thủ mạnh hơn đồ Thần Khí!' },

@@ -138,19 +138,27 @@
       h: ht < 0 ? 0 : ht < 3 ? 1 : ht < 5 ? 2 : 3, hr: ap[8] || 0,
       w: wt < 3 ? 0 : wt < 5 ? 1 : 2,
       c: ap[11] == null ? -1 : ap[11], cr: ap[12] || 0,   // áo choàng: bậc (-1 = không mặc), độ hiếm
-      o: ap[13] || ''   // ngoại trang (server/data/outfits.js): nhuộm lại màu áo
+      o: ap[13] || (ap[14] ? '_s_' + ap[14] : ''),   // ngoại trang (server/data/outfits.js): nhuộm lại màu áo; không mặc ngoại trang mà mặc áo Tứ Linh: nhuộm màu bộ
+      s: ap[13] ? '' : ap[14] || ''
     };
   }
   // ----- ngoại trang: nhuộm bộ áo của phái sang bảng màu mới, giữ nguyên nếp vải / bóng -----
   // Bộ khung (tools/rig3.py) tô vải = màu gốc trộn về màu tối SH hoặc màu sáng LI. Với mỗi điểm ảnh: tìm màu vải gốc + mức trộn t
   // khớp nhất, rồi áp cùng mức trộn lên màu mới. Da (skin) giữ nguyên. Màu vải gốc từng phái lấy từ LOOKS của bộ khung.
   const CLOTH = {"vodang":{"skin":"#f3c9a4","robe":"#eef2f8","robe2":"#bccbe6","trim":"#2f4f9a","pants":"#4a5574","belt":"#2f4f9a","bootcuff":"#eef2f8"},"ngamy":{"skin":"#f7d0b2","robe":"#fbeaf0","robe2":"#f2b0c8","trim":"#d6457e","pants":"#f0b8cc","belt":"#d6457e"},"thuyyen":{"skin":"#f7d0b2","robe":"#3e70c8","robe2":"#a8d2ff","trim":"#e4f2ff","pants":"#25407a","belt":"#1d3572"},"thieulam":{"skin":"#e9b98f","robe":"#efa132","robe2":"#d27a20","trim":"#8a3a18","pants":"#f1e0b4","belt":"#8a3a18","kasaya":"#b23a1c"},"thienvuong":{"skin":"#e6b48a","robe":"#c42a22","robe2":"#7a1814","trim":"#f0bc4a","pants":"#3a2a2e","belt":"#3a2418"},"duongmon":{"skin":"#efc4a0","robe":"#2f6e3c","robe2":"#1b3a24","trim":"#121a16","pants":"#1d2a20","belt":"#5a4128"},"ngudoc":{"skin":"#e9bf98","robe":"#5c2484","robe2":"#2c1444","trim":"#9ee04e","pants":"#361852","belt":"#2c1444"},"caibang":{"skin":"#dca67a","robe":"#c9bea9","robe2":"#8a7a66","trim":"#7a5e44","pants":"#9a6436","belt":"#6a4a30"},"conlon":{"skin":"#f0c6a0","robe":"#f2c24e","robe2":"#5b2e80","trim":"#5b2e80","pants":"#4a2a5a","belt":"#5b2e80","sleevecol":"#5b2e80"}};
+  // áo Thần Khí Tứ Linh (không mặc ngoại trang): nhuộm thân áo theo màu bộ + viền giáp cùng tông
+  const BEAST_DYE = {
+    _s_hv: { colors: { robe: '#1f8a70', robe2: '#5adcb8', trim: '#e8c050', pants: '#0e5a4a', belt: '#e8c050', bootcuff: '#5adcb8', sleevecol: '#0e5a4a' } },
+    _s_tl: { colors: { robe: '#1a5cc8', robe2: '#6ab8ff', trim: '#e8c050', pants: '#0c2f72', belt: '#e8c050', bootcuff: '#6ab8ff', sleevecol: '#0c2f72' } },
+    _s_ct: { colors: { robe: '#d03a10', robe2: '#ff9a3a', trim: '#ffd24a', pants: '#6a1408', belt: '#ffd24a', bootcuff: '#ff9a3a', sleevecol: '#6a1408' } }
+  };
+  const METAL_SET = { hv: '#3ad0a8', tl: '#4aa8ff', ct: '#ff7a2a' };
   const SH = [44, 26, 72], LI = [255, 244, 214];
   const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   const dyeRules = {};
   function rulesOf(cls, oid) {
     const k = cls + ':' + oid; if (dyeRules[k]) return dyeRules[k];
-    const O = window.G && G.data && G.data.outfits && G.data.outfits[oid], C = CLOTH[cls];
+    const O = BEAST_DYE[oid] || (window.G && G.data && G.data.outfits && G.data.outfits[oid]), C = CLOTH[cls];
     if (!O || !C) return (dyeRules[k] = null);
     const rules = [];
     for (const role in C) {
@@ -348,7 +356,7 @@
     cape('back');   // phi phong sau lưng (nhìn trước / nghiêng)
     if (osheet) put2(oimg || base);   // ngoại trang thiết kế riêng (chưa tải xong: tạm thân gốc, không lưu đệm)
     else { const dy = L.o ? dyed(body || base, sx, sy, cls, L.o) : null; if (dy) x.drawImage(dy, 0, 0); else put2(body || base); }   // ngoại trang đổi màu: thân áo đã nhuộm
-    if (metal) x.drawImage(tinted(metal, sx, sy, METAL[L.ar]), 0, 0);
+    if (metal) x.drawImage(tinted(metal, sx, sy, METAL_SET[L.s] || METAL[L.ar]), 0, 0);
     cape('front');  // quay lưng: phi phong phủ lên thân; nhìn trước: quai cài vai
     put2(wpn);
     if (helm) { put2(helm); if (hmetal) x.drawImage(tinted(hmetal, sx, sy, METAL[L.hr]), 0, 0); }

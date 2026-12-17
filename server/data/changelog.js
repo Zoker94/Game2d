@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '17/12/2026',
     items: [
+      '✨ Mặc đồ Thần Khí Tứ Linh trông khác hẳn: áo đổi màu theo bộ; cầm vũ khí Thanh Long có rồng xanh bay quanh người, Chu Tước có đôi cánh phượng lửa sau lưng, Huyền Vũ có mai rùa ngọc dưới chân; mặc đủ 5 món cùng bộ thì linh thú to và rực hơn.',
       '🐉 Mở bộ Thần Khí THANH LONG (bộ công: tấn công, chí mạng, bạo kích) – 5 máy quay ở Long Môn Trấn.',
       '🔥 Mở bộ Thần Khí CHU TƯỚC (bộ cân bằng: máu cao, thiêu đốt, hồi máu) – 5 máy quay ở Thành Đô Phủ.',
       '🐢 Huyền Vũ thêm Áo (Quy Giáp Bào) và Quần (Trấn Hải Khố), 2 máy quay mới ở Tương Dương. Mỗi bộ mặc đủ 5 món (vũ khí + dây chuyền + nhẫn trái + áo + quần) mở thêm 1 dòng ẩn.',

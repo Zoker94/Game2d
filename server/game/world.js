@@ -105,6 +105,13 @@ const divineCount = c => {
   for (const k in c.equip) { const it = c.equip[k] && ITEMS[c.equip[k].id]; if (it && it.rarity === 'divine') { n++; const sk = it.set || it.s5; if (sk) sets[sk] = (sets[sk] || 0) + 1; } }
   return n + (Object.values(sets).some(v => v >= 5) ? 10 : 0);
 };
+// bộ Thần Khí Tứ Linh đang mặc đủ 5 món (vũ khí + dây chuyền + nhẫn + áo + quần) – '' nếu không có
+const fullSet = c => {
+  const n = {}, e = c.equip || {};
+  for (const s of ['weapon', 'amulet', 'armor', 'pants']) { const it = e[s] && ITEMS[e[s].id]; if (it && it.s5) n[it.s5] = (n[it.s5] || 0) + 1; }
+  for (const k of new Set([e.ring, e.ring2].map(x => x && ITEMS[x.id] && ITEMS[x.id].s5).filter(Boolean))) n[k] = (n[k] || 0) + 1;
+  return Object.keys(n).find(k => n[k] >= 5) || '';
+};
 class World {
   constructor(io, db) {
     this.io = io;
@@ -3155,7 +3162,8 @@ class World {
       c.riding && c.mount && c.mounts && c.mounts[c.mount] ? c.mounts[c.mount].lv || 1 : 0,   // cấp thú cưỡi: hiệu ứng mạnh dần
       this.pets ? this.pets.appear(c) : '',   // thú cưng đang theo (loài, '*' = Hiếm)
       k ? k.tier : -1, k ? RARITY_IDX[k.rarity] : 0,   // áo choàng: vẽ phi phong trên nhân vật
-      c.outfit && OUTFITS[c.outfit] ? c.outfit : ''];   // ngoại trang: đổi màu áo
+      c.outfit && OUTFITS[c.outfit] ? c.outfit : '',   // ngoại trang: đổi màu áo
+      a && a.s5 ? a.s5 : '', w && w.s5 ? w.s5 : '', fullSet(c)];   // Thần Khí Tứ Linh: áo nhuộm màu bộ, vũ khí có linh thú bay quanh, bộ đang mặc đủ 5 món
   }
 
   fx(mapId, data) { this.io.to('map:' + mapId).emit('fx', data); }
