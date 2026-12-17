@@ -628,10 +628,10 @@ class World {
     p.dirtyMe = true;
     this.db.markDirty();
   }
-  giveItem(p, id, qty = 1, plus = 0, bind = false) {
+  giveItem(p, id, qty = 1, plus = 0, bind = false, extra = null) {   // extra: thuộc tính riêng của món trang bị (hệ, ngũ hành, đá khảm…) – quản trị viên tặng
     bind = bind || !!p._bindUse;   // vật phẩm mở ra từ rương / túi khoá cũng là đồ khoá
-    if (!U.addItem(p.c, id, qty, plus, null, bind)) {
-      this.stash(p.c, id, qty, plus, bind);   // túi đầy: gửi vào Hòm Đồ, không rơi đất (tránh mất khi rời phó bản / sự kiện)
+    if (!U.addItem(p.c, id, qty, plus, extra, bind)) {
+      this.stash(p.c, id, qty, plus, bind, extra);   // túi đầy: gửi vào Hòm Đồ, không rơi đất (tránh mất khi rời phó bản / sự kiện)
       if (!(p._stashMsg > Date.now())) { p._stashMsg = Date.now() + 3000; this.toast(p, `📦 Túi đồ đầy! ${ITEMS[id] ? ITEMS[id].name : id} đã được gửi vào Hòm Đồ – mở Túi đồ để nhận.`, 'error'); }
     }
     p.dirtyMe = true;
@@ -739,11 +739,11 @@ class World {
     if (p) { this.recalc(p); p.dirtyMe = true; this.toast(p, `⏳ Đã hết hạn: ${[...new Set(gone.map(s => (ITEMS[s.id] || { name: s.id }).name))].join(', ')}`, 'info'); }
     this.db.markDirty();
   }
-  stash(c, id, qty = 1, plus = 0, bind = false) {
+  stash(c, id, qty = 1, plus = 0, bind = false, extra = null) {
     if (!ITEMS[id] || qty <= 0) return;
     const box = c.mailbox || (c.mailbox = []);
     if (U.isStack(id)) { const s = box.find(x => x.id === id && !x.bd === !bind); if (s) { s.qty += qty; this.db.markDirty(); return; } }
-    box.push(Object.assign({ id, qty, t: Date.now() }, plus ? { plus } : null, bind ? { bd: 1 } : null));
+    box.push(Object.assign({ id, qty, t: Date.now() }, plus ? { plus } : null, bind ? { bd: 1 } : null, extra ? { ex: extra } : null));
     this.db.markDirty();
   }
   claimMailbox(p) {
@@ -752,7 +752,7 @@ class World {
     let got = 0;
     for (const e of box) {
       if (U.isStack(e.id)) { if (U.addItem(c, e.id, e.qty, 0, null, !!e.bd)) { got += e.qty; e.qty = 0; } continue; }
-      while (e.qty > 0 && U.addItem(c, e.id, 1, e.plus || 0, null, !!e.bd)) { e.qty--; got++; }
+      while (e.qty > 0 && U.addItem(c, e.id, 1, e.plus || 0, e.ex ? JSON.parse(JSON.stringify(e.ex)) : null, !!e.bd)) { e.qty--; got++; }
     }
     c.mailbox = box.filter(e => e.qty > 0);
     const left = c.mailbox.reduce((a, e) => a + e.qty, 0);

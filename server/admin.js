@@ -240,13 +240,36 @@ module.exports = function adminRoutes(app, { db, world, features, io, rateLimite
   }));
 
   app.post('/api/admin/users/:id/give', auth, (req, res) => withUser(req, res, (u, p) => {
-    const { itemId, qty = 1, plus = 0 } = req.body || {};
+    const { itemId, qty = 1, plus = 0, el, br, gems } = req.body || {};
     if (!ITEMS[itemId] || !u.character) return { error: 'Vật phẩm không hợp lệ' };
-    const q = U.clamp(qty | 0, 1, 9999);
-    if (p) world.giveItem(p, itemId, q, U.clamp(plus | 0, 0, 15));
-    else if (!U.addItem(u.character, itemId, q, U.clamp(plus | 0, 0, 15))) return { error: 'Túi đồ người chơi đã đầy' };
-    if (p) world.toast(p, `Quản trị viên tặng bạn ${ITEMS[itemId].name} x${q}`, 'reward');
-    act(req, `Tặng ${ITEMS[itemId].name} x${q} cho ${u.character.name}`);
+    const it = ITEMS[itemId], q = U.clamp(qty | 0, 1, it.type === 'equip' ? 50 : 9999);
+    // trang bị: chọn sẵn ngũ hành (kim/moc/thuy/hoa/tho), hệ Nội / Ngoại công, đá khảm (theo số lỗ của phẩm, mỗi loại tối đa SAME_MAX viên)
+    let extra = null, note = '';
+    if (it.type === 'equip' && (el || br || (Array.isArray(gems) && gems.some(Boolean)))) {
+      const AF = require('./data/affixes'), GM = require('./data/gems'), IT = require('./data/items');
+      extra = AF.rollAffixes(it);
+      if (el) { if (!AF.ELEMENTS[el]) return { error: 'Ngũ hành không hợp lệ' }; extra.el = el; note += ` · hệ ${AF.ELEMENTS[el].name}`; }
+      if (br) { if (!IT.BR_ATTR[br]) return { error: 'Hệ Nội / Ngoại không hợp lệ' }; extra.br = br; note += br === 'noi' ? ' · Nội công' : ' · Ngoại công'; }
+      const list = (Array.isArray(gems) ? gems : []).filter(Boolean), n = GM.SOCKETS[it.rarity] | 0;
+      if (list.length) {
+        if (!n) return { error: `${it.name} không có lỗ khảm (chỉ Truyền Kỳ 3 lỗ, Thần Binh 5 lỗ, Hoàn Mỹ 6 lỗ)` };
+        if (list.length > n) return { error: `${it.name} chỉ có ${n} lỗ khảm` };
+        const per = {};
+        for (const g of list) {
+          const pg = GM.parseGem(g); if (!pg) return { error: 'Đá khảm không hợp lệ: ' + g };
+          per[pg.type] = (per[pg.type] || 0) + 1;
+          if (per[pg.type] > GM.SAME_MAX(it.rarity)) return { error: `Mỗi món chỉ khảm được ${GM.SAME_MAX(it.rarity)} viên ${GM.GEM_TYPES[pg.type].name}` };
+        }
+        extra.gems = list.concat(Array(n - list.length).fill(null));
+        note += ` · khảm ${list.length} đá`;
+      }
+    }
+    const P = U.clamp(plus | 0, 0, 15), mk = () => extra ? JSON.parse(JSON.stringify(extra)) : null;
+    if (p) { if (extra) for (let i = 0; i < q; i++) world.giveItem(p, itemId, 1, P, false, mk()); else world.giveItem(p, itemId, q, P); }
+    else if (extra) { for (let i = 0; i < q; i++) if (!U.addItem(u.character, itemId, 1, P, mk())) world.stash(u.character, itemId, 1, P, false, mk()); }
+    else if (!U.addItem(u.character, itemId, q, P)) return { error: 'Túi đồ người chơi đã đầy' };
+    if (p) world.toast(p, `Quản trị viên tặng bạn ${it.name}${P ? ' +' + P : ''} x${q}`, 'reward');
+    act(req, `Tặng ${it.name}${P ? ' +' + P : ''} x${q}${note} cho ${u.character.name}`);
   }));
 
   app.post('/api/admin/users/:id/remove-item', auth, (req, res) => withUser(req, res, (u) => {

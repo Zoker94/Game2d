@@ -648,6 +648,10 @@
   }
   async function getMaps() { if (!mapsCache) mapsCache = await api('/maps'); return mapsCache; }
   const RN = { common: 'Thường', rare: 'Hiếm', epic: 'VIP', legendary: 'Truyền Kỳ', divine: 'Thần Binh' };
+  const EL_NAME = { kim: 'Kim (tấn công)', moc: 'Mộc (sinh lực)', thuy: 'Thủy (nội lực, thủ)', hoa: 'Hỏa (chí mạng)', tho: 'Thổ (phòng thủ)' };
+  const GEM_SOCK = { legendary: 3, divine: 5, perfect: 6 };
+  const GEM_OPTS = [['ruby', 'Hồng Ngọc (công)'], ['emerald', 'Lục Bảo (máu)'], ['sapphire', 'Lam Ngọc (nội lực, thủ)'], ['topaz', 'Hoàng Ngọc (thủ)'], ['amethyst', 'Tử Tinh (chí mạng)']]
+    .map(([t, n]) => `<optgroup label="${n}">${['Sơ', 'Trung', 'Thượng', 'Cực', 'Thần'].map((L, i) => `<option value="gem_${t}_${i + 1}">${n.split(' (')[0]} ${L} (cấp ${i + 1})</option>`).join('')}</optgroup>`).join('');
   function itemOptions(items) { return items.map(i => `<option value="${i.id}">${esc(i.name)} [${RN[i.rarity]}] Lv${i.lv}</option>`).join(''); }
   // ô tìm vật phẩm phía trên danh sách chọn: gõ không dấu được, tìm theo tên, mã, độ hiếm, cấp ("lv40")
   const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
@@ -685,7 +689,7 @@
         <label>Ngân lượng<input id="e-gold" type="number" value="${c.gold}" style="width:120px"></label><label>Nguyên bảo<input id="e-knb" type="number" value="${c.knb}" style="width:100px"></label>
         <label>+ Kinh nghiệm<input id="e-exp" type="number" value="0" style="width:110px"></label><label title="Người chơi tự cộng trong bảng Nhân vật. Số âm để thu lại.">+ Điểm tiềm năng (đã tặng ${c.attrBonus | 0})<input id="e-attr" type="number" value="0" style="width:90px"></label><label title="Người chơi tự cộng trong bảng Võ Công. Số âm để thu lại.">+ Điểm võ học (đã tặng ${c.spBonus | 0})<input id="e-sp" type="number" value="0" style="width:90px"></label><button class="btn primary" id="e-save">Lưu</button>${u.online ? '<button class="btn" id="e-heal">Hồi đầy máu</button>' : ''}</div>
         <div class="small muted" style="margin-top:6px">Bản đồ: ${esc(c.map)} · Lực chiến: ${fmt(c.power)} · Quái: ${fmt(c.kills)} · PK: ${fmt(c.pvpKills)} · Boss: ${fmt(c.bossKills)} · Chết: ${fmt(c.deaths)} · Thời gian chơi: ${Math.round((c.playTime || 0) / 60)} phút</div></div>
-      <div class="card"><h3>Tặng vật phẩm</h3><div class="row"><label style="flex:1">Vật phẩm${itemSearchHtml('e-item')}<select id="e-item">${itemOptions(items)}</select></label><label>SL<input id="e-qty" type="number" value="1" style="width:70px"></label><label>Cường hóa<input id="e-plus" type="number" value="0" min="0" max="15" style="width:70px"></label><button class="btn ok" id="e-give">Tặng</button></div></div>
+      <div class="card"><h3>Tặng vật phẩm</h3><div class="row"><label style="flex:1">Vật phẩm${itemSearchHtml('e-item')}<select id="e-item">${itemOptions(items)}</select></label><label>SL<input id="e-qty" type="number" value="1" style="width:70px"></label><label>Cường hóa<input id="e-plus" type="number" value="0" min="0" max="15" style="width:70px"></label><button class="btn ok" id="e-give">Tặng</button></div><div id="e-eqopt"></div></div>
       <div class="card"><h3>Trang bị</h3><div class="items">${Object.entries(c.equip).map(([s, e]) => e ? `<span class="item">${itemName(e.id)}${e.plus ? ' +' + e.plus : ''} <a data-rmslot="${s}" style="cursor:pointer" title="Xóa">✕</a></span>` : '').join('') || '<span class="muted">Không</span>'}</div>
         <h3 style="margin-top:10px">Túi đồ (${c.inv.length}/${48 + Math.min(48, c.invExtra | 0)})</h3><div class="items">${c.inv.map(s => `<span class="item">${itemName(s.id)}${s.plus ? ' +' + s.plus : ''}${s.qty > 1 ? ' x' + s.qty : ''} <a data-rm="${s.uid}" style="cursor:pointer" title="Xóa">✕</a></span>`).join('') || '<span class="muted">Trống</span>'}</div></div>
       <div class="card"><h3>Dịch chuyển</h3><div class="row"><select id="e-map">${maps.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select><button class="btn" id="e-tp">Dịch chuyển</button></div></div>` : ''}
@@ -720,8 +724,21 @@
     on('e-save', async () => { await run(() => api(`/users/${id}/update`, { name: $('e-name').value, level: +$('e-level').value, gold: +$('e-gold').value, knb: +$('e-knb').value, addExp: +$('e-exp').value || 0, addAttr: +$('e-attr').value || 0, addSp: +$('e-sp').value || 0 }), 'Đã lưu'); again(); });
     on('e-heal', () => run(() => api(`/users/${id}/update`, { heal: true }), 'Đã hồi máu'));
     bindItemSearch('e-item', items);
+    // trang bị: chọn sẵn ngũ hành, hệ Nội / Ngoại công, đá khảm (số ô theo số lỗ của phẩm)
+    const eqOpt = () => {
+      const it = items.find(i => i.id === $('e-item').value), box = $('e-eqopt'); if (!box) return;
+      if (!it || it.type !== 'equip') { box.innerHTML = ''; return; }
+      const n = GEM_SOCK[it.rarity] | 0;
+      box.innerHTML = `<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px"><label>Ngũ hành<select id="e-el"><option value="">Ngẫu nhiên</option>${Object.entries(EL_NAME).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+        <label>Hệ<select id="e-br"><option value="">Ngẫu nhiên</option><option value="ngoai">Ngoại công</option><option value="noi">Nội công</option></select></label></div>
+        ${n ? `<div class="small muted" style="margin-top:6px">Khảm đá (${n} lỗ${it.rarity === 'perfect' ? ', mỗi loại tối đa 2 viên' : ', mỗi loại tối đa 1 viên'}):</div><div class="row" style="flex-wrap:wrap;gap:6px">${Array.from({ length: n }, (_, i) => `<select class="e-gem" title="Lỗ ${i + 1}"><option value="">Lỗ ${i + 1}: trống</option>${GEM_OPTS}</select>`).join('')}</div>` : '<div class="small muted" style="margin-top:6px">Phẩm này không có lỗ khảm.</div>'}`;
+    };
+    { const sel = $('e-item'); if (sel) { sel.addEventListener('change', eqOpt); const q = $('e-item-q'); if (q) q.addEventListener('input', () => setTimeout(eqOpt, 0)); eqOpt(); } }
     on('e-give', async () => {
-      if (!$('e-item').value) return toast('Chưa chọn vật phẩm'); await run(() => api(`/users/${id}/give`, { itemId: $('e-item').value, qty: +$('e-qty').value, plus: +$('e-plus').value }), 'Đã tặng'); again(); });
+      if (!$('e-item').value) return toast('Chưa chọn vật phẩm');
+      const body = { itemId: $('e-item').value, qty: +$('e-qty').value, plus: +$('e-plus').value };
+      if ($('e-el')) { body.el = $('e-el').value || undefined; body.br = $('e-br').value || undefined; body.gems = [...document.querySelectorAll('.e-gem')].map(x => x.value).filter(Boolean); }
+      await run(() => api(`/users/${id}/give`, body), 'Đã tặng'); again(); });
     on('e-tp', () => run(() => api(`/users/${id}/teleport`, { map: $('e-map').value }), 'Đã dịch chuyển'));
     on('e-ban', async () => { if (confirm('Khóa tài khoản này?')) { await run(() => api(`/users/${id}/ban`, { banned: true, reason: $('e-reason').value }), 'Đã khóa'); again(); } });
     on('e-unban', async () => { await run(() => api(`/users/${id}/ban`, { banned: false }), 'Đã mở khóa'); again(); });
