@@ -123,7 +123,8 @@ class Features {
   sysNotices(now) {
     // thông báo lớn 1 lần (chạy chữ loa + kênh hệ thống) sau khi cập nhật: phát 3 lần cách nhau ~10 phút, nhớ trong dữ liệu để khởi động lại không phát lại
     {
-      const ONCE = [{ id: 'tutinh_1712', until: Date.UTC(2026, 11, 18, 16, 59), text: '🐉🔥 MÁY QUAY THANH LONG & CHU TƯỚC ĐÃ MỞ! Thanh Long (bộ công) ở Long Môn Trấn · Chu Tước (máu + thiêu đốt + hồi máu) ở Thành Đô Phủ – 5 💎 / lượt, 100 lần chắc chắn trúng!' }];
+      const ONCE = [{ id: 'tutinh_1712', until: Date.UTC(2026, 11, 18, 16, 59), text: '🐉🔥 MÁY QUAY THANH LONG & CHU TƯỚC ĐÃ MỞ! Thanh Long (bộ công) ở Long Môn Trấn · Chu Tước (máu + thiêu đốt + hồi máu) ở Thành Đô Phủ – 5 💎 / lượt, 100 lần chắc chắn trúng!'  },
+        { id: 'tlvk_1712', until: Date.UTC(2026, 11, 19, 16, 59), text: '⚔️ VŨ KHÍ THẦN KHÍ TỨ LINH MỚI: cầm vũ khí Thanh Long, Chu Tước, Huyền Vũ trên tay đổi hình riêng cho cả 9 phái + linh thú bay quanh người! Quay ở Long Môn Trấn · Thành Đô Phủ · Tương Dương.' }];
       const D = this.db.data.annOnce || (this.db.data.annOnce = {});
       this._bootAt = this._bootAt || now;
       for (const o of ONCE) {

@@ -227,7 +227,7 @@ const BEAST_SETS = {
     ] }
 };
 for (const [sk, S] of Object.entries(BEAST_SETS)) {
-  const DESC = `Bộ Thần Khí ${S.name} (vũ khí + dây chuyền + nhẫn trái + áo + quần) – chỉ có từ 5 Máy Quay ${S.name} ở ${S.where}, mỗi máy ra 1 món, 5 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần ở một máy chắc chắn trúng; hoặc gom 200 ${S.fragName} để đổi. Đeo đủ vũ khí + dây chuyền + nhẫn mở KÍCH ẨN theo mốc cường hoá thấp nhất: ` + S.tiers.map(t => t.d).join(' · ') + `. ${S.full.d}. Không mặc chung với bộ Thần Khí khác (cùng ô).`;
+  const DESC = `Bộ Thần Khí ${S.name} (vũ khí + dây chuyền + nhẫn trái + áo + quần) – chỉ có từ 5 Máy Quay ${S.name} ở ${S.where}, mỗi máy ra 1 món, 5 💎 / lượt, tỉ lệ 1%, quay đủ 100 lần ở một máy chắc chắn trúng. Đeo đủ vũ khí + dây chuyền + nhẫn mở KÍCH ẨN theo mốc cường hoá thấp nhất: ` + S.tiers.map(t => t.d).join(' · ') + `. ${S.full.d}. Không mặc chung với bộ Thần Khí khác (cùng ô).`;
   const fxTxt = S.wpFx.map(([k, v]) => `${k === 'critdmg' ? 'Bạo kích' : k === 'burn' ? 'Thiêu đốt' : k} +${v}%`).join(', ');
   for (const [cls, nm] of Object.entries(S.weapon)) {
     const w = CLASS_WEAPON[cls], id = `${sk}_wp_${cls}`;
@@ -237,9 +237,9 @@ for (const [sk, S] of Object.entries(BEAST_SETS)) {
   ITEMS[`${sk}_ring`] = { id: `${sk}_ring`, type: 'equip', slot: 'ring', side: 'ring', tier: TIER_MAX, rarity: 'divine', name: `Thần Khí · ${S.name} ${S.ring[0]} (Nhẫn Trái)`, lv: 60, stats: S.ring[1], price: 5000000, icon: sk + ':ring', beast: sk, s5: sk, hvk: sk + 'ring', desc: '💍 NHẪN TRÁI – chỉ đeo được ở ô Nhẫn trái. ' + DESC };
   ITEMS[`${sk}_armor`] = { id: `${sk}_armor`, type: 'equip', slot: 'armor', tier: TIER_MAX, rarity: 'divine', name: `Thần Khí · ${S.name} ${S.armor[0]}`, lv: 60, stats: S.armor[1], price: 5000000, icon: sk + ':armor', beast: sk, s5: sk, hvk: sk + 'armor', desc: DESC };
   ITEMS[`${sk}_pants`] = { id: `${sk}_pants`, type: 'equip', slot: 'pants', tier: TIER_MAX, rarity: 'divine', name: `Thần Khí · ${S.name} ${S.pants[0]}`, lv: 60, stats: S.pants[1], price: 5000000, icon: sk + ':pants', beast: sk, s5: sk, hvk: sk + 'pants', desc: DESC };
-  ITEMS[S.frag] = { id: S.frag, type: 'material', name: S.fragName, desc: `Nhận khi quay Máy Quay ${S.name} (mỗi lượt +1, có lượt rơi thêm). Gom đủ 200 để đổi 1 món Thần Khí ${S.name} tuỳ chọn ở bảng quay.`, price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
+  ITEMS[S.frag] = { id: S.frag, type: 'material', name: S.fragName, desc: 'Đã ngừng dùng – khi đăng nhập tự đổi thành 2.000 lượng mỗi viên.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 }
-ITEMS.hv_frag = { id: 'hv_frag', type: 'material', name: 'Huyền Vũ Tinh Phách', desc: 'Nhận khi quay Huyền Vũ Bảo Hạp (mỗi lượt +1, có lượt rơi thêm). Gom đủ 200 để đổi 1 món Thần Khí Huyền Vũ tuỳ chọn ở bảng Huyền Vũ Bảo Hạp.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
+ITEMS.hv_frag = { id: 'hv_frag', type: 'material', name: 'Huyền Vũ Tinh Phách', desc: 'Đã ngừng dùng – khi đăng nhập tự đổi thành 2.000 lượng mỗi viên.', price: 0, icon: 'mount_ess', rarity: 'epic', stack: true, material: true, noSell: true };
 ITEMS.tb_frag = { id: 'tb_frag', type: 'use', name: 'Mảnh Tàng Bảo Đồ', desc: 'Một góc tấm bản đồ kho báu cũ nát. Rơi từ Boss bang (5%). Gom đủ 4 mảnh rồi Sử dụng để ghép thành Tàng Bảo Đồ hoàn chỉnh.',
   effect: { tbFrag: 1 }, price: 2000, icon: 'tb_frag', rarity: 'epic', stack: true };
 ITEMS.tb_map = { id: 'tb_map', type: 'use', name: 'Tàng Bảo Đồ', desc: 'Tấm bản đồ kho báu hoàn chỉnh, ghi một câu đố về nơi chôn giấu. Sử dụng để đọc câu đố; tìm đúng chỗ thì hiện nút ⛏ Đào – đào lên được 1 món Thần Khí (vũ khí Thần Binh đúng môn phái). Phải mang Tàng Bảo Đồ trong túi mới đào được.',

@@ -164,12 +164,12 @@
       <div class="hv-stat">Máy này ra: <b class="r-${(items[p.id] || {}).rarity || 'divine'}-t">${esc(items[p.id] ? items[p.id].name : p.id)}</b> · tỉ lệ trúng <b>${d.rate}%</b> / lượt</div>
       <div class="hv-count"><div class="hv-cn"><span>🎰 Đã quay</span><b>${fmt(ms.t)}</b><small>lần</small></div><div class="hv-cn"><span>🏆 Đã trúng</span><b>${fmt(ms.g)}</b><small>${cur === 'ringr' ? 'Nhẫn Hoàn Mỹ' : 'Thần Khí'}</small></div><div class="hv-cn hot"><span>🛡 Còn</span><b>${ms.left}</b><small>lần chắc chắn trúng</small></div></div>
       <div class="hv-pity"><i style="width:${Math.min(100, ms.n / d.pity * 100)}%"></i><span>Bảo hiểm ${ms.n}/${d.pity} – quay đủ ${d.pity} lần chưa trúng thì lần thứ ${d.pity} chắc chắn ra ${cur === 'ringr' ? 'Nhẫn Hoàn Mỹ' : 'Thần Khí'}</span></div>
-      <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b> · 💠 ${esc(GI.name)} Tinh Phách: <b>${fmt(d.frags)}</b>/${d.fragEx} ${(d.noEx || []).includes(cur) ? '<small class="muted">(máy này không đổi bằng Tinh Phách)</small>' : `<button class="btn small" data-hvex="${cur}" ${d.frags >= d.fragEx ? '' : 'disabled'}>Đổi món này (${d.fragEx} 💠)</button>`}</div>
+      <div class="hv-stat">💎 Nguyên Bảo: <b>${fmt(d.knb)}</b></div>
       <div class="hv-btns"><button class="btn primary" data-hvspin="1" ${busy ? 'disabled' : ''}>Quay x1 · ${cost[1]} 💎</button><button class="btn primary" data-hvspin="10" ${busy ? 'disabled' : ''}>Quay x10 · ${cost[10]} 💎</button></div>
       <div class="hv-res" id="hv-res"></div>
       ${cur === 'ringr' ? '<div class="hv-stat" style="color:#e8dcff">🌈 Nhẫn Phải phẩm <b class="r-perfect-t">Hoàn Mỹ</b>: cấp 1 đã đeo được, Sinh lực và Phòng thủ mạnh hơn mọi món Thần Khí. Chỉ đeo ở ô Nhẫn phải, không tính vào kích ẩn bộ Huyền Vũ.</div>' : ''}
       ${H ? `<div class="hv-tiers"><b>Kích ẩn khi đeo đủ 3 món</b> (vũ khí + dây chuyền + nhẫn trái cùng bộ ${esc(GI.name)}), theo mốc cường hoá thấp nhất:${H.tiers.map((t, i) => `<div class="${hs.lv > i ? 'on' : ''}">${hs.lv > i ? '✔' : '🔒'} ${esc(t.d)}</div>`).join('')}${H.full ? `<div class="${d.s5 >= 5 ? 'on' : ''}">${d.s5 >= 5 ? '✔' : '🔒'} ${esc(H.full.d)} <small>(đang mặc ${d.s5 || 0}/5)</small></div>` : ''}</div>` : ''}
-      <div class="small muted">Mỗi lượt kèm ${d.fragPer} ${esc(GI.name)} Tinh Phách. Quà khác: ngân lượng, Huyền Tinh Thạch, Linh Thú Đan, Tinh Phách, Rương Bí Ẩn; hiếm: Thiên Tinh Thạch, Đá May Mắn, Bảo Hiểm Phù, Rương Thủ Lĩnh. Mỗi máy đếm bảo hiểm riêng. Mọi phần thưởng là đồ khoá.</div>`;
+      <div class="small muted">Quà khác: ngân lượng, Huyền Tinh Thạch, Linh Thú Đan, Rương Bí Ẩn; hiếm: Thiên Tinh Thạch, Đá May Mắn, Bảo Hiểm Phù, Rương Thủ Lĩnh. Mỗi máy đếm bảo hiểm riêng. Mọi phần thưởng là đồ khoá.</div>`;
     b.querySelectorAll('[data-hvspin]').forEach(x => x.onclick = () => {
       const n = +x.dataset.hvspin;
       if ((d.knb | 0) < cost[n]) return UI.toast(`Cần ${cost[n]} Nguyên Bảo`, 'error');
@@ -182,7 +182,6 @@
       setTimeout(() => emit('gacha', { op: 'spin', n, k: cur }), 700);
       setTimeout(() => { if (busy) { busy = false; render(); } }, 6000);
     }
-    body().querySelectorAll('[data-hvex]').forEach(x => x.onclick = () => ask(`Đổi <b>${d.fragEx} Tinh Phách</b> lấy <b>${esc(items[p.id].name)}</b>?`, () => emit('gacha', { op: 'ex', k: cur })));
   }
   // hộp hỏi trong game (không dùng hộp thoại của trình duyệt – trên điện thoại làm màn hình nhảy)
   function ask(html, ok) {

@@ -66,7 +66,7 @@ function build() {
       'Gom đủ <b>100 Mảnh Lệnh</b> cùng loại → Sử dụng để ghép <b>Triệu Hồi Lệnh</b>.',
       'Dùng Triệu Hồi Lệnh ở bãi luyện công → gọi 1 trong 3 boss (200 triệu máu, đánh 10.000–20.000 mỗi đòn, ở lại 60 phút).',
       'Hạ boss: người ra đòn kết liễu nhặt trước 8 giây; tỉ lệ 5% rơi 1 món <b>Thần Binh</b>. Mặc đủ 3/5 món cùng bộ mở dòng ẩn.',
-      '<b>Thần Khí Tứ Linh</b> (quay bằng Nguyên Bảo, 5 💎 / lượt, tỉ lệ 1%, mỗi máy quay đủ 100 lần chắc chắn trúng): <b>Huyền Vũ</b> (bộ thủ) – Tương Dương · <b>Thanh Long</b> (bộ công) – Long Môn Trấn · <b>Chu Tước</b> (máu + thiêu đốt + hồi máu) – Thành Đô Phủ. Mỗi bộ có vũ khí theo phái, dây chuyền, nhẫn trái, áo, quần – mỗi máy ra 1 món. Đeo đủ vũ khí + dây chuyền + nhẫn mở kích ẩn theo mốc cường hoá thấp nhất (+9 / +12 / +15); đủ cả 5 món mở thêm 1 dòng ẩn. Gom 200 Tinh Phách của bộ để đổi món tuỳ chọn.']) },
+      '<b>Thần Khí Tứ Linh</b> (quay bằng Nguyên Bảo, 5 💎 / lượt, tỉ lệ 1%, mỗi máy quay đủ 100 lần chắc chắn trúng): <b>Huyền Vũ</b> (bộ thủ) – Tương Dương · <b>Thanh Long</b> (bộ công) – Long Môn Trấn · <b>Chu Tước</b> (máu + thiêu đốt + hồi máu) – Thành Đô Phủ. Mỗi bộ có vũ khí theo phái, dây chuyền, nhẫn trái, áo, quần – mỗi máy ra 1 món. Đeo đủ vũ khí + dây chuyền + nhẫn mở kích ẩn theo mốc cường hoá thấp nhất (+9 / +12 / +15); đủ cả 5 món mở thêm 1 dòng ẩn.']) },
     { k: 'escort', icon: '🐂', title: 'Áp tiêu', html: li([
       'Gặp <b>Tổng Tiêu Đầu</b> ở Tương Dương, đặt cọc rồi hộ tống xe tiêu tới đích để nhận ngân lượng.',
       'Mỗi ngày <b>3 lần</b>. Tiêu Đồng (cấp 15+), Tiêu Bạc (cấp 30+), Tiêu Vàng (cấp 45+, thưởng thêm Nguyên Bảo).',

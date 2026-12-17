@@ -9,7 +9,8 @@ const CHANGELOG = [
       '🐉 Mở bộ Thần Khí THANH LONG (bộ công: tấn công, chí mạng, bạo kích) – 5 máy quay ở Long Môn Trấn.',
       '🔥 Mở bộ Thần Khí CHU TƯỚC (bộ cân bằng: máu cao, thiêu đốt, hồi máu) – 5 máy quay ở Thành Đô Phủ.',
       '🐢 Huyền Vũ thêm Áo (Quy Giáp Bào) và Quần (Trấn Hải Khố), 2 máy quay mới ở Tương Dương. Mỗi bộ mặc đủ 5 món (vũ khí + dây chuyền + nhẫn trái + áo + quần) mở thêm 1 dòng ẩn.',
-      '🎰 Tất cả máy quay: 5 💎 / lượt, tỉ lệ 1%, mỗi máy quay đủ 100 lần chắc chắn trúng, gom 200 Tinh Phách của bộ để đổi món tuỳ chọn.'
+      '🎰 Tất cả máy quay: 5 💎 / lượt, tỉ lệ 1%, mỗi máy quay đủ 100 lần chắc chắn trúng.',
+      '💠 Bỏ Tinh Phách ở máy quay: quay không còn ra Tinh Phách, phần quà đó chuyển thành ngân lượng và Huyền Tinh Thạch. Tinh Phách đang có (túi, Tiền Trang, Hòm Đồ) tự đổi thành 2.000 lượng mỗi viên khi đăng nhập.'
     ]
   },
   {
