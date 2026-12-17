@@ -1270,7 +1270,7 @@
       <div>${cl.name} · ${cl.role} · Cấp ${me.level}</div><div class="small muted">${me.guild ? 'Bang: ' + esc(me.guild.name) + ' (' + ROLE_NAME[me.guild.role] + ')' : 'Chưa gia nhập bang hội'}</div></div></div>
       <div class="stat-grid">
         <div>Lực chiến <b>${fmt(st.power)}</b></div><div>Sinh lực <b>${fmt(me.hp)}/${fmt(st.maxHp)}</b></div><div>Nội lực <b>${fmt(me.mp)}/${fmt(st.maxMp)}</b></div>
-        <div>Tấn công <b>${fmt(st.atk)}</b></div><div>Phòng thủ <b>${fmt(st.def)}</b></div><div>Chí mạng <b>${st.crit}%</b></div>
+        <div>Tấn công <b>${fmt(st.atk)}</b></div><div>Phòng thủ <b>${fmt(st.def)}</b></div><div>Chí mạng <b>${st.crit}%</b>${st.crit >= 75 ? ' <small class="muted">(tối đa)</small>' : ''}</div>
         <div>Tốc độ <b>${Math.round(st.spd)}</b></div><div>Kinh nghiệm <b>${fmt(me.exp)}/${fmt(me.expNext)}</b></div><div>Tầm đánh <b>${cl.range}</b></div>
         <div>Võ Mục Di Thư <b>${me.vmb | 0}/5</b>${me.vmb ? ` <span class="small muted">(+${(me.vmb | 0) * 3}% công/thủ/máu)</span>` : ''}</div><div>Quái đã diệt <b>${fmt(me.kills)}</b></div><div>Hạ người chơi <b>${fmt(me.pvpKills)}</b></div><div>Boss đã đánh <b>${fmt(me.bossKills)}</b></div>
       </div>
