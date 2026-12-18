@@ -2550,7 +2550,10 @@ class World {
     const keep = {};
     for (const id in c.skills) if (!slots.some(i => ['noi', 'ngoai'].some(br => { const a = classSkill(old, i, br); return a && a.id === id; }))) keep[id] = 1;   // võ công không thuộc phái cũ (Long Ấn...) giữ nguyên
     c.skills = Object.assign(keep, learned);
-    c.spSpent = 0;
+    // Tuyệt Kỹ Giang Hồ / Long Ấn (không thuộc phái) giữ nguyên cả tầng -> điểm võ học đã nâng tầng của chúng vẫn tính là đã dùng; chỉ hoàn điểm của võ công môn phái
+    let keptSp = 0;
+    for (const id in keep) { const lv = keep[id] | 0; for (let l = 1; l < lv; l++) keptSp += upgradeCost(5, l).sp; }
+    c.spSpent = Math.min(keptSp, spTotalOf(c));
     // vũ khí môn phái (túi, đang cầm, kho) -> vũ khí phái mới cùng bậc / độ hiếm
     const fixW = s => { if (s && ITEMS[s.id] && ITEMS[s.id].cls === old) { const nid = s.id.slice(0, -old.length) + cls; if (ITEMS[nid]) s.id = nid; } };
     c.inv.forEach(fixW); Object.values(c.equip).forEach(fixW); ((c.bank && c.bank.items) || []).forEach(fixW);

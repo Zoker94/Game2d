@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '18/12/2026',
     items: [
+      '⚡ Đổi phái giữ nguyên Tuyệt Kỹ Giang Hồ và Long Ấn đã lĩnh ngộ, kể cả tầng đã luyện (chỉ hoàn điểm võ học của võ công môn phái cũ).',
       '🔄 Đổi phái (Chuyển Phái Lệnh) không còn mất chức vụ môn phái: giữ nguyên điểm cống hiến và cấp bậc (Hộ Pháp, Trưởng Lão…) sang phái mới, chỉ nhiệm vụ môn phái đang làm dở bị huỷ.'
     ]
   },

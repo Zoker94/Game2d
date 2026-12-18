@@ -925,7 +925,7 @@
     const cards = Object.entries(C).filter(([k]) => k !== me.cls).map(([k, c]) => `<button class="cls-card" data-cls="${k}" style="--cc:${(c.colors && (c.colors.main || c.colors[0])) || '#ffd76a'}">
         <canvas width="72" height="72" data-cv="${k}"></canvas><b>${esc(c.name)}</b><small>${esc(c.role || '')}${/xa|cận/i.test(c.role || '') ? '' : ` · ${c.range >= 200 ? 'Đánh xa' : 'Cận chiến'}`}</small></button>`).join('');
     box.innerHTML = `<div class="cls-in"><div class="cls-h">🔄 Chuyển môn phái <span class="cls-x">✕</span></div>
-      <div class="small muted">Đang ở <b>${esc(C[me.cls].name)}</b>. Giữ nguyên cấp, trang bị, điểm tiềm năng và hệ (${me.branch === 'noi' ? 'Nội công' : 'Ngoại công'}); võ công đã lĩnh ngộ chuyển sang chiêu cùng ô của phái mới (về tầng 1, hoàn điểm võ học); vũ khí môn phái đổi thành vũ khí phái mới cùng bậc. Giữ nguyên điểm cống hiến và chức vụ môn phái (Hộ Pháp, Trưởng Lão…), chỉ nhiệm vụ môn phái đang làm dở bị huỷ. Mỗi 3 ngày đổi một lần.</div>
+      <div class="small muted">Đang ở <b>${esc(C[me.cls].name)}</b>. Giữ nguyên cấp, trang bị, điểm tiềm năng và hệ (${me.branch === 'noi' ? 'Nội công' : 'Ngoại công'}); võ công đã lĩnh ngộ chuyển sang chiêu cùng ô của phái mới (về tầng 1, hoàn điểm võ học); vũ khí môn phái đổi thành vũ khí phái mới cùng bậc. Giữ nguyên điểm cống hiến và chức vụ môn phái (Hộ Pháp, Trưởng Lão…), Tuyệt Kỹ Giang Hồ và Long Ấn (cả tầng đã luyện); chỉ nhiệm vụ môn phái đang làm dở bị huỷ. Mỗi 3 ngày đổi một lần.</div>
       <div class="cls-grid">${cards}</div></div>`;
     $('screen-game').appendChild(box);
     box.querySelector('.cls-x').onclick = () => box.remove();
