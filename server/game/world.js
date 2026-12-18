@@ -2554,8 +2554,8 @@ class World {
     // vũ khí môn phái (túi, đang cầm, kho) -> vũ khí phái mới cùng bậc / độ hiếm
     const fixW = s => { if (s && ITEMS[s.id] && ITEMS[s.id].cls === old) { const nid = s.id.slice(0, -old.length) + cls; if (ITEMS[nid]) s.id = nid; } };
     c.inv.forEach(fixW); Object.values(c.equip).forEach(fixW); ((c.bank && c.bank.items) || []).forEach(fixW);
-    // môn phái mới: cống hiến / cấp bậc làm lại từ đầu
-    if (c.sect) Object.assign(c.sect, { pts: 0, total: 0, cur: null });
+    // môn phái: GIỮ NGUYÊN cống hiến và chức vụ (Hộ Pháp, Trưởng Lão…) sang phái mới; chỉ huỷ nhiệm vụ môn phái đang làm dở của phái cũ
+    if (c.sect) c.sect.cur = null;
     U.removeByUid(c, card.uid, 1);
     c.cls = cls; c.clsChangedAt = now;
     if (c.riding) c.riding = false;

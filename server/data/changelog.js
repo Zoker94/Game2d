@@ -2,6 +2,12 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '18/12/2026',
+    items: [
+      '🔄 Đổi phái (Chuyển Phái Lệnh) không còn mất chức vụ môn phái: giữ nguyên điểm cống hiến và cấp bậc (Hộ Pháp, Trưởng Lão…) sang phái mới, chỉ nhiệm vụ môn phái đang làm dở bị huỷ.'
+    ]
+  },
+  {
     date: '17/12/2026',
     items: [
       '🎯 Bảng Nhân vật ghi "(tối đa)" khi Chí mạng chạm mốc 75% – giới hạn chung của mọi nhân vật, mặc thêm đồ chí mạng cũng không vượt.',
