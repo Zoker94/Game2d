@@ -4,6 +4,7 @@ const CHANGELOG = [
   {
     date: '19/12/2026',
     items: [
+      '🎁 Đền bù sự cố máy chủ tối 18–19/12 (tiến trình từ khoảng 23:30 ngày 18/12 không được lưu): nhập code DENBU1912 ở mục Gift code nhận 100 💎 – dành cho nhân vật đã Trùng Sinh ít nhất 1 lần, hạn dùng 24 giờ. Xin lỗi các đại hiệp vì sự cố!',
       '🎓 Sư đồ: Nguyên Bảo xuất sư của sư phụ chỉ tính tối đa 3 đồ đệ / tuần; đồ đệ là tài khoản phụ (cùng mạng với sư phụ hoặc bị nghi nick phụ) xuất sư thì sư phụ không nhận Nguyên Bảo. Rương, đá và Sư Đức vẫn nhận đủ.'
     ]
   },

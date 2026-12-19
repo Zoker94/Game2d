@@ -54,12 +54,12 @@
     if (!v) html += '<p class="muted">Đang tải...</p>';
     else if (!v.pub.length) html += '<p class="small muted">Hiện chưa có code công khai nào. Hãy đón chờ các sự kiện sắp tới!</p>';
     else html += '<div class="gc-list">' + v.pub.map(c => {
-      const out = c.left === 0, lock = c.minLv && G.me.level < c.minLv;
+      const out = c.left === 0, lockRb = c.minRb && (G.me.rebirth | 0) < c.minRb, lock = (c.minLv && G.me.level < c.minLv) || lockRb;
       return `<div class="gc-card ${c.used ? 'used' : ''}"><div class="gc-ch"><span class="gc-code">${UI.esc(c.code)}</span>
-        <span class="small muted">${expText(c.exp)}${c.left > 0 ? ` · còn ${fmt(c.left)} lượt` : ''}${c.minLv ? ` · Cấp ${c.minLv}+` : ''}</span></div>
+        <span class="small muted">${expText(c.exp)}${c.left > 0 ? ` · còn ${fmt(c.left)} lượt` : ''}${c.minLv ? ` · Cấp ${c.minLv}+` : ''}${c.minRb ? ` · Trùng Sinh ${c.minRb}+` : ''}</span></div>
         ${c.note ? `<div class="small">${UI.esc(c.note)}</div>` : ''}${rewardCells(c.reward)}
         <div class="gc-act">${c.used ? '<span class="gc-tag">✔ Đã nhận</span>' : out ? '<span class="gc-tag">Hết lượt</span>'
-          : `<button class="btn small green" data-gc="${UI.esc(c.code)}" ${lock ? 'disabled' : ''}>${lock ? `Cần cấp ${c.minLv}` : 'Nhận ngay'}</button>`}</div></div>`;
+          : `<button class="btn small green" data-gc="${UI.esc(c.code)}" ${lock ? 'disabled' : ''}>${lockRb ? `Cần Trùng Sinh ${c.minRb} lần` : lock ? `Cần cấp ${c.minLv}` : 'Nhận ngay'}</button>`}</div></div>`;
     }).join('') + '</div>';
     html += '<h4 class="gc-h">🕘 Lịch sử nhận quà</h4>';
     html += v && v.history.length
@@ -80,7 +80,7 @@
   function onView(d) {
     view = d;
     const dot = $('gift-dot');
-    if (dot) dot.classList.toggle('hidden', !d.pub.some(c => !c.used && c.left !== 0 && !(c.minLv && G.me && G.me.level < c.minLv)));
+    if (dot) dot.classList.toggle('hidden', !d.pub.some(c => !c.used && c.left !== 0 && !(c.minLv && G.me && G.me.level < c.minLv) && !(c.minRb && G.me && (G.me.rebirth | 0) < c.minRb)));
     if (UI.panelName() === 'giftcode') UI.refreshPanel(true);
   }
   // vào game: hỏi danh sách code để bật chấm đỏ, sau đó kiểm tra lại mỗi 5 phút

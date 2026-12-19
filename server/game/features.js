@@ -123,8 +123,10 @@ class Features {
   sysNotices(now) {
     // thông báo lớn 1 lần (chạy chữ loa + kênh hệ thống) sau khi cập nhật: phát 3 lần cách nhau ~10 phút, nhớ trong dữ liệu để khởi động lại không phát lại
     {
-      const ONCE = [{ id: 'tutinh_1712', until: Date.UTC(2026, 11, 18, 16, 59), text: '🐉🔥 MÁY QUAY THANH LONG & CHU TƯỚC ĐÃ MỞ! Thanh Long (bộ công) ở Long Môn Trấn · Chu Tước (máu + thiêu đốt + hồi máu) ở Thành Đô Phủ – 5 💎 / lượt, 100 lần chắc chắn trúng!'  },
-        { id: 'tlvk_1712', until: Date.UTC(2026, 11, 19, 16, 59), text: '⚔️ VŨ KHÍ THẦN KHÍ TỨ LINH MỚI: cầm vũ khí Thanh Long, Chu Tước, Huyền Vũ trên tay đổi hình riêng cho cả 9 phái + linh thú bay quanh người! Quay ở Long Môn Trấn · Thành Đô Phủ · Tương Dương.' }];
+      const DB_ = this.db.data.giftcodes.DENBU1912;   // code đền bù sự cố máy chủ 18–19/12 (tạo lúc khởi động, app.js)
+      const ONCE = DB_ && DB_.exp > now ? [{ id: 'denbu1912', until: DB_.exp, text: '🎁 CODE ĐỀN BÙ sự cố máy chủ: nhập DENBU1912 nhận 100 💎 (đã Trùng Sinh ít nhất 1 lần). Hạn dùng 24 giờ – mở 🎁 Gift code để nhận!' }] : [];
+      ONCE.push({ id: 'tutinh_1712', until: Date.UTC(2026, 11, 18, 16, 59), text: '🐉🔥 MÁY QUAY THANH LONG & CHU TƯỚC ĐÃ MỞ! Thanh Long (bộ công) ở Long Môn Trấn · Chu Tước (máu + thiêu đốt + hồi máu) ở Thành Đô Phủ – 5 💎 / lượt, 100 lần chắc chắn trúng!'  },
+        { id: 'tlvk_1712', until: Date.UTC(2026, 11, 19, 16, 59), text: '⚔️ VŨ KHÍ THẦN KHÍ TỨ LINH MỚI: cầm vũ khí Thanh Long, Chu Tước, Huyền Vũ trên tay đổi hình riêng cho cả 9 phái + linh thú bay quanh người! Quay ở Long Môn Trấn · Thành Đô Phủ · Tương Dương.' });
       const D = this.db.data.annOnce || (this.db.data.annOnce = {});
       this._bootAt = this._bootAt || now;
       for (const o of ONCE) {
@@ -136,7 +138,8 @@ class Features {
       }
     }
     const X = require('./topup').x2ev(), left = X.until - now, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
-    const L = [{ id: 'up_x2ev_' + X.until, until: X.until, every: 15, text: `🔥 SỰ KIỆN NẠP X2! Tài khoản ĐÃ TỪNG NẠP nhận GẤP ĐÔI Nguyên Bảo mọi lần nạp tới ${X.label} – còn ${hh ? hh + ' giờ ' : ''}${mm} phút! (Lần nạp đầu vẫn có x2 nạp đầu riêng.) Bấm số 💎 trên cùng để nạp.` },
+    const DBC = this.db.data.giftcodes.DENBU1912;
+    const L = [...(DBC && DBC.exp > now ? [{ id: 'up_denbu1912', until: DBC.exp, every: 30, text: '🎁 CODE ĐỀN BÙ sự cố máy chủ tối 18–19/12: nhập DENBU1912 ở mục 🎁 Gift code để nhận 100 💎 (yêu cầu đã Trùng Sinh ít nhất 1 lần, mỗi nhân vật 1 lần). Code hết hạn sau 24 giờ kể từ khi phát.' }] : []), { id: 'up_x2ev_' + X.until, until: X.until, every: 15, text: `🔥 SỰ KIỆN NẠP X2! Tài khoản ĐÃ TỪNG NẠP nhận GẤP ĐÔI Nguyên Bảo mọi lần nạp tới ${X.label} – còn ${hh ? hh + ' giờ ' : ''}${mm} phút! (Lần nạp đầu vẫn có x2 nạp đầu riêng.) Bấm số 💎 trên cùng để nạp.` },
       { id: 'up_hvgacha2_0812', until: Date.UTC(2026, 11, 11, 16, 59), every: 30, text: '🎰 MÁY QUAY HUYỀN VŨ GIẢM GIÁ: chỉ còn 5 💎 / lượt (10 lượt 50 💎)! Tỉ lệ ra Thần Khí 1%, mỗi máy quay đủ 100 lần chắc chắn trúng. Máy ở Tương Dương: Thần Binh (cổng Tây) · Hộ Tâm Liên (phía Bắc) · Quy Giáp Giới – Nhẫn Trái (cổng Đông). MỚI: Máy Thiên Cơ (phía Nam, 10 💎 / lượt) ra Nhẫn Phải phẩm HOÀN MỸ – cấp 1 đeo được, máu & thủ mạnh hơn đồ Thần Khí!' },
       { id: 'up_tutinh_1712', until: Date.UTC(2026, 11, 20, 16, 59), every: 30, text: '🐉🔥 MỞ MÁY QUAY THẦN KHÍ MỚI! Bộ THANH LONG (bộ công) – 5 máy ở Long Môn Trấn · Bộ CHU TƯỚC (máu + thiêu đốt + hồi máu) – 5 máy ở Thành Đô Phủ · Huyền Vũ thêm Áo + Quần ở Tương Dương. 5 💎 / lượt, tỉ lệ 1%, mỗi máy quay đủ 100 lần chắc chắn trúng. Mặc đủ 5 món cùng bộ mở thêm dòng ẩn!' }];
     if (this.pins.some(x => /^up_/.test(x.id) && !L.some(n => n.id === x.id))) { this.cfg.pins = this.pins.filter(x => !/^up_/.test(x.id) || L.some(n => n.id === x.id)); this.db.markDirty(); }   // ghim hẹn giờ cũ đã bỏ khỏi mã nguồn: gỡ
@@ -545,6 +548,7 @@ class Features {
     if (g.maxUses && g.usedBy.length >= g.maxUses) return fail('Gift code đã hết lượt sử dụng');
     if (g.usedBy.includes(p.userId)) return fail('Bạn đã dùng gift code này rồi');
     if (g.minLv && p.c.level < g.minLv) return fail(`Gift code yêu cầu cấp ${g.minLv}`);
+    if (g.minRb && (p.c.rebirth | 0) < g.minRb) return fail(`Gift code yêu cầu đã Trùng Sinh ít nhất ${g.minRb} lần`);
     g.usedBy.push(p.userId);
     this.w.giveReward(p, g.reward, `Gift code ${code}`, { bind: !!g.bind || code === 'TANTHU2026' });   // quà tân thủ / code đánh dấu khoá: đồ khoá, không giao dịch được
     const log = p.c.giftLog || (p.c.giftLog = []);
@@ -561,7 +565,7 @@ class Features {
     for (const [code, g] of Object.entries(this.db.data.giftcodes)) {
       if (!g.pub || (g.exp && g.exp < now)) continue;
       const left = g.maxUses ? Math.max(0, g.maxUses - g.usedBy.length) : -1;
-      pub.push({ code, note: g.note || '', reward: g.reward, exp: g.exp || 0, left, used: g.usedBy.includes(p.userId), minLv: g.minLv || 0 });
+      pub.push({ code, note: g.note || '', reward: g.reward, exp: g.exp || 0, left, used: g.usedBy.includes(p.userId), minLv: g.minLv || 0, minRb: g.minRb || 0 });
     }
     pub.sort((a, b) => a.used - b.used || (b.exp || 9e15) - (a.exp || 9e15));
     return { pub, history: p.c.giftLog || [] };
