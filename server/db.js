@@ -36,6 +36,11 @@ const TABLE = /^[a-z_][a-z0-9_]{0,40}$/.test(process.env.DB_TABLE || '') ? proce
 let pool = null;
 const lastSaved = new Map();
 let saving = null;
+// dòng lớn hay đổi (nhật ký hệ thống / chat / Cổ Mộ, câu boss đã nói…): ghi tối đa 10 phút / lần thay vì 15 giây / lần – đỡ tốn hạn mức ghi của gói Postgres.
+// Dữ liệu người chơi (u:<id>) vẫn ghi mỗi lần lưu. Tắt máy chủ (flush) thì ghi hết.
+const BIG_ROW = 50000, BIG_EVERY = 10 * 60000;
+const bigAt = new Map();
+let forceAll = false;
 
 function parseLoaded(raw) {
   const d = defaults();
@@ -83,7 +88,14 @@ function rowsOf() {
 async function savePg() {
   const cur = rowsOf();
   const changed = [];
-  for (const [k, v] of cur) if (lastSaved.get(k) !== v) changed.push([k, v]);
+  const now = Date.now();
+  let held = false;
+  for (const [k, v] of cur) {
+    if (lastSaved.get(k) === v) continue;
+    if (!forceAll && k.startsWith('s:') && v.length > BIG_ROW && now - (bigAt.get(k) || 0) < BIG_EVERY) { held = true; continue; }   // dòng lớn: chờ tới lượt
+    changed.push([k, v]);
+  }
+  if (held) dirty = true;   // còn dòng lớn chưa ghi: lần lưu sau xét lại
   const removed = [...lastSaved.keys()].filter(k => !cur.has(k));
   if (!changed.length && !removed.length) return;
   const client = await pool.connect();
@@ -97,7 +109,7 @@ async function savePg() {
     }
     if (removed.length) await client.query(`DELETE FROM ${TABLE} WHERE k = ANY($1)`, [removed]);
     await client.query('COMMIT');
-    for (const [k, v] of changed) lastSaved.set(k, v);
+    for (const [k, v] of changed) { lastSaved.set(k, v); if (k.startsWith('s:') && v.length > BIG_ROW) bigAt.set(k, now); }
     for (const k of removed) lastSaved.delete(k);
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {});
@@ -142,8 +154,8 @@ function save() {
 // Ghi toàn bộ thay đổi còn lại (dùng khi tắt máy chủ)
 async function flush() {
   if (saving) await saving;
-  dirty = true;
-  await save();
+  dirty = true; forceAll = true;
+  try { await save(); } finally { forceAll = false; }
 }
 
 function markDirty() { dirty = true; }
