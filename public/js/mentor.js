@@ -25,7 +25,7 @@
         <div class="mt-prog"><i style="width:${Math.min(100, (x.level - x.lv0) / Math.max(1, d.gradLv - x.lv0) * 100).toFixed(0)}%"></i></div><div class="sub">${x.online ? '📍 ' + esc(x.map) : 'Ngoại tuyến'}</div></div>
         ${x.online ? `<button class="btn small" data-pm="${esc(x.name)}">💌</button>` : ''}<button class="btn small red" data-expel="${x.uid}">✕</button></div>`).join('') + '</div>'
         : '<p class="small muted">Chưa có đồ đệ. Người mới có thể bái sư khi bấm vào nhân vật của bạn, hoặc tìm thấy bạn trong danh sách sư phụ.</p>';
-      html += `<div class="small muted">Mỗi đồ đệ xuất sư bạn nhận: ${rw(d.gradReward.master)} + 100 Sư Đức.</div></div>`;
+      html += `<div class="small muted">Mỗi đồ đệ xuất sư bạn nhận: ${rw(d.gradReward.master)} + 100 Sư Đức. Nguyên Bảo xuất sư chỉ tính tối đa ${d.knbWeek || 3} đồ đệ / tuần (còn ${Math.max(0, (d.knbWeek || 3) - (d.knbUsed || 0))} lần tuần này); đồ đệ là tài khoản phụ / cùng mạng thì không có Nguyên Bảo.</div></div>`;
     } else if (!d.master) {
       if (d.lv < d.minLv) html += `<p class="muted">Đạt cấp ${d.minLv} để bái sư.</p>`;
       else if (d.lv >= d.gradLv) html += `<p class="muted">Bạn đã quá cấp bái sư. Đạt cấp ${d.masterLv} để nhận đồ đệ.</p>`;

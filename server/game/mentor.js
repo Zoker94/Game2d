@@ -6,6 +6,8 @@
 const U = require('./util');
 
 const MASTER_LV = 60, MIN_LV = 5, GRAD_LV = 30, MAX_DISC = 3, REQ_TTL = 60000, COOLDOWN = 86400e3;
+const KNB_WEEK = 3;   // chống nuôi nick phụ làm đồ đệ: sư phụ chỉ nhận Nguyên Bảo xuất sư tối đa 3 đồ đệ / tuần (giờ VN, tính từ thứ Hai)
+const weekOf = t => Math.floor(((t + 7 * 3600e3) / 86400e3 + 3) / 7);   // số tuần (thứ Hai – Chủ Nhật, giờ Việt Nam)
 const GRAD = {
   master: { knb: 10, items: [['boss_chest', 1], ['stone2', 2]] },
   disciple: { gold: 50000, items: [['exp_x2', 2], ['stone', 10], ['mount_food', 20]] }
@@ -60,7 +62,19 @@ class Mentor {
     mc.mentorGrad = (mc.mentorGrad || 0) + 1;
     c.master = { uid: muid, name: mc.name, grad: true, at: Date.now() };
     this.w.giveReward(p, GRAD.disciple, 'Xuất sư');
-    if (mp) { this.w.giveReward(mp, GRAD.master, `Đồ đệ ${c.name} xuất sư (+100 Sư Đức)`); mp.dirtyMe = true; } else this.w.features.giveOffline(mc, GRAD.master);
+    // Nguyên Bảo cho sư phụ: tối đa KNB_WEEK đồ đệ / tuần; đồ đệ nghi là nick phụ (cờ clone, cùng mạng với sư phụ) thì không có Nguyên Bảo
+    const wk = weekOf(Date.now()), kw = mc.mentorKnbW && mc.mentorKnbW.w === wk ? mc.mentorKnbW : (mc.mentorKnbW = { w: wk, n: 0 });
+    const du = this.user(p.userId) || {}, mu = this.user(muid) || {};
+    const net = ip => { ip = String(ip || '').replace(/^::ffff:/, ''); if (!ip || /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|f[cd])/i.test(ip)) return ''; return ip.includes(':') ? ip.split(':').slice(0, 3).join(':') : ip.split('.').slice(0, 3).join('.'); };   // IP nội bộ (proxy) không tính
+    const sameNet = (du.ips || []).some(a => { const n = net(a); return n && (mu.ips || []).some(b => net(b) === n); });
+    const why = du.cloneWarn ? 'đồ đệ bị nghi là tài khoản phụ' : sameNet ? 'đồ đệ cùng mạng với sư phụ' : kw.n >= KNB_WEEK ? `tuần này đã nhận đủ ${KNB_WEEK} lần` : '';
+    const rew = why ? Object.assign({}, GRAD.master, { knb: 0 }) : GRAD.master;
+    if (!why) kw.n++;
+    this.db.log('mentor', `${c.name} xuất sư (sư phụ ${mc.name})${why ? ` – sư phụ không nhận Nguyên Bảo: ${why}` : ` – sư phụ +${GRAD.master.knb} Nguyên Bảo (${kw.n}/${KNB_WEEK} tuần này)`}`, { user: muid });
+    if (mp) {
+      this.w.giveReward(mp, rew, `Đồ đệ ${c.name} xuất sư (+100 Sư Đức)`); mp.dirtyMe = true;
+      if (why) setTimeout(() => this.toast(mp, `🎓 Xuất sư lần này không có Nguyên Bảo (${why}). Mỗi tuần nhận Nguyên Bảo xuất sư tối đa ${KNB_WEEK} đồ đệ.`, 'info'), 800);
+    } else this.w.features.giveOffline(mc, rew);
     this.w.features.announce(`🎓 ${c.name} đã XUẤT SƯ dưới sự dìu dắt của sư phụ ${mc.name}! Tổng cộng ${mc.mentorGrad} đồ đệ đã thành tài.`);
     if (this.w.achieve) { this.w.achieve(muid, 'mentorGrad'); }
     this.db.markDirty();
@@ -163,7 +177,7 @@ class Mentor {
       cd: Math.max(0, (c.mentorCd || 0) - Date.now()),
       master: m && m.uid ? row(m.uid, { grad: !!m.grad, bonus: Math.round((this.expBonus(p) - 1) * 100) }) || { name: m.name, grad: !!m.grad } : null,
       disciples: Object.entries(this.discOf(c)).map(([uid, d]) => row(uid, { since: d.at, lv0: d.lv0 })).filter(Boolean),
-      masters, gradReward: GRAD,
+      masters, gradReward: GRAD, knbWeek: KNB_WEEK, knbUsed: c.mentorKnbW && c.mentorKnbW.w === weekOf(Date.now()) ? c.mentorKnbW.n : 0,
       shop: SHOP.map(x => ({ k: x.k, id: x.id, qty: x.qty, cost: x.cost, name: (items[x.id] || {}).name || x.id }))
     };
   }

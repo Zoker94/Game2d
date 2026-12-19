@@ -2,6 +2,12 @@
 // Mỗi lần máy chủ khởi động với mã nguồn mới, người chơi đang online sẽ thấy bảng này và phải tải lại trang.
 const CHANGELOG = [
   {
+    date: '19/12/2026',
+    items: [
+      '🎓 Sư đồ: Nguyên Bảo xuất sư của sư phụ chỉ tính tối đa 3 đồ đệ / tuần; đồ đệ là tài khoản phụ (cùng mạng với sư phụ hoặc bị nghi nick phụ) xuất sư thì sư phụ không nhận Nguyên Bảo. Rương, đá và Sư Đức vẫn nhận đủ.'
+    ]
+  },
+  {
     date: '18/12/2026',
     items: [
       '⚡ Đổi phái giữ nguyên Tuyệt Kỹ Giang Hồ và Long Ấn đã lĩnh ngộ, kể cả tầng đã luyện (chỉ hoàn điểm võ học của võ công môn phái cũ).',
