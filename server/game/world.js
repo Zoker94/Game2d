@@ -263,6 +263,7 @@ class World {
       setTimeout(() => { const q = this.players.get(user.id); if (q) this.toast(q, '🪦 Đã nhận 1 Vé Cổ Mộ VIP (xem Túi đồ / Hòm Đồ).', 'reward'); }, 5000);
       this.db.markDirty();
     }
+    if (c.gift2212Note) { delete c.gift2212Note; setTimeout(() => { const q = this.players.get(user.id); if (q) this.toast(q, '🎁 Quà toàn server: bạn nhận được 100.000 💎 Nguyên Bảo và 100.000.000 lượng!', 'reward'); }, 5000); }
     if (c.ftopNote) { delete c.ftopNote; setTimeout(() => { const q = this.players.get(user.id); if (q) this.toast(q, '🎁 Cảm ơn bạn đã ủng hộ! Quà nạp đầu (100 Rương Thủ Lĩnh + 10 Ngọc khảm cấp 5) đã gửi vào Hòm Đồ – mở Túi đồ để nhận.', 'reward'); }, 5000); }
     this.dropHacLong(c);
     if (c.mailbox && c.mailbox.length) setTimeout(() => { if (this.players.get(user.id) && c.mailbox && c.mailbox.length) this.toast(this.players.get(user.id), `📦 Hòm Đồ có ${c.mailbox.reduce((a, e) => a + e.qty, 0)} vật phẩm đang chờ (phần thưởng lúc túi đầy) – mở Túi đồ để nhận.`, 'reward'); }, 4000);

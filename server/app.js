@@ -641,6 +641,13 @@ if (!db.data.giftcodes.DENBU1912 && !db.data.config.denbu1912) {
   db.data.giftcodes.DENBU1912 = { reward: { gold: 0, knb: 100, exp: 0, items: [] }, maxUses: 0, exp: Date.now() + 86400e3, usedBy: [], created: Date.now(), pub: true, bind: false, note: 'Đền bù sự cố máy chủ tối 18–19/12', minLv: 0, minRb: 1 };
   db.data.config.denbu1912 = 1; db.log('giftcode', 'Tạo code đền bù DENBU1912 (100 Nguyên Bảo, Trùng Sinh ≥ 1, hạn 24 giờ)'); db.markDirty();
 }
+// quà toàn server 22/12 (chủ server yêu cầu): mọi nhân vật +100.000 Nguyên Bảo, +100.000.000 lượng – chạy 1 lần mỗi server (cờ config.gift2212)
+if (!db.data.config.gift2212) {
+  let n = 0;
+  for (const u of Object.values(db.data.users)) { const c = u && u.character; if (!c) continue; c.knb = (c.knb | 0) + 100000; c.gold = (+c.gold || 0) + 100000000; c.gift2212Note = 1; n++; }
+  db.data.config.gift2212 = Date.now(); db.log('admin', `Quà toàn server 22/12: ${n} nhân vật +100.000 Nguyên Bảo, +100.000.000 lượng`); db.markDirty();
+  console.log(`[quà toàn server] đã tặng ${n} nhân vật`);
+}
 try { world.lockOldLanterns(); } catch (e) { console.error('khoá Hoa Đăng cũ', e); }   // 1 lần: Hoa Đăng cũ trong túi / Tiền Trang / Hòm Đồ / chợ thành đồ khoá
 if (!db.data.config.cloneFix5) { db.data.config.cloneFix5 = 1; db.data.config.devLimit = CLONE_LIM; if ((db.data.config.tradeLv | 0) < 30) db.data.config.tradeLv = 30; db.markDirty(); }   // clone tối đa 5 / thiết bị, giao dịch từ cấp 30
 if (!db.data.config.ipLimFix) { db.data.config.ipLimFix = 1; if (db.data.config.ipLimit == null || db.data.config.ipLimit === 3) db.data.config.ipLimit = 0; db.markDirty(); }   // bỏ giới hạn 3 tài khoản / IP (chặn nhầm người chơi dùng chung mạng)

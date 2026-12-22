@@ -125,7 +125,7 @@ class Features {
     {
       const DB_ = this.db.data.giftcodes.DENBU1912;   // code đền bù sự cố máy chủ 18–19/12 (tạo lúc khởi động, app.js)
       const ONCE = DB_ && DB_.exp > now ? [{ id: 'denbu1912', until: DB_.exp, text: '🎁 CODE ĐỀN BÙ sự cố máy chủ: nhập DENBU1912 nhận 100 💎 (đã Trùng Sinh ít nhất 1 lần). Hạn dùng 24 giờ – mở 🎁 Gift code để nhận!' }] : [];
-      ONCE.push({ id: 'tutinh_1712', until: Date.UTC(2026, 11, 18, 16, 59), text: '🐉🔥 MÁY QUAY THANH LONG & CHU TƯỚC ĐÃ MỞ! Thanh Long (bộ công) ở Long Môn Trấn · Chu Tước (máu + thiêu đốt + hồi máu) ở Thành Đô Phủ – 5 💎 / lượt, 100 lần chắc chắn trúng!'  },
+      ONCE.push({ id: 'gift2212', until: Date.UTC(2026, 11, 23, 16, 59), text: '🎁 QUÀ TOÀN SERVER: mọi đại hiệp đã nhận 100.000 💎 Nguyên Bảo và 100.000.000 lượng! Mở túi xem ngay.' }, { id: 'tutinh_1712', until: Date.UTC(2026, 11, 18, 16, 59), text: '🐉🔥 MÁY QUAY THANH LONG & CHU TƯỚC ĐÃ MỞ! Thanh Long (bộ công) ở Long Môn Trấn · Chu Tước (máu + thiêu đốt + hồi máu) ở Thành Đô Phủ – 5 💎 / lượt, 100 lần chắc chắn trúng!'  },
         { id: 'tlvk_1712', until: Date.UTC(2026, 11, 19, 16, 59), text: '⚔️ VŨ KHÍ THẦN KHÍ TỨ LINH MỚI: cầm vũ khí Thanh Long, Chu Tước, Huyền Vũ trên tay đổi hình riêng cho cả 9 phái + linh thú bay quanh người! Quay ở Long Môn Trấn · Thành Đô Phủ · Tương Dương.' });
       const D = this.db.data.annOnce || (this.db.data.annOnce = {});
       this._bootAt = this._bootAt || now;
